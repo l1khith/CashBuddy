@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -115,8 +116,11 @@ fun HomeContent(
 ) {
     val spacing = MaterialSpacing
 
+    val bottomClearance = com.cashbuddy.presentation.components.floatingBottomBarBottomPadding()
+
     Scaffold(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         if (state.isLoading) {
             Box(
@@ -132,7 +136,12 @@ fun HomeContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(horizontal = spacing.lg, vertical = spacing.md),
+                contentPadding = PaddingValues(
+                    start = spacing.lg,
+                    top = spacing.md,
+                    end = spacing.lg,
+                    bottom = bottomClearance
+                ),
                 verticalArrangement = Arrangement.spacedBy(spacing.lg)
             ) {
                 // Balance Header Card
