@@ -56,7 +56,7 @@ class ScreenshotParserEngine(
         if (amount <= 0.0) return null
 
         // 3. Detect Transaction Type (Debit vs Credit)
-        val txType = detectTxType(trimmed)
+        val (txType, isTypeAmbiguous) = detectTxTypeWithCertainty(trimmed)
 
         // 4. Extract Merchant
         val merchant = extractMerchant(trimmed)
@@ -95,7 +95,8 @@ class ScreenshotParserEngine(
             utrOrRef = utrOrRef,
             appName = appName,
             confidence = confidence,
-            rawText = trimmed
+            rawText = trimmed,
+            isTypeAmbiguous = isTypeAmbiguous
         )
     }
 
@@ -209,11 +210,11 @@ class ScreenshotParserEngine(
         return null
     }
 
-    private fun detectTxType(text: String): TransactionType {
-        return if (com.cashbuddy.core.prob.Regexes.CREDIT.containsMatchIn(text)) {
-            TransactionType.CREDIT
-        } else {
-            TransactionType.DEBIT
+    private fun detectTxTypeWithCertainty(text: String): Pair<TransactionType, Boolean> {
+        return when (com.cashbuddy.core.prob.EvidenceExtractor().extractType(text)) {
+            com.cashbuddy.domain.model.TransactionType.CREDIT -> TransactionType.CREDIT to false
+            com.cashbuddy.domain.model.TransactionType.DEBIT -> TransactionType.DEBIT to false
+            null -> TransactionType.DEBIT to true
         }
     }
 

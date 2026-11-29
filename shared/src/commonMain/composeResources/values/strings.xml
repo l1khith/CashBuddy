@@ -46,7 +46,7 @@
     <string name="confidence_high">High</string>
     <string name="confidence_medium">Medium</string>
     <string name="confidence_low">Low</string>
-    <string name="confidence_label_format">%1$s (%2$d%%)</string>
+    <string name="confidence_label_format">%1$s (%2$d%)</string>
 
     <!-- Time Formatting -->
     <string name="time_just_now">Just now</string>
@@ -209,9 +209,9 @@
     <string name="budget_global_weekly">Weekly Budget</string>
     <string name="budget_global_yearly">Yearly Budget</string>
     <string name="budget_status_exceeded">Exceeded by ₹%1$s</string>
-    <string name="budget_status_approaching">Approaching limit (%1$d%% used)</string>
+    <string name="budget_status_approaching">Approaching limit (%1$d% used)</string>
     <string name="budget_status_projected">Projected over by ₹%1$s</string>
-    <string name="budget_status_remaining">₹%1$s remaining (%2$d%% used)</string>
+    <string name="budget_status_remaining">₹%1$s remaining (%2$d% used)</string>
     <string name="budget_days_left">%1$d days left</string>
     <string name="budget_drilldown_spending">%1$s Budget Spending</string>
     <string name="budget_drilldown_tx_count">%1$d txns</string>
@@ -234,7 +234,7 @@
     <string name="dup_merging_progress">Merging...</string>
     <string name="dup_merge_button">Merge %1$d Duplicates</string>
     <string name="dup_preview_csv">Preview CSV</string>
-    <string name="dup_summary_line">%1$d records → keep 1 (%2$s, p=%3$d%%)</string>
+    <string name="dup_summary_line">%1$d records → keep 1 (%2$s, p=%3$d%)</string>
     <string name="dup_view_all">View all %1$d</string>
     <string name="dup_hide">Hide</string>
     <string name="dup_keep_survivor">Keep • Survivor</string>
