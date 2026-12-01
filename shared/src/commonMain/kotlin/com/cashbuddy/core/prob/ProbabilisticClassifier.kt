@@ -82,59 +82,8 @@ class ProbabilisticClassifier(
         fullText: String = if (raw.title.isNotBlank()) "${raw.title} ${raw.text}" else raw.text,
         source: NotificationSource = NotificationSource.UNKNOWN
     ): ClassificationResult {
-        val gate = gateModelProvider?.model()
-        if (gate != null) {
-            val gateScore = gate.scoreText(fullText)
-            val p = gateScore.pTransaction
-            if (p < 0.30) {
-                return ClassificationResult(
-                    pTransaction = p,
-                    fieldConfidences = FieldConfidences(amount = 0.0, type = 0.0, accountLast4 = 0.0, merchant = 0.0),
-                    evidence = Evidence.EMPTY,
-                    contributions = gateScore.contributions,
-                    source = source,
-                    amount = null,
-                    type = null,
-                    accountLast4 = null,
-                    merchant = null,
-                    bankHint = null,
-                    utr = null
-                )
-            }
-
-            val evidence = evidenceExtractor.extract(raw, source)
-            val amount = evidenceExtractor.extractAmount(fullText)
-            val type = evidenceExtractor.extractType(fullText)
-            val accountLast4 = evidenceExtractor.extractAccountLast4(fullText)
-            val merchant = evidenceExtractor.extractMerchant(fullText, raw.packageName)
-            val bankHint = if (evidence.senderLooksBank) "Bank" else null
-            val utr = evidenceExtractor.extractUtr(fullText)
-
-            val fieldConfidences = fieldConfidenceEstimator.estimate(
-                rawText = fullText,
-                amount = amount,
-                type = type,
-                accountLast4 = accountLast4,
-                merchant = merchant
-            )
-
-            return ClassificationResult(
-                pTransaction = p,
-                fieldConfidences = fieldConfidences,
-                evidence = evidence,
-                contributions = gateScore.contributions,
-                source = source,
-                amount = amount,
-                type = type,
-                accountLast4 = accountLast4,
-                merchant = merchant,
-                bankHint = bankHint,
-                utr = utr
-            )
-        } else {
-            val evidence = evidenceExtractor.extract(raw, source)
-            return classifySuspending(evidence, fullText, source, raw.packageName)
-        }
+        val evidence = evidenceExtractor.extract(raw, source)
+        return classifySuspending(evidence, fullText, source, raw.packageName)
     }
 
     /**
