@@ -109,3 +109,4 @@ id,source_type,package_name,sender_id,text,ground_truth_action,expected_amount,e
 108,NOTIFICATION,com.application.zomato,,"Your Zomato verification code is 492019. Please do not share it with anyone.",IGNORE,,,,
 109,NOTIFICATION,com.phonepe.app,,"294819 is your secret OTP for PhonePe account login. PhonePe never asks for OTP.",IGNORE,,,,
 110,NOTIFICATION,net.one97.paytm,,"Paytm: 839201 is your one time password to proceed. Keep it confidential.",IGNORE,,,,
+111,NOTIFICATION,com.thesmartq.smartq,,"Payment Successful: Your payment of ₹105.0 was successful. Thank you for ordering!",LOG_AND_FLAG,105.0,DEBIT,Smartq,
