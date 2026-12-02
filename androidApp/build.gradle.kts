@@ -28,8 +28,8 @@ android {
         applicationId = "com.cashbuddy"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 8
-        versionName = "1.0.7"
+        versionCode = 9
+        versionName = "1.0.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -64,8 +64,9 @@ android {
         }
         create("fdroid") {
             dimension = "distribution"
+            val unsignedFdroid = project.findProperty("unsignedFdroid")?.toString()?.toBoolean() == true
             val releaseSigning = signingConfigs.getByName("release")
-            if (releaseSigning.storeFile?.exists() == true) {
+            if (!unsignedFdroid && releaseSigning.storeFile?.exists() == true) {
                 signingConfig = releaseSigning
             } else {
                 signingConfig = null
