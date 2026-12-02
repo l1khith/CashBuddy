@@ -5,11 +5,17 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -20,7 +26,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
@@ -139,66 +147,56 @@ fun CashBuddyApp(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            AnimatedVisibility(
-                visible = isTopLevelDestination,
-                enter = fadeIn() + slideInVertically { -it },
-                exit = fadeOut() + slideOutVertically { -it }
-            ) {
-                CashBuddyTopBar(
-                    appName = userSettings.customAppName,
-                    appSubtitle = userSettings.customAppSubtitle,
-                    showLogo = userSettings.showAppLogo,
-                    showHealthShield = userSettings.showHealthInTopBar,
-                    isHealthShieldHealthy = currentDiagnostics.isFullyHealthy,
-                    onHealthShieldClick = { showDiagnosticSheet = true },
-                    onSettingsClick = {
-                        navController.navigate(ScreenRoute.Settings) {
-                            launchSingleTop = true
-                        }
+    Box(modifier = modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            contentWindowInsets = if (isTopLevelDestination) {
+                WindowInsets.statusBars
+            } else {
+                ScaffoldDefaults.contentWindowInsets
+            },
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = if (isTopLevelDestination) {
+                        Modifier
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(bottom = 92.dp)
+                    } else {
+                        Modifier
                     }
                 )
-            }
-        },
-        bottomBar = {
-            AnimatedVisibility(
-                visible = isTopLevelDestination,
-                enter = fadeIn() + slideInVertically { it },
-                exit = fadeOut() + slideOutVertically { it }
-            ) {
-                val navigateTopLevel: (ScreenRoute) -> Unit = { route ->
-                    navController.navigate(route) {
-                        popUpTo(ScreenRoute.Home) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
+            },
+            topBar = {
+                AnimatedVisibility(
+                    visible = isTopLevelDestination,
+                    enter = fadeIn() + slideInVertically { -it },
+                    exit = fadeOut() + slideOutVertically { -it }
+                ) {
+                    CashBuddyTopBar(
+                        appName = userSettings.customAppName,
+                        appSubtitle = userSettings.customAppSubtitle,
+                        showLogo = userSettings.showAppLogo,
+                        showHealthShield = userSettings.showHealthInTopBar,
+                        isHealthShieldHealthy = currentDiagnostics.isFullyHealthy,
+                        onHealthShieldClick = { showDiagnosticSheet = true },
+                        onSettingsClick = {
+                            navController.navigate(ScreenRoute.Settings) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
                 }
-                CashBuddyBottomBar(
-                    currentRoute = currentRouteStr,
-                    navOrder = userSettings.navOrder,
-                    onNavigateToHome = { navigateTopLevel(ScreenRoute.Home) },
-                    onNavigateToStats = { navigateTopLevel(ScreenRoute.Stats) },
-                    onNavigateToTransactions = { navigateTopLevel(ScreenRoute.Transactions()) },
-                    onAddClick = {
-                        navController.navigate(ScreenRoute.AddTransaction()) {
-                            launchSingleTop = true
-                        }
-                    }
-                )
             }
-        }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = ScreenRoute.Home,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-        ) {
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = ScreenRoute.Home,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding)
+            ) {
             composable<ScreenRoute.Home> {
                 val homeViewModel: HomeViewModel = koinViewModel()
                 HomeScreen(
@@ -397,6 +395,35 @@ fun CashBuddyApp(
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
+        }
+        }
+
+        // True floating bottom bar layered directly over edge-to-edge screen content
+        AnimatedVisibility(
+            visible = isTopLevelDestination,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = fadeIn() + slideInVertically { it },
+            exit = fadeOut() + slideOutVertically { it }
+        ) {
+            val navigateTopLevel: (ScreenRoute) -> Unit = { route ->
+                navController.navigate(route) {
+                    popUpTo(ScreenRoute.Home) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+            CashBuddyBottomBar(
+                currentRoute = currentRouteStr,
+                navOrder = userSettings.navOrder,
+                onNavigateToHome = { navigateTopLevel(ScreenRoute.Home) },
+                onNavigateToStats = { navigateTopLevel(ScreenRoute.Stats) },
+                onNavigateToTransactions = { navigateTopLevel(ScreenRoute.Transactions()) },
+                onAddClick = {
+                    navController.navigate(ScreenRoute.AddTransaction()) {
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
     }
 

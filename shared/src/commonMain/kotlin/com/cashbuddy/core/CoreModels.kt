@@ -15,7 +15,8 @@ data class ScreenshotTransaction(
     val utrOrRef: String?,
     val appName: String? = null,
     val confidence: Float,
-    val rawText: String
+    val rawText: String,
+    val isTypeAmbiguous: Boolean = false
 )
 
 data class CategoryMatch(

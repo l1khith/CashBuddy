@@ -805,5 +805,24 @@ class ProbabilisticEngineTest {
         assertEquals("Chai Point", txResult.merchant)
         assertEquals("123456789012", txResult.utr)
     }
+
+    @Test
+    fun classifyRaw_merchantAppPaymentConfirmationQualifies() = runBlocking {
+        val classifier = ProbabilisticClassifier()
+        val rawSmartQ = RawMessage(
+            id = "smartq-tx",
+            sourceType = SourceType.NOTIFICATION,
+            packageName = "com.thesmartq.smartq",
+            senderId = null,
+            title = "Payment Successful",
+            text = "Your payment of ₹105.0 was successful. Thank you for ordering!",
+            timestamp = 1727000000000L
+        )
+
+        val result = classifier.classifyRaw(rawSmartQ)
+        assertTrue(result.evidence.hasAmount, "Evidence must detect ₹105.0 amount")
+        assertTrue(result.pTransaction >= 0.30, "Genuine merchant payment confirmation must qualify (got p=${result.pTransaction})")
+        assertEquals(105.0, result.amount)
+    }
 }
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -87,7 +88,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cashbuddy.domain.model.Transaction
@@ -561,56 +564,100 @@ private fun PendingReviewCard(
             val discardLabel = stringResource(Res.string.action_discard)
             val editLabel = stringResource(Res.string.action_edit)
             val confirmLabel = stringResource(Res.string.action_confirm)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onReject,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed),
-                    shape = RadiusMedium
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = discardLabel,
-                        modifier = Modifier.size(16.dp),
-                        tint = DangerRed
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = discardLabel, style = CashBuddyTypography.labelLarge, color = DangerRed)
+            val fontScale = LocalDensity.current.fontScale
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val iconOnlySecondary = maxWidth < 260.dp || (maxWidth < 300.dp && fontScale > 1.25f)
+                val isCompact = maxWidth < 330.dp || fontScale > 1.15f
+                val btnPadding = PaddingValues(
+                    horizontal = if (isCompact) 6.dp else 10.dp,
+                    vertical = 10.dp
+                )
+                val iconSize = if (isCompact) 14.dp else 16.dp
+                val labelStyle = if (isCompact) {
+                    CashBuddyTypography.labelLarge.copy(fontSize = 12.sp)
+                } else {
+                    CashBuddyTypography.labelLarge
                 }
 
-                OutlinedButton(
-                    onClick = onEdit,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-                    shape = RadiusMedium
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 6.dp else 8.dp)
                 ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_edit),
-                        contentDescription = editLabel,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = editLabel, style = CashBuddyTypography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                }
+                    OutlinedButton(
+                        onClick = onReject,
+                        modifier = Modifier.weight(if (iconOnlySecondary) 0.55f else 1.05f),
+                        contentPadding = btnPadding,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed),
+                        shape = RadiusMedium
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = discardLabel,
+                            modifier = Modifier.size(iconSize),
+                            tint = DangerRed
+                        )
+                        if (!iconOnlySecondary) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = discardLabel,
+                                style = labelStyle,
+                                color = DangerRed,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
 
-                Button(
-                    onClick = onConfirm,
-                    modifier = Modifier.weight(1.3f),
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentEmerald),
-                    shape = RadiusMedium
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = confirmLabel,
-                        modifier = Modifier.size(16.dp),
-                        tint = Color.White
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = confirmLabel, style = CashBuddyTypography.labelLarge, color = Color.White)
+                    OutlinedButton(
+                        onClick = onEdit,
+                        modifier = Modifier.weight(if (iconOnlySecondary) 0.55f else 0.85f),
+                        contentPadding = btnPadding,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                        shape = RadiusMedium
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_edit),
+                            contentDescription = editLabel,
+                            modifier = Modifier.size(iconSize),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        if (!iconOnlySecondary) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = editLabel,
+                                style = labelStyle,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    Button(
+                        onClick = onConfirm,
+                        modifier = Modifier.weight(1.25f),
+                        contentPadding = btnPadding,
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentEmerald),
+                        shape = RadiusMedium
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = confirmLabel,
+                            modifier = Modifier.size(iconSize),
+                            tint = Color.White
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = confirmLabel,
+                            style = labelStyle,
+                            color = Color.White,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }

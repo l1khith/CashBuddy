@@ -90,9 +90,12 @@ class ScreenshotHandler(private val context: Context) : KoinComponent {
                 }
 
                 val timestamp = System.currentTimeMillis()
-                val fullStructuredText = when (parsed.transactionType) {
-                    com.cashbuddy.core.TransactionType.CREDIT -> "Received ₹${parsed.amount} from ${parsed.merchant}. Credited to account. ${parsed.rawText}"
-                    com.cashbuddy.core.TransactionType.DEBIT -> "Paid ₹${parsed.amount} to ${parsed.merchant}. ${parsed.rawText}"
+                val fullStructuredText = when {
+                    parsed.isTypeAmbiguous -> "UPI Receipt ₹${parsed.amount} ${parsed.merchant}. ${parsed.rawText}"
+                    parsed.transactionType == com.cashbuddy.core.TransactionType.CREDIT ->
+                        "Received ₹${parsed.amount} from ${parsed.merchant}. Credited to account. ${parsed.rawText}"
+                    else ->
+                        "Paid ₹${parsed.amount} to ${parsed.merchant}. ${parsed.rawText}"
                 }
                 val rawMessage = com.cashbuddy.core.prob.RawMessage(
                     id = "scr_${timestamp}_${(1000..9999).random()}",

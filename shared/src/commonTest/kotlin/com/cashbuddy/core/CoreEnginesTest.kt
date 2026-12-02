@@ -215,7 +215,7 @@ class CoreEnginesTest {
             PhonePe Transaction ID
             T2610031258506712813993
             Credited to
-            G Pay • ailikhith2116@okaxis
+            G Pay • ailikh116@okaxis
             ₹7,000
             UTR: 995780225143
             View History
@@ -230,5 +230,23 @@ class CoreEnginesTest {
         assertEquals("XXXXXXXX4298", tx.merchant)
         assertEquals("PhonePe", tx.appName)
         assertEquals("995780225143", tx.utrOrRef)
+        assertFalse(tx.isTypeAmbiguous)
+    }
+
+    @Test
+    fun parseAmbiguousOcrScreenshotFlagsTypeAmbiguousInsteadOfForcingDebit() {
+        val engine = ScreenshotParserEngine()
+        val text = """
+            CFGHJ
+            ₹70
+            Completed
+            Google Pay
+            UPI transaction ID: 429819201928
+        """.trimIndent()
+
+        val tx = engine.parse(text)
+        assertNotNull(tx)
+        assertEquals(70.0, tx.amount)
+        assertTrue(tx.isTypeAmbiguous, "Ambiguous OCR without debit/credit cues should flag isTypeAmbiguous=true")
     }
 }

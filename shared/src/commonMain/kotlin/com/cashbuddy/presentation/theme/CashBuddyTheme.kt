@@ -6,6 +6,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 
 private val DarkColorScheme = darkColorScheme(
     primary = PrimaryIndigo,
@@ -60,12 +62,19 @@ fun CashBuddyTheme(
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
+    val currentDensity = LocalDensity.current
+    val clampedDensity = Density(
+        density = currentDensity.density,
+        fontScale = currentDensity.fontScale.coerceIn(0.85f, 1.30f)
+    )
+
     MaterialTheme(
         colorScheme = colorScheme,
         typography = CashBuddyTypography,
         shapes = CashBuddyShapes
     ) {
         CompositionLocalProvider(
+            LocalDensity provides clampedDensity,
             LocalSpacing provides Spacing(),
             content = content
         )
