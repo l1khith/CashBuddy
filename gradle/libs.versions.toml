@@ -28,6 +28,7 @@ androidx-test-runner = "1.6.2"
 androidx-compose-ui-test = "1.7.5"
 espresso = "3.6.1"
 mlkit-text-recognition = "16.0.1"
+play-review = "2.0.2"
 tesseract4android = "4.9.0"
 mockk = "1.13.13"
 
@@ -80,6 +81,7 @@ androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "b
 androidx-core = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
 sqlcipher = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher" }
 google-mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkit-text-recognition" }
+google-play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "play-review" }
 adaptech-tesseract4android = { module = "cz.adaptech.tesseract4android:tesseract4android", version.ref = "tesseract4android" }
 
 [plugins]

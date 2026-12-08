@@ -41,8 +41,12 @@ import com.cashbuddy.domain.usecase.GetRecentTransactionsUseCase
 import com.cashbuddy.domain.usecase.GetTransactionsByDateRangeWithLimitUseCase
 import com.cashbuddy.domain.usecase.GetUnreviewedCountUseCase
 import com.cashbuddy.domain.usecase.ManualAddTransactionUseCase
+import com.cashbuddy.domain.usecase.MergeAccountsUseCase
 import com.cashbuddy.domain.usecase.ModifyTransactionUseCase
 import com.cashbuddy.domain.usecase.RejectTransactionUseCase
+import com.cashbuddy.domain.usecase.SaveAccountUseCase
+import com.cashbuddy.domain.usecase.SetPrimaryAccountUseCase
+import com.cashbuddy.presentation.accounts.AccountsViewModel
 import com.cashbuddy.presentation.review.ReviewReducer
 import com.cashbuddy.presentation.addtransaction.AddTransactionViewModel
 import com.cashbuddy.presentation.budget.BudgetViewModel
@@ -133,7 +137,10 @@ val appModule = module {
 
     // Use Cases
     factoryOf(::DetectAndStoreRecurrencesUseCase)
-    factoryOf(::CalculateBalanceUseCase)
+    factory { CalculateBalanceUseCase(get(), getOrNull()) }
+    factoryOf(::SaveAccountUseCase)
+    factoryOf(::SetPrimaryAccountUseCase)
+    factoryOf(::MergeAccountsUseCase)
     factoryOf(::GetRecentTransactionsUseCase)
     factoryOf(::GetTransactionsByDateRangeWithLimitUseCase)
     factoryOf(::GetDateRangeSummaryUseCase)
@@ -181,9 +188,9 @@ val appModule = module {
 
     // ViewModels
     viewModelOf(::HomeViewModel)
-    viewModelOf(::ReviewViewModel)
+    viewModel { ReviewViewModel(get(), get(), get(), get(), get(), get(), getOrNull(), getOrNull(), getOrNull(), getOrNull()) }
     viewModelOf(::TransactionListViewModel)
-    viewModel { (id: Long) -> TransactionDetailViewModel(id, get(), get(), get(), get(), getOrNull(), getOrNull()) }
+    viewModel { (id: Long) -> TransactionDetailViewModel(id, get(), get(), get(), get(), getOrNull(), getOrNull(), getOrNull()) }
     viewModel { StatsViewModel(get(), get(), get(), getOrNull()) }
     viewModel {
         BudgetViewModel(
@@ -203,7 +210,8 @@ val appModule = module {
     }
     single<com.cashbuddy.platform.PlatformDiagnosticsProvider> { com.cashbuddy.platform.PlatformDiagnosticsProvider() }
 
-    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull(), getOrNull()) }
+    viewModelOf(::AccountsViewModel)
     viewModel { PersonalizationViewModel(get(), get(), get(), get(), getOrNull(), getOrNull()) }
     viewModelOf(::ManageCategoriesViewModel)
     viewModelOf(::AddTransactionViewModel)

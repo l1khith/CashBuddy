@@ -142,6 +142,7 @@ dependencies {
     debugImplementation(libs.compose.uiTooling)
 
     "playImplementation"(libs.google.mlkit.text.recognition)
+    "playImplementation"(libs.google.play.review.ktx)
     "fdroidImplementation"(libs.adaptech.tesseract4android)
 
     androidTestImplementation(libs.androidx.test.ext.junit)

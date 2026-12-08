@@ -3,8 +3,10 @@ package com.cashbuddy.presentation.review
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cashbuddy.core.prob.Tokenizer
+import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.TransactionStatus
 import com.cashbuddy.domain.model.TransactionType
+import com.cashbuddy.domain.repository.AccountRepository
 import com.cashbuddy.domain.repository.CategoryRepository
 import com.cashbuddy.domain.repository.LearnedTokenRepository
 import com.cashbuddy.domain.repository.TransactionRepository
@@ -18,6 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class ReviewViewModel(
@@ -28,7 +32,9 @@ class ReviewViewModel(
     private val modifyTransactionUseCase: ModifyTransactionUseCase,
     private val reducer: ReviewReducer = ReviewReducer(),
     private val learnedTokenRepository: LearnedTokenRepository? = null,
-    private val settingsRepository: com.cashbuddy.domain.repository.SettingsRepository? = null
+    private val settingsRepository: com.cashbuddy.domain.repository.SettingsRepository? = null,
+    private val accountRepository: AccountRepository? = null,
+    private val appReviewLauncher: com.cashbuddy.platform.AppReviewLauncher? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReviewState())
@@ -78,6 +84,19 @@ class ReviewViewModel(
         }
     }
 
+    fun updateTransactionAccount(txId: Long, accountId: Long) {
+        viewModelScope.launch {
+            val tx = _uiState.value.transactions.find { it.id == txId } ?: return@launch
+            val acc = _uiState.value.accounts.find { it.id == accountId }
+            val updatedTx = tx.copy(
+                accountId = accountId,
+                accountName = acc?.name ?: tx.accountName
+            )
+            transactionRepository.update(updatedTx)
+            notifyAndSync(ReviewResult.TransactionUpdated(updatedTx))
+        }
+    }
+
     init {
         processIntent(ReviewIntent.LoadPending)
     }
@@ -92,10 +111,10 @@ class ReviewViewModel(
             is ReviewIntent.FilterByConfidence -> filterConfidence(intent.minConfidence)
             is ReviewIntent.ConfirmAllHighConfidence -> confirmAllHighConfidence()
             is ReviewIntent.UpdatePendingTransaction -> updatePendingTransaction(
-                intent.transactionId, intent.amount, intent.type, intent.merchant, intent.categoryId
+                intent.transactionId, intent.amount, intent.type, intent.merchant, intent.categoryId, intent.accountId
             )
             is ReviewIntent.UpdateAndConfirmTransaction -> updateAndConfirmTransaction(
-                intent.transactionId, intent.amount, intent.type, intent.merchant, intent.categoryId
+                intent.transactionId, intent.amount, intent.type, intent.merchant, intent.categoryId, intent.accountId
             )
         }
     }
@@ -115,11 +134,14 @@ class ReviewViewModel(
 
     private fun loadPending() {
         viewModelScope.launch {
+            val accountsFlow = (accountRepository?.getAll() ?: flowOf(emptyList<Account>()))
+                .map { list -> list.filter { it.isActive } }
             combine(
                 transactionRepository.getPending(),
-                categoryRepository.getAll()
-            ) { pendingTxs, categories ->
-                ReviewResult.Loaded(pendingTxs, categories)
+                categoryRepository.getAll(),
+                accountsFlow
+            ) { pendingTxs, categories, accounts ->
+                ReviewResult.Loaded(pendingTxs, categories, accounts)
             }.collect { result ->
                 notifyAndSync(result, notify = false)
             }
@@ -131,6 +153,7 @@ class ReviewViewModel(
             confirmTransactionUseCase(transactionId)
             notifyAndSync(ReviewResult.TransactionConfirmed(transactionId))
             _effects.emit(ReviewEffect.ShowSnackbar("Transaction confirmed"))
+            maybeTriggerInAppReviewAfterConfirm(1)
         }
     }
 
@@ -173,6 +196,9 @@ class ReviewViewModel(
             }
             notifyAndSync(ReviewResult.AllHighConfidenceConfirmed)
             _effects.emit(ReviewEffect.ShowSnackbar("Confirmed ${highConfidence.size} high-confidence transactions"))
+            if (highConfidence.isNotEmpty()) {
+                maybeTriggerInAppReviewAfterConfirm(highConfidence.size)
+            }
         }
     }
 
@@ -181,16 +207,18 @@ class ReviewViewModel(
         amount: Double,
         type: TransactionType,
         merchant: String,
-        categoryId: Long
-    ) = applyModification(transactionId, amount, type, merchant, categoryId, TransactionStatus.PENDING)
+        categoryId: Long,
+        accountId: Long? = null
+    ) = applyModification(transactionId, amount, type, merchant, categoryId, accountId, TransactionStatus.PENDING)
 
     private fun updateAndConfirmTransaction(
         transactionId: Long,
         amount: Double,
         type: TransactionType,
         merchant: String,
-        categoryId: Long
-    ) = applyModification(transactionId, amount, type, merchant, categoryId, TransactionStatus.CONFIRMED)
+        categoryId: Long,
+        accountId: Long? = null
+    ) = applyModification(transactionId, amount, type, merchant, categoryId, accountId, TransactionStatus.CONFIRMED)
 
     /** Shared body of the Review edit dialog's two flows: edit fields, keep pending, or auto-confirm. */
     private fun applyModification(
@@ -199,12 +227,15 @@ class ReviewViewModel(
         type: TransactionType,
         merchant: String,
         categoryId: Long,
+        accountId: Long?,
         newStatus: TransactionStatus
     ) {
         viewModelScope.launch {
             val tx = _uiState.value.transactions.find { it.id == transactionId } ?: return@launch
             val oldCategoryName = tx.categoryName
             val newCategory = _uiState.value.allCategories.find { it.id == categoryId }
+            val resolvedAccountId = accountId ?: tx.accountId
+            val resolvedAccount = resolvedAccountId?.let { aid -> _uiState.value.accounts.find { it.id == aid } }
             val updatedTx = tx.copy(
                 amount = amount,
                 type = type,
@@ -212,6 +243,8 @@ class ReviewViewModel(
                 categoryId = categoryId,
                 categoryName = newCategory?.name,
                 categoryColor = newCategory?.color,
+                accountId = resolvedAccountId,
+                accountName = resolvedAccount?.name ?: tx.accountName,
                 status = newStatus
             )
             modifyTransactionUseCase(
@@ -228,6 +261,23 @@ class ReviewViewModel(
                 if (confirmed) ReviewEffect.ShowSnackbar("Transaction updated and confirmed")
                 else ReviewEffect.ShowSnackbar("Pending transaction updated")
             )
+            if (confirmed) {
+                maybeTriggerInAppReviewAfterConfirm(1)
+            }
         }
+    }
+
+    private suspend fun maybeTriggerInAppReviewAfterConfirm(delta: Int) {
+        val repo = settingsRepository ?: return
+        if (repo.hasRequestedReview()) return
+        val newCount = repo.incrementConfirmedTxnCount(delta)
+        if (newCount >= REVIEW_CONFIRMED_TXN_THRESHOLD) {
+            repo.markReviewRequested()
+            appReviewLauncher?.requestInAppReview()
+        }
+    }
+
+    private companion object {
+        const val REVIEW_CONFIRMED_TXN_THRESHOLD = 5
     }
 }

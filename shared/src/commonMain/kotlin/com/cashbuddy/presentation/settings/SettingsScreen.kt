@@ -48,6 +48,7 @@ fun SettingsScreen(
     onNavigateBack: (() -> Unit)? = null,
     onNavigateToPersonalization: () -> Unit = {},
     onNavigateToManageCategories: () -> Unit = {},
+    onNavigateToAccounts: () -> Unit = {},
     onNavigateToDebugLog: () -> Unit = {},
     onOpenNotificationSettings: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -139,7 +140,9 @@ fun SettingsScreen(
                         onShowLogoChange = viewModel::setShowAppLogo,
                         onNavOrderChange = viewModel::commitNavOrder,
                         onResetCustomization = viewModel::resetAppCustomization,
-                        onNavigateToManageCategories = onNavigateToManageCategories
+                        onNavigateToManageCategories = onNavigateToManageCategories,
+                        onNavigateToAccounts = onNavigateToAccounts,
+                        totalAccountsCount = state.totalAccountsCount
                     )
                 }
 
@@ -213,7 +216,8 @@ fun SettingsScreen(
                 item(key = "about") {
                     AboutSection(
                         isDebugLogEnabled = state.isDebugLogEnabled,
-                        onVersionClicked = viewModel::onVersionClicked
+                        onVersionClicked = viewModel::onVersionClicked,
+                        onRateApp = viewModel::openRateApp
                     )
                 }
             }

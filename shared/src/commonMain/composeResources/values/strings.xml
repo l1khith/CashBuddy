@@ -294,6 +294,7 @@
     <string name="settings_privacy_policy_btn">Privacy Policy</string>
     <string name="settings_terms_btn">Terms of Service</string>
     <string name="settings_about_website_btn">About CashBuddy (Official Website)</string>
+    <string name="settings_rate_app_btn">Rate CashBuddy</string>
     <string name="settings_github_repo_btn">GitHub Repository</string>
     <string name="settings_debug_active_badge">Debug Logging Active</string>
     <string name="settings_clear_all_dialog_title">Delete All Transactions?</string>

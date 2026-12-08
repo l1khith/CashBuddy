@@ -36,7 +36,8 @@ class SettingsRepositoryImpl(
                 showHealthInTopBar = map["show_health_in_top_bar"]?.toBooleanStrictOrNull() ?: false,
                 lastSyncTimestamp = map["last_sync_timestamp"]?.toLongOrNull() ?: 0L,
                 dailyWrapUpHour = map["daily_wrap_up_hour"]?.toIntOrNull() ?: UserSettings.DEFAULT_WRAP_UP_HOUR,
-                dailyWrapUpMinute = map["daily_wrap_up_minute"]?.toIntOrNull() ?: UserSettings.DEFAULT_WRAP_UP_MINUTE
+                dailyWrapUpMinute = map["daily_wrap_up_minute"]?.toIntOrNull() ?: UserSettings.DEFAULT_WRAP_UP_MINUTE,
+                routeUnlinkedToPrimary = map["route_unlinked_to_primary"]?.toBooleanStrictOrNull() ?: false
             )
         }
 
@@ -57,6 +58,7 @@ class SettingsRepositoryImpl(
             queries.set("last_sync_timestamp", settings.lastSyncTimestamp.toString(), now)
             queries.set("daily_wrap_up_hour", settings.dailyWrapUpHour.toString(), now)
             queries.set("daily_wrap_up_minute", settings.dailyWrapUpMinute.toString(), now)
+            queries.set("route_unlinked_to_primary", settings.routeUnlinkedToPrimary.toString(), now)
         }
     }
 
@@ -200,6 +202,36 @@ class SettingsRepositoryImpl(
         db.transaction {
             queries.set("daily_wrap_up_hour", hour.toString(), now)
             queries.set("daily_wrap_up_minute", minute.toString(), now)
+        }
+    }
+
+    override fun getRouteUnlinkedToPrimary(): Flow<Boolean> =
+        queries.get("route_unlinked_to_primary").asFlow().mapToOneOrNull(dispatcher).map { record ->
+            record?.value_?.toBooleanStrictOrNull() ?: false
+        }
+
+    override suspend fun setRouteUnlinkedToPrimary(enabled: Boolean): Unit = withContext(dispatcher) {
+        queries.set("route_unlinked_to_primary", enabled.toString(), com.cashbuddy.platform.currentTimeMillis())
+    }
+
+    override suspend fun hasRequestedReview(): Boolean = withContext(dispatcher) {
+        queries.get("has_requested_review").executeAsOneOrNull()?.value_?.toBooleanStrictOrNull() ?: false
+    }
+
+    override suspend fun markReviewRequested(): Unit = withContext(dispatcher) {
+        queries.set("has_requested_review", "true", com.cashbuddy.platform.currentTimeMillis())
+    }
+
+    override suspend fun incrementConfirmedTxnCount(delta: Int): Int = withContext(dispatcher) {
+        if (delta <= 0) {
+            return@withContext queries.get("confirmed_txn_count").executeAsOneOrNull()?.value_?.toIntOrNull() ?: 0
+        }
+        val now = com.cashbuddy.platform.currentTimeMillis()
+        db.transactionWithResult {
+            val current = queries.get("confirmed_txn_count").executeAsOneOrNull()?.value_?.toIntOrNull() ?: 0
+            val next = current + delta
+            queries.set("confirmed_txn_count", next.toString(), now)
+            next
         }
     }
 }

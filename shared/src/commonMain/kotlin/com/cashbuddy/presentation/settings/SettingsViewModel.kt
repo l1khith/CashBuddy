@@ -79,7 +79,8 @@ class SettingsViewModel(
     // separate repository transactions from the ViewModel.
     private val dataResetStore: com.cashbuddy.domain.repository.DataResetStore? = null,
     private val diagnosticsProvider: com.cashbuddy.platform.PlatformDiagnosticsProvider? = null,
-    private val detectAndStoreRecurrencesUseCase: com.cashbuddy.domain.usecase.DetectAndStoreRecurrencesUseCase? = null
+    private val detectAndStoreRecurrencesUseCase: com.cashbuddy.domain.usecase.DetectAndStoreRecurrencesUseCase? = null,
+    private val appReviewLauncher: com.cashbuddy.platform.AppReviewLauncher? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState(isOcrAvailable = ocrEngine?.isAvailable ?: false))
@@ -311,6 +312,7 @@ class SettingsViewModel(
                 result.fold(
                     onSuccess = { path ->
                         _messageEffect.emit(path)
+                        maybeTriggerInAppReviewAfterExport()
                     },
                     onFailure = { err ->
                         _messageEffect.emit("Export failed: ${err.message}")
@@ -320,8 +322,19 @@ class SettingsViewModel(
                 val csv = exportDataUseCase.exportCsv()
                 onCsvReady(csv)
                 _messageEffect.emit("Data exported successfully")
+                maybeTriggerInAppReviewAfterExport()
             }
         }
+    }
+
+    fun openRateApp() {
+        appReviewLauncher?.openStoreListing()
+    }
+
+    private suspend fun maybeTriggerInAppReviewAfterExport() {
+        if (settingsRepository.hasRequestedReview()) return
+        settingsRepository.markReviewRequested()
+        appReviewLauncher?.requestInAppReview()
     }
 
     fun exportTrainingDataset(onJsonlReady: (String) -> Unit = {}) {
