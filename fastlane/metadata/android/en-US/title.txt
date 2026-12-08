@@ -1,1 +1,1 @@
-CashBuddy
+CashBuddy: Offline UPI Tracker
