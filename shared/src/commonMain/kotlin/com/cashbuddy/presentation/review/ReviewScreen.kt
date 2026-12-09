@@ -174,6 +174,9 @@ fun ReviewScreen(
             val onLoanStatusChangeTx: (Long, Boolean) -> Unit = androidx.compose.runtime.remember(viewModel) {
                 { txId, isLoan -> viewModel.toggleLoanStatus(txId, isLoan) }
             }
+            val onAccountChangeTx: (Long, Long) -> Unit = androidx.compose.runtime.remember(viewModel) {
+                { txId, accId -> viewModel.updateTransactionAccount(txId, accId) }
+            }
 
             LazyColumn(
                 modifier = Modifier
@@ -301,10 +304,12 @@ fun ReviewScreen(
                         PendingReviewCard(
                             transaction = tx,
                             allCategories = state.allCategories,
+                            accounts = state.accounts,
                             onConfirm = { onConfirmTx(tx.id) },
                             onReject = { onRejectTx(tx) },
                             onEdit = { onEditTx(tx.id) },
                             onCategoryChange = { newCatId -> onCategoryChangeTx(tx.id, newCatId) },
+                            onAccountChange = { accId -> onAccountChangeTx(tx.id, accId) },
                             onPaymentMethodChange = { method -> onPaymentMethodChangeTx(tx.id, method) },
                             onLoanStatusChange = { isLoan -> onLoanStatusChangeTx(tx.id, isLoan) }
                         )
@@ -351,30 +356,34 @@ fun ReviewScreen(
                 initialMerchant = txToEdit.merchant,
                 initialCategoryId = txToEdit.categoryId,
                 categories = state.allCategories,
+                accounts = state.accounts,
+                initialAccountId = txToEdit.accountId,
                 title = stringResource(Res.string.dialog_edit_tx_review_title),
                 confirmButtonText = stringResource(Res.string.dialog_edit_tx_save_changes),
                 actionButtonText = stringResource(Res.string.dialog_edit_tx_save_confirm),
-                onAction = { amount, type, merchant, categoryId ->
+                onActionWithAccount = { amount, type, merchant, categoryId, accountId ->
                     viewModel.processIntent(
                         ReviewIntent.UpdateAndConfirmTransaction(
                             transactionId = txToEdit.id,
                             amount = amount,
                             type = type,
                             merchant = merchant,
-                            categoryId = categoryId
+                            categoryId = categoryId,
+                            accountId = accountId
                         )
                     )
                     editingTransactionId = null
                 },
                 onDismiss = { editingTransactionId = null },
-                onConfirm = { amount, type, merchant, categoryId ->
+                onConfirmWithAccount = { amount, type, merchant, categoryId, accountId ->
                     viewModel.processIntent(
                         ReviewIntent.UpdatePendingTransaction(
                             transactionId = txToEdit.id,
                             amount = amount,
                             type = type,
                             merchant = merchant,
-                            categoryId = categoryId
+                            categoryId = categoryId,
+                            accountId = accountId
                         )
                     )
                     editingTransactionId = null
@@ -388,10 +397,12 @@ fun ReviewScreen(
 private fun PendingReviewCard(
     transaction: Transaction,
     allCategories: List<com.cashbuddy.domain.model.Category>,
+    accounts: List<com.cashbuddy.domain.model.Account> = emptyList(),
     onConfirm: () -> Unit,
     onReject: () -> Unit,
     onEdit: () -> Unit,
     onCategoryChange: (Long) -> Unit,
+    onAccountChange: (Long) -> Unit = {},
     onPaymentMethodChange: (String) -> Unit,
     onLoanStatusChange: (Boolean) -> Unit
 ) {
@@ -494,6 +505,46 @@ private fun PendingReviewCard(
                             color = if (isSelected) catColor else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                         )
+                    }
+                }
+            }
+
+            // Account / Bank Quick-Chip Selector (when user has multiple accounts)
+            if (accounts.size > 1) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = "Bank / Account",
+                    style = CashBuddyTypography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    accounts.forEach { acc ->
+                        val isSelected = acc.id == transaction.accountId
+                        val chipColor = MaterialTheme.colorScheme.primary
+                        Box(
+                            modifier = Modifier
+                                .clip(RadiusMedium)
+                                .background(
+                                    if (isSelected) chipColor.copy(alpha = 0.22f)
+                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                )
+                                .clickable { onAccountChange(acc.id) }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = acc.name,
+                                style = CashBuddyTypography.labelMedium,
+                                color = if (isSelected) chipColor else MaterialTheme.colorScheme.onSurface,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }

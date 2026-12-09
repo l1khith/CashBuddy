@@ -60,7 +60,8 @@ interface TransactionRepository {
         maxAmount: Double? = null,
         cursorTimestamp: Long? = null,
         cursorId: Long? = null,
-        limit: Long = 50
+        limit: Long = 50,
+        accountId: Long? = null
     ): List<Transaction> = emptyList()
     suspend fun getHistorySummary(
         searchQuery: String? = null,
@@ -69,7 +70,8 @@ interface TransactionRepository {
         startTime: Long? = null,
         endTime: Long? = null,
         minAmount: Double? = null,
-        maxAmount: Double? = null
+        maxAmount: Double? = null,
+        accountId: Long? = null
     ): HistorySummary = HistorySummary(0.0, 0.0, 0L)
 
     fun getHistorySummaryFlow(
@@ -79,7 +81,8 @@ interface TransactionRepository {
         startTime: Long? = null,
         endTime: Long? = null,
         minAmount: Double? = null,
-        maxAmount: Double? = null
+        maxAmount: Double? = null,
+        accountId: Long? = null
     ): Flow<HistorySummary> = flow {
         emit(
             getHistorySummary(
@@ -89,7 +92,8 @@ interface TransactionRepository {
                 startTime = startTime,
                 endTime = endTime,
                 minAmount = minAmount,
-                maxAmount = maxAmount
+                maxAmount = maxAmount,
+                accountId = accountId
             )
         )
     }
@@ -104,7 +108,8 @@ interface TransactionRepository {
         maxAmount: Double? = null,
         cursorTimestamp: Long? = null,
         cursorId: Long? = null,
-        limit: Long = 50
+        limit: Long = 50,
+        accountId: Long? = null
     ): Flow<List<Transaction>> = flow {
         emit(
             getHistoryPage(
@@ -117,11 +122,27 @@ interface TransactionRepository {
                 maxAmount = maxAmount,
                 cursorTimestamp = cursorTimestamp,
                 cursorId = cursorId,
-                limit = limit
+                limit = limit,
+                accountId = accountId
             )
         )
     }
+
+    suspend fun getAccountCashflowSummary(startTime: Long, endTime: Long): List<AccountCashflowSummary> = emptyList()
 }
+
+data class AccountCashflowSummary(
+    val accountId: Long,
+    val accountName: String,
+    val accountType: String,
+    val accountNumber: String?,
+    val currentBalance: Double,
+    val isPrimary: Boolean,
+    val includeInTotal: Boolean,
+    val periodDebit: Double,
+    val periodCredit: Double,
+    val txCount: Long
+)
 
 data class HistorySummary(
     val totalDebit: Double,

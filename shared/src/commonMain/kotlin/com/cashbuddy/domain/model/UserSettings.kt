@@ -14,7 +14,8 @@ data class UserSettings(
     val showHealthInTopBar: Boolean = false,
     val lastSyncTimestamp: Long = 0L,
     val dailyWrapUpHour: Int = DEFAULT_WRAP_UP_HOUR,
-    val dailyWrapUpMinute: Int = DEFAULT_WRAP_UP_MINUTE
+    val dailyWrapUpMinute: Int = DEFAULT_WRAP_UP_MINUTE,
+    val routeUnlinkedToPrimary: Boolean = false
 ) {
     companion object {
         const val DEFAULT_APP_NAME = "CashBuddy"

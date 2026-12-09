@@ -32,7 +32,8 @@ class SqlDelightMergeStoreTest {
         // deduct via the schema's insert triggers (5000 - 18 = 4982).
         database.accountsQueries.insert(
             name = "Primary Bank", type = "BANK", number = null, bank = null,
-            balance = 5000.0, currency = "INR", is_active = true, sort_order = 1L,
+            balance = 5000.0, opening_balance = 5000.0, currency = "INR", is_active = true,
+            is_primary = true, include_in_total = true, color_hex = null, sort_order = 1L,
             created_at = 0L, updated_at = 0L
         )
         store = SqlDelightMergeStore(database)

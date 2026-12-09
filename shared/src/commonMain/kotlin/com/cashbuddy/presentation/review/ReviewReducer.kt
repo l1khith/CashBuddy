@@ -1,10 +1,15 @@
 package com.cashbuddy.presentation.review
 
+import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.Category
 import com.cashbuddy.domain.model.Transaction
 
 sealed interface ReviewResult {
-    data class Loaded(val transactions: List<Transaction>, val categories: List<Category>) : ReviewResult
+    data class Loaded(
+        val transactions: List<Transaction>,
+        val categories: List<Category>,
+        val accounts: List<Account> = emptyList()
+    ) : ReviewResult
     data class TransactionConfirmed(val transactionId: Long) : ReviewResult
     data class TransactionRejected(val transactionId: Long) : ReviewResult
     data class CategoryModified(val transactionId: Long, val newCategoryId: Long) : ReviewResult
@@ -20,6 +25,7 @@ class ReviewReducer {
             is ReviewResult.Loaded -> currentState.copy(
                 transactions = result.transactions,
                 allCategories = result.categories,
+                accounts = result.accounts,
                 isLoading = false,
                 error = null
             )

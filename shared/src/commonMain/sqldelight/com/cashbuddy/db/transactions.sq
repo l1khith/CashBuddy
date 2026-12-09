@@ -373,6 +373,7 @@ WHERE t.is_merged = 0
   AND (:searchQuery IS NULL OR :searchQuery = '' OR t.merchant LIKE ('%' || :searchQuery || '%') OR c.name LIKE ('%' || :searchQuery || '%') OR t.raw_text LIKE ('%' || :searchQuery || '%') OR t.notes LIKE ('%' || :searchQuery || '%'))
   AND (:type IS NULL OR t.type = :type)
   AND (:categoryId IS NULL OR t.category_id = :categoryId)
+  AND (:accountId IS NULL OR t.account_id = :accountId)
   AND (:startTime IS NULL OR t.timestamp >= :startTime)
   AND (:endTime IS NULL OR t.timestamp <= :endTime)
   AND (:minAmount IS NULL OR t.amount >= :minAmount)
@@ -392,6 +393,7 @@ WHERE t.is_merged = 0
   AND (:searchQuery IS NULL OR :searchQuery = '' OR t.merchant LIKE ('%' || :searchQuery || '%') OR c.name LIKE ('%' || :searchQuery || '%') OR t.raw_text LIKE ('%' || :searchQuery || '%') OR t.notes LIKE ('%' || :searchQuery || '%'))
   AND (:type IS NULL OR t.type = :type)
   AND (:categoryId IS NULL OR t.category_id = :categoryId)
+  AND (:accountId IS NULL OR t.account_id = :accountId)
   AND (:startTime IS NULL OR t.timestamp >= :startTime)
   AND (:endTime IS NULL OR t.timestamp <= :endTime)
   AND (:minAmount IS NULL OR t.amount >= :minAmount)
@@ -407,6 +409,36 @@ DELETE FROM transactions WHERE 1 = 1;
 
 reassignCategory:
 UPDATE transactions SET category_id = :fallbackId WHERE category_id = :targetId;
+
+reassignAccount:
+UPDATE transactions SET account_id = :targetAccountId, updated_at = :updatedAt WHERE account_id = :sourceAccountId;
+
+clearAccountReference:
+UPDATE transactions SET account_id = NULL, updated_at = :updatedAt WHERE account_id = :sourceAccountId;
+
+deleteByAccount:
+DELETE FROM transactions WHERE account_id = :accountId;
+
+countByAccount:
+SELECT COUNT(*) FROM transactions WHERE account_id = :accountId AND is_merged = 0;
+
+getAccountCashflowSummary:
+SELECT
+    a.id AS account_id,
+    a.name AS account_name,
+    a.type AS account_type,
+    a.number AS account_number,
+    a.balance AS current_balance,
+    a.is_primary AS is_primary,
+    a.include_in_total AS include_in_total,
+    COALESCE(SUM(CASE WHEN t.id IS NOT NULL AND t.type = 'DEBIT' AND t.status IN ('CONFIRMED', 'MODIFIED') AND t.is_merged = 0 AND t.timestamp >= :startTime AND t.timestamp <= :endTime THEN t.amount ELSE 0.0 END), 0.0) AS period_debit,
+    COALESCE(SUM(CASE WHEN t.id IS NOT NULL AND t.type = 'CREDIT' AND t.status IN ('CONFIRMED', 'MODIFIED') AND t.is_merged = 0 AND t.timestamp >= :startTime AND t.timestamp <= :endTime THEN t.amount ELSE 0.0 END), 0.0) AS period_credit,
+    COUNT(CASE WHEN t.id IS NOT NULL AND t.status IN ('CONFIRMED', 'MODIFIED') AND t.is_merged = 0 AND t.timestamp >= :startTime AND t.timestamp <= :endTime THEN 1 END) AS tx_count
+FROM accounts a
+LEFT JOIN transactions t ON t.account_id = a.id
+WHERE a.is_active = 1
+GROUP BY a.id
+ORDER BY a.is_primary DESC, period_debit DESC, a.sort_order ASC;
 
 
 

@@ -211,12 +211,13 @@ class MessagePipeline(
 
                         when (dedupDecision) {
                             is DedupEngine.Decision.Insert -> {
-                                // 7. Account resolution. Unresolvable accounts go to a dedicated
-                                // "Unlinked" bucket account instead of silently attaching to
-                                // whatever account happens to be row 1.
-                                val accountId = classification.accountLast4?.let {
-                                    accountRegistry.findOrCreate(it, classification.bankHint)
-                                } ?: accountRegistry.findOrCreateUnlinked()
+                                // 7. Account resolution: Only user-created accounts (and seeded Primary) exist.
+                                // Match by last-4 if a user account owns it; otherwise assign to Primary.
+                                val activeAccounts = accountRegistry.getActiveAccounts()
+                                val matchedByLast4 = classification.accountLast4?.let { last4 ->
+                                    activeAccounts.find { it.number?.takeLast(4) == last4 }
+                                }
+                                val accountId = matchedByLast4?.id ?: accountRegistry.resolvePrimaryAccountId(activeAccounts)
 
                                 // 8. Categorization via User DB Rules -> VPA Grammar -> Context Prior
                                 val categoryMatch = categoryEngine.getCategory(

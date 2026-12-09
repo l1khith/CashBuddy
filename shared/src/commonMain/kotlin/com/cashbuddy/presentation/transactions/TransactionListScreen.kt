@@ -122,7 +122,7 @@ fun TransactionListScreen(
                         color = MaterialTheme.colorScheme.onBackground
                     )
 
-                    val hasActiveFilters = state.minAmount != null || state.maxAmount != null || state.selectedCategoryId != null
+                    val hasActiveFilters = state.minAmount != null || state.maxAmount != null || state.selectedCategoryId != null || state.selectedAccountId != null
                     TransactionSearchBar(
                         query = state.searchQuery,
                         onQueryChange = viewModel::onSearchQueryChanged,
@@ -220,16 +220,19 @@ fun TransactionListScreen(
             initialMerchant = txToEdit.merchant,
             initialCategoryId = txToEdit.categoryId,
             categories = state.categories,
+            accounts = state.accounts,
+            initialAccountId = txToEdit.accountId,
             title = stringResource(Res.string.dialog_edit_tx_title),
             confirmButtonText = stringResource(Res.string.dialog_edit_tx_save_changes),
             onDismiss = viewModel::onDismissEditTransaction,
-            onConfirm = { amount, type, merchant, categoryId ->
+            onConfirmWithAccount = { amount, type, merchant, categoryId, accountId ->
                 viewModel.updateTransaction(
                     id = txToEdit.id,
                     amount = amount,
                     type = type,
                     merchant = merchant,
-                    categoryId = categoryId
+                    categoryId = categoryId,
+                    accountId = accountId
                 )
             }
         )
@@ -243,15 +246,19 @@ fun TransactionListScreen(
             initialMaxAmount = state.maxAmount,
             selectedCategoryId = state.selectedCategoryId,
             categories = state.categories,
+            selectedAccountId = state.selectedAccountId,
+            accounts = state.accounts,
             onDismissRequest = { showFilterSheet = false },
             onApply = { min, max ->
                 viewModel.onAmountRangeSelected(min, max)
                 showFilterSheet = false
             },
             onCategorySelect = viewModel::onCategorySelected,
+            onAccountSelect = viewModel::onAccountSelected,
             onResetAll = {
                 viewModel.onAmountRangeSelected(null, null)
                 viewModel.onCategorySelected(null)
+                viewModel.onAccountSelected(null)
             }
         )
     }

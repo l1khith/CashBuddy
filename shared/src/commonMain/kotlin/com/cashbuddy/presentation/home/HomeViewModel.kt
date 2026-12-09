@@ -2,8 +2,10 @@ package com.cashbuddy.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.DateRangeHelper
 import com.cashbuddy.domain.model.TimePeriod
+import com.cashbuddy.domain.repository.AccountRepository
 import com.cashbuddy.domain.usecase.CalculateBalanceUseCase
 import com.cashbuddy.domain.usecase.GetDateRangeSummaryUseCase
 import com.cashbuddy.domain.usecase.GetRecentTransactionsUseCase
@@ -20,6 +22,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -31,7 +35,8 @@ class HomeViewModel(
     private val getDateRangeSummaryUseCase: GetDateRangeSummaryUseCase,
     private val getTransactionsByDateRangeWithLimitUseCase: GetTransactionsByDateRangeWithLimitUseCase,
     private val recurringPatternRepository: com.cashbuddy.domain.repository.RecurringPatternRepository? = null,
-    private val transactionRepository: com.cashbuddy.domain.repository.TransactionRepository? = null
+    private val transactionRepository: com.cashbuddy.domain.repository.TransactionRepository? = null,
+    private val accountRepository: AccountRepository? = null
 ) : ViewModel() {
 
     init {
@@ -84,14 +89,19 @@ class HomeViewModel(
         }
     }
 
+    private val activeAccountsFlow = (accountRepository?.getAll() ?: flowOf(emptyList<Account>()))
+        .map { list -> list.filter { it.isActive } }
+
     val uiState: StateFlow<HomeUiState> = combine(
         calculateBalanceUseCase(),
+        activeAccountsFlow,
         getUnreviewedCountUseCase(),
         periodDataFlow
-    ) { balance, unreviewed, (period, summary, txs) ->
+    ) { balance, accounts, unreviewed, (period, summary, txs) ->
         HomeUiState(
             isLoading = false,
             balance = balance,
+            accounts = accounts,
             recentTransactions = txs,
             unreviewedCount = unreviewed,
             selectedPeriod = period,

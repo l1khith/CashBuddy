@@ -13,6 +13,7 @@ import com.cashbuddy.domain.model.TimePeriod
 import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionStatus
 import com.cashbuddy.domain.model.TransactionType
+import com.cashbuddy.domain.repository.AccountCashflowSummary
 import com.cashbuddy.domain.repository.BudgetRepository
 import com.cashbuddy.domain.repository.CategoryBreakdown
 import com.cashbuddy.domain.repository.CategoryRepository
@@ -105,6 +106,7 @@ data class StatsUiState(
     val budgetStatus: StatsBudgetStatus? = null,
     val topMerchant: MerchantInsight? = null,
     val highestSpendDay: DayInsight? = null,
+    val accountCashflows: List<AccountCashflowSummary> = emptyList(),
     val activeSheet: StatsSheetState? = null,
     val isLoading: Boolean = true
 )
@@ -181,6 +183,10 @@ class StatsViewModel(
                         }
                         Quad(prev.await(), actual.await(), card.await(), lent.await())
                     }
+
+                    val accountCashflows = runCatching {
+                        transactionRepository.getAccountCashflowSummary(range.startTimestamp, range.endTimestamp)
+                    }.getOrElse { emptyList() }
 
                     val prevByCategory = prevBreakdowns.associateBy { it.categoryName }
                     val categoryIdByName = ctx.categories.associateBy({ it.name }, { it.id })
@@ -331,6 +337,7 @@ class StatsViewModel(
                         budgetStatus = budgetStatus,
                         topMerchant = topMerchant,
                         highestSpendDay = highestSpendDay,
+                        accountCashflows = accountCashflows,
                         activeSheet = activeSheet,
                         isLoading = false
                     )

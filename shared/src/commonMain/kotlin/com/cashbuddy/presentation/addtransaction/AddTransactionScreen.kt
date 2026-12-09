@@ -150,7 +150,7 @@ fun AddTransactionScreen(
             selectedCategoryId = state.suggestedCategoryId ?: state.categories.first().id
         }
         if (selectedAccountId == null && state.accounts.isNotEmpty()) {
-            selectedAccountId = state.accounts.first().id
+            selectedAccountId = state.accounts.firstOrNull { it.isPrimary }?.id ?: state.accounts.first().id
         }
     }
 
@@ -515,6 +515,14 @@ fun AddTransactionScreen(
                                 )
                             }
                         }
+                    }
+                    val selectedAcc = state.accounts.find { it.id == (selectedAccountId ?: state.accounts.firstOrNull()?.id) }
+                    if (selectedAcc != null) {
+                        Text(
+                            text = "Balance: ${com.cashbuddy.presentation.components.formatCurrency(selectedAcc.balance, selectedAcc.currency, includeSymbol = true)}",
+                            style = CashBuddyTypography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
 

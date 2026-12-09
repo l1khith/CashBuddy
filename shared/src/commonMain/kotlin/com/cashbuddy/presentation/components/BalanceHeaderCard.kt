@@ -70,9 +70,14 @@ fun BalanceHeader(
     monthlyExpense: Double,
     selectedPeriod: TimePeriod = TimePeriod.TODAY,
     onPeriodSelected: ((TimePeriod) -> Unit)? = null,
+    accountsSummaryLabel: String? = null,
+    onManageAccountsClick: (() -> Unit)? = null,
+    isBalanceVisible: Boolean = true,
+    onToggleBalanceVisibility: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    var isBalanceVisible by remember { mutableStateOf(true) }
+    var internalVisible by remember { mutableStateOf(true) }
+    val effectiveVisible = if (onToggleBalanceVisibility != null) isBalanceVisible else internalVisible
 
     Card(
         modifier = modifier
@@ -104,22 +109,42 @@ fun BalanceHeader(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(Res.string.balance_total_active),
-                        style = CashBuddyTypography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(Res.string.balance_total_active),
+                            style = CashBuddyTypography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (!accountsSummaryLabel.isNullOrBlank() && onManageAccountsClick != null) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = accountsSummaryLabel,
+                                style = CashBuddyTypography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable(onClick = onManageAccountsClick)
+                                    .padding(vertical = 2.dp)
+                            )
+                        }
+                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable { isBalanceVisible = !isBalanceVisible }
+                            .clickable {
+                                if (onToggleBalanceVisibility != null) {
+                                    onToggleBalanceVisibility()
+                                } else {
+                                    internalVisible = !internalVisible
+                                }
+                            }
                             .padding(horizontal = 8.dp, vertical = 6.dp)
                     ) {
-                        val visibilityDesc = stringResource(if (isBalanceVisible) Res.string.balance_action_hide else Res.string.balance_action_show)
+                        val visibilityDesc = stringResource(if (effectiveVisible) Res.string.balance_action_hide else Res.string.balance_action_show)
                         Icon(
-                            painter = painterResource(if (isBalanceVisible) Res.drawable.ic_visibility_off else Res.drawable.ic_visibility),
+                            painter = painterResource(if (effectiveVisible) Res.drawable.ic_visibility_off else Res.drawable.ic_visibility),
                             contentDescription = visibilityDesc,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
@@ -137,7 +162,7 @@ fun BalanceHeader(
 
                 AnimatedBalanceText(
                     balance = balance,
-                    isVisible = isBalanceVisible
+                    isVisible = effectiveVisible
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -235,6 +260,10 @@ fun BalanceHeaderCard(
     monthlyCredit: Double,
     selectedPeriod: TimePeriod = TimePeriod.TODAY,
     onPeriodSelected: ((TimePeriod) -> Unit)? = null,
+    accountsSummaryLabel: String? = null,
+    onManageAccountsClick: (() -> Unit)? = null,
+    isBalanceVisible: Boolean = true,
+    onToggleBalanceVisibility: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     BalanceHeader(
@@ -243,6 +272,10 @@ fun BalanceHeaderCard(
         monthlyExpense = monthlyDebit,
         selectedPeriod = selectedPeriod,
         onPeriodSelected = onPeriodSelected,
+        accountsSummaryLabel = accountsSummaryLabel,
+        onManageAccountsClick = onManageAccountsClick,
+        isBalanceVisible = isBalanceVisible,
+        onToggleBalanceVisibility = onToggleBalanceVisibility,
         modifier = modifier
     )
 }

@@ -10,18 +10,35 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextOverflow
+import com.cashbuddy.domain.model.Account
+import com.cashbuddy.domain.model.AccountType
+import com.cashbuddy.presentation.accounts.AccountUiUtils
+import com.cashbuddy.presentation.components.formatCurrency
+import com.cashbuddy.presentation.theme.AccentEmerald
+import com.cashbuddy.presentation.theme.CashBuddyTypography
+import com.cashbuddy.presentation.theme.DangerRed
+import com.cashbuddy.presentation.theme.RadiusLarge
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.action_see_all
 import cashbuddy.shared.generated.resources.home_action_review
@@ -79,6 +96,8 @@ fun HomeScreen(
     onNavigateToAddTransaction: () -> Unit,
     onNavigateToAllTransactions: () -> Unit,
     onNavigateToBudgets: () -> Unit = {},
+    onNavigateToAccounts: () -> Unit = {},
+    onNavigateToAccountTransactions: (Long) -> Unit = { onNavigateToAllTransactions() },
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,6 +119,8 @@ fun HomeScreen(
         onAddTransactionClick = { viewModel.onAddTransactionClicked() },
         onNavigateToBudgets = onNavigateToBudgets,
         onNavigateToAllTransactions = onNavigateToAllTransactions,
+        onNavigateToAccounts = onNavigateToAccounts,
+        onNavigateToAccountTransactions = onNavigateToAccountTransactions,
         modifier = modifier
     )
 }
@@ -112,9 +133,12 @@ fun HomeContent(
     onAddTransactionClick: () -> Unit,
     onNavigateToBudgets: () -> Unit,
     onNavigateToAllTransactions: () -> Unit,
+    onNavigateToAccounts: () -> Unit = {},
+    onNavigateToAccountTransactions: (Long) -> Unit = { onNavigateToAllTransactions() },
     modifier: Modifier = Modifier
 ) {
     val spacing = MaterialSpacing
+    var isBalanceVisible by remember { mutableStateOf(true) }
 
     val bottomClearance = com.cashbuddy.presentation.components.floatingBottomBarBottomPadding()
 
@@ -146,12 +170,34 @@ fun HomeContent(
             ) {
                 // Balance Header Card
                 item {
+                    val primaryAcc = state.accounts.firstOrNull { it.isPrimary } ?: state.accounts.firstOrNull()
+                    val summaryLabel = when {
+                        state.accounts.size > 1 -> "${state.accounts.size} Accounts · Manage ›"
+                        primaryAcc != null -> "${primaryAcc.name} · Manage ›"
+                        else -> "Manage Banks ›"
+                    }
                     BalanceHeaderCard(
                         totalBalance = state.balance,
                         monthlyDebit = state.periodDebit,
                         monthlyCredit = state.periodCredit,
-                        selectedPeriod = state.selectedPeriod
+                        selectedPeriod = state.selectedPeriod,
+                        accountsSummaryLabel = summaryLabel,
+                        onManageAccountsClick = onNavigateToAccounts,
+                        isBalanceVisible = isBalanceVisible,
+                        onToggleBalanceVisibility = { isBalanceVisible = !isBalanceVisible }
                     )
+                }
+
+                // Your Banks Horizontal Strip (shown only when user has multiple accounts)
+                if (state.accounts.size > 1) {
+                    item {
+                        HomeBankStrip(
+                            accounts = state.accounts,
+                            isBalanceVisible = isBalanceVisible,
+                            onAccountClick = onNavigateToAccountTransactions,
+                            onManageClick = onNavigateToAccounts
+                        )
+                    }
                 }
 
                 // Budgets Quick Entry Card
@@ -310,6 +356,149 @@ fun HomeContent(
                         TransactionItemCard(
                             transaction = tx,
                             onClick = { onTransactionClick(tx.id) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeBankStrip(
+    accounts: List<Account>,
+    isBalanceVisible: Boolean,
+    onAccountClick: (Long) -> Unit,
+    onManageClick: () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PaisaPalSectionHeader(
+            title = "Your Banks & Accounts",
+            actionText = "Manage",
+            onActionClick = onManageClick
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(
+                items = accounts,
+                key = { it.id }
+            ) { acc ->
+                val accent = AccountUiUtils.accentColorFor(acc.type)
+                val isCreditDue = acc.type == AccountType.CREDIT_CARD && acc.balance < 0.0
+                Card(
+                    modifier = Modifier
+                        .widthIn(min = 148.dp, max = 210.dp)
+                        .defaultMinSize(minHeight = 84.dp)
+                        .clip(RadiusLarge)
+                        .clickable { onAccountClick(acc.id) },
+                    shape = RadiusLarge,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .clip(CircleShape)
+                                    .background(accent.copy(alpha = 0.15f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = AccountUiUtils.iconFor(acc.type),
+                                    contentDescription = null,
+                                    tint = accent,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                            Text(
+                                text = AccountUiUtils.shortTag(acc),
+                                style = CashBuddyTypography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            if (acc.isPrimary) {
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = "Primary",
+                                    tint = PrimaryIndigo,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = acc.name,
+                            style = CashBuddyTypography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        val balText = if (!isBalanceVisible) {
+                            "₹ ••••"
+                        } else if (isCreditDue) {
+                            "Due ${formatCurrency(-acc.balance, acc.currency, includeSymbol = true)}"
+                        } else {
+                            formatCurrency(acc.balance, acc.currency, includeSymbol = true)
+                        }
+                        Text(
+                            text = balText,
+                            style = CashBuddyTypography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = when {
+                                !isBalanceVisible -> MaterialTheme.colorScheme.onSurface
+                                isCreditDue -> WarningAmber
+                                acc.balance < 0.0 -> DangerRed
+                                else -> AccentEmerald
+                            },
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+            item(key = "add_bank_chip") {
+                Card(
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 108.dp, minHeight = 84.dp)
+                        .clip(RadiusLarge)
+                        .clickable(onClick = onManageClick),
+                    shape = RadiusLarge,
+                    colors = CardDefaults.cardColors(
+                        containerColor = PrimaryIndigo.copy(alpha = 0.10f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 84.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Add Bank",
+                            tint = PrimaryIndigo,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = if (accounts.size <= 1) "Name / Add" else "Manage",
+                            style = CashBuddyTypography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = PrimaryIndigo,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }

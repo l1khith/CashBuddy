@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -100,7 +101,7 @@ fun TransactionCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .defaultMinSize(minHeight = 72.dp)
             .then(borderModifier)
             .clip(RadiusLarge)
             .let {
@@ -121,8 +122,9 @@ fun TransactionCard(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 72.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Category Icon Circle
@@ -157,6 +159,10 @@ fun TransactionCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 val loanTag = stringResource(Res.string.tx_tag_loan)
                 val extraTag = buildString {
+                    val accName = transaction.accountName
+                    if (!accName.isNullOrBlank() && !accName.equals("Primary Account", ignoreCase = true)) {
+                        append(" • $accName")
+                    }
                     if (transaction.paymentMethod.isNotBlank() && !transaction.paymentMethod.equals("UPI", ignoreCase = true)) {
                         append(" • ${transaction.paymentMethod}")
                     }

@@ -1,6 +1,7 @@
 package com.cashbuddy.presentation.review
 
 import androidx.compose.runtime.Immutable
+import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.Category
 import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionType
@@ -17,14 +18,16 @@ sealed interface ReviewIntent {
         val amount: Double,
         val type: TransactionType,
         val merchant: String,
-        val categoryId: Long
+        val categoryId: Long,
+        val accountId: Long? = null
     ) : ReviewIntent
     data class UpdateAndConfirmTransaction(
         val transactionId: Long,
         val amount: Double,
         val type: TransactionType,
         val merchant: String,
-        val categoryId: Long
+        val categoryId: Long,
+        val accountId: Long? = null
     ) : ReviewIntent
 }
 
@@ -32,6 +35,7 @@ sealed interface ReviewIntent {
 data class ReviewState(
     val transactions: List<Transaction> = emptyList(),
     val allCategories: List<Category> = emptyList(),
+    val accounts: List<Account> = emptyList(),
     val isLoading: Boolean = true,
     val selectedConfidenceFilter: Float = 0.0f,
     val error: String? = null

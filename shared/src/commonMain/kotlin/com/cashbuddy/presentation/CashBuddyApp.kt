@@ -42,6 +42,8 @@ import cashbuddy.shared.generated.resources.upi_ref_detected
 import org.jetbrains.compose.resources.getString
 import com.cashbuddy.domain.model.UserSettings
 import com.cashbuddy.domain.repository.SettingsRepository
+import com.cashbuddy.presentation.accounts.AccountsScreen
+import com.cashbuddy.presentation.accounts.AccountsViewModel
 import com.cashbuddy.presentation.addtransaction.AddTransactionScreen
 import com.cashbuddy.presentation.addtransaction.AddTransactionViewModel
 import com.cashbuddy.presentation.budget.BudgetDrilldownScreen
@@ -219,6 +221,27 @@ fun CashBuddyApp(
                     },
                     onNavigateToBudgets = {
                         navController.navigate(ScreenRoute.Budgets) { launchSingleTop = true }
+                    },
+                    onNavigateToAccounts = {
+                        navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
+                    },
+                    onNavigateToAccountTransactions = { accountId ->
+                        navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+
+            composable<ScreenRoute.Accounts> {
+                val accountsViewModel: AccountsViewModel = koinViewModel()
+                AccountsScreen(
+                    viewModel = accountsViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToAccountTransactions = { accountId ->
+                        navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
@@ -239,14 +262,16 @@ fun CashBuddyApp(
                         route.initialType != null ||
                         route.initialPeriod != null ||
                         route.initialStartMillis != null ||
-                        route.initialEndMillis != null
+                        route.initialEndMillis != null ||
+                        route.initialAccountId != null
                     ) {
                         listViewModel.applyInitialFilters(
                             categoryId = route.initialCategoryId,
                             typeName = route.initialType,
                             periodName = route.initialPeriod,
                             startMillis = route.initialStartMillis,
-                            endMillis = route.initialEndMillis
+                            endMillis = route.initialEndMillis,
+                            accountId = route.initialAccountId
                         )
                     }
                 }
@@ -289,6 +314,14 @@ fun CashBuddyApp(
                     },
                     onNavigateToBudgets = {
                         navController.navigate(ScreenRoute.Budgets) { launchSingleTop = true }
+                    },
+                    onNavigateToAccounts = {
+                        navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
+                    },
+                    onNavigateToAccountHistory = { accountId ->
+                        navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
@@ -335,6 +368,9 @@ fun CashBuddyApp(
                     },
                     onNavigateToManageCategories = {
                         navController.navigate(ScreenRoute.ManageCategories) { launchSingleTop = true }
+                    },
+                    onNavigateToAccounts = {
+                        navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
                     },
                     onNavigateToDebugLog = {
                         navController.navigate(ScreenRoute.DebugLog) { launchSingleTop = true }

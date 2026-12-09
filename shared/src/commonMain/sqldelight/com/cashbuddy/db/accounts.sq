@@ -7,8 +7,12 @@ CREATE TABLE accounts (
     number TEXT,
     bank TEXT,
     balance REAL NOT NULL DEFAULT 0.0,
+    opening_balance REAL NOT NULL DEFAULT 0.0,
     currency TEXT NOT NULL DEFAULT 'INR',
     is_active INTEGER AS Boolean NOT NULL DEFAULT 1,
+    is_primary INTEGER AS Boolean NOT NULL DEFAULT 0,
+    include_in_total INTEGER AS Boolean NOT NULL DEFAULT 1,
+    color_hex TEXT,
     sort_order INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
@@ -18,7 +22,7 @@ CREATE INDEX idx_accounts_active ON accounts(is_active);
 CREATE INDEX idx_accounts_type ON accounts(type);
 
 getAll:
-SELECT * FROM accounts ORDER BY sort_order, created_at DESC;
+SELECT * FROM accounts ORDER BY is_primary DESC, sort_order, created_at DESC;
 
 getById:
 SELECT * FROM accounts WHERE id = ?;
@@ -26,18 +30,61 @@ SELECT * FROM accounts WHERE id = ?;
 getByType:
 SELECT * FROM accounts WHERE type = ? AND is_active = 1 ORDER BY sort_order;
 
+getPrimaryAccount:
+SELECT * FROM accounts WHERE is_active = 1 AND is_primary = 1 LIMIT 1;
+
+getTotalActiveBalance:
+SELECT COALESCE(SUM(balance), 0.0)
+FROM accounts
+WHERE is_active = 1 AND include_in_total = 1;
+
 insert:
-INSERT INTO accounts (name, type, number, bank, balance, currency, is_active, sort_order, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO accounts (name, type, number, bank, balance, opening_balance, currency, is_active, is_primary, include_in_total, color_hex, sort_order, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateBalance:
 UPDATE accounts SET balance = ?, updated_at = ? WHERE id = ?;
 
+updateOpeningAndCurrentBalance:
+UPDATE accounts SET opening_balance = ?, balance = ?, updated_at = ? WHERE id = ?;
+
 applyBalanceDelta:
 UPDATE accounts SET balance = balance + :delta, updated_at = :updatedAt WHERE id = :id;
 
+clearPrimaryFlags:
+UPDATE accounts SET is_primary = 0, updated_at = ?;
+
+setPrimaryAccount:
+UPDATE accounts SET is_primary = 1, is_active = 1, updated_at = ? WHERE id = ?;
+
 update:
-UPDATE accounts SET name = ?, type = ?, number = ?, bank = ?, balance = ?, is_active = ?, sort_order = ?, updated_at = ? WHERE id = ?;
+UPDATE accounts
+SET name = ?, type = ?, number = ?, bank = ?, balance = ?, opening_balance = ?,
+    is_active = ?, is_primary = ?, include_in_total = ?, color_hex = ?, sort_order = ?, updated_at = ?
+WHERE id = ?;
+
+recalculateAccountBalance:
+UPDATE accounts
+SET balance = opening_balance + COALESCE((
+    SELECT SUM(CASE WHEN type = 'CREDIT' THEN amount ELSE -amount END)
+    FROM transactions
+    WHERE account_id = accounts.id
+      AND status IN ('CONFIRMED', 'MODIFIED')
+      AND is_merged = 0
+), 0.0),
+updated_at = :updatedAt
+WHERE id = :id;
+
+recalculateAllBalances:
+UPDATE accounts
+SET balance = opening_balance + COALESCE((
+    SELECT SUM(CASE WHEN type = 'CREDIT' THEN amount ELSE -amount END)
+    FROM transactions
+    WHERE account_id = accounts.id
+      AND status IN ('CONFIRMED', 'MODIFIED')
+      AND is_merged = 0
+), 0.0),
+updated_at = :updatedAt;
 
 deleteById:
 DELETE FROM accounts WHERE id = ?;
@@ -47,4 +94,3 @@ SELECT COUNT(*) FROM accounts WHERE is_active = 1;
 
 lastInsertRowId:
 SELECT last_insert_rowid();
-

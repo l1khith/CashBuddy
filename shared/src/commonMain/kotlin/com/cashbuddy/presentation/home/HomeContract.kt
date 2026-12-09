@@ -1,6 +1,7 @@
 package com.cashbuddy.presentation.home
 
 import androidx.compose.runtime.Immutable
+import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.TimePeriod
 import com.cashbuddy.domain.model.Transaction
 
@@ -8,6 +9,7 @@ import com.cashbuddy.domain.model.Transaction
 data class HomeUiState(
     val isLoading: Boolean = true,
     val balance: Double = 0.0,
+    val accounts: List<Account> = emptyList(),
     val recentTransactions: List<Transaction> = emptyList(),
     val unreviewedCount: Int = 0,
     val selectedPeriod: TimePeriod = TimePeriod.TODAY,

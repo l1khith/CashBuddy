@@ -101,4 +101,21 @@ class NavigationAndUiTest {
                 hasContentDescription("System Alert", substring = true)
         ).assertIsDisplayed()
     }
+
+    @Test
+    fun test_AccountsHub_NavigationAndAddSheet() {
+        composeTestRule.onNodeWithContentDescription("Home").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNode(hasText("Your Banks & Accounts", substring = true)).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Manage").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Banks & Accounts").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Add Bank or Account").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Add Bank / Account").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Cancel").performClick()
+        composeTestRule.waitForIdle()
+    }
 }

@@ -314,12 +314,14 @@ class TransactionRepositoryImpl(
         maxAmount: Double?,
         cursorTimestamp: Long?,
         cursorId: Long?,
-        limit: Long
+        limit: Long,
+        accountId: Long?
     ): List<Transaction> = withContext(dispatcher) {
         queries.getHistoryPage(
             searchQuery = searchQuery,
             type = type,
             categoryId = categoryId,
+            accountId = accountId,
             startTime = startTime,
             endTime = endTime,
             minAmount = minAmount,
@@ -338,12 +340,14 @@ class TransactionRepositoryImpl(
         startTime: Long?,
         endTime: Long?,
         minAmount: Double?,
-        maxAmount: Double?
+        maxAmount: Double?,
+        accountId: Long?
     ): com.cashbuddy.domain.repository.HistorySummary = withContext(dispatcher) {
         val row = queries.getHistorySummary(
             searchQuery = searchQuery,
             type = type,
             categoryId = categoryId,
+            accountId = accountId,
             startTime = startTime,
             endTime = endTime,
             minAmount = minAmount,
@@ -363,12 +367,14 @@ class TransactionRepositoryImpl(
         startTime: Long?,
         endTime: Long?,
         minAmount: Double?,
-        maxAmount: Double?
+        maxAmount: Double?,
+        accountId: Long?
     ): Flow<com.cashbuddy.domain.repository.HistorySummary> =
         queries.getHistorySummary(
             searchQuery = searchQuery,
             type = type,
             categoryId = categoryId,
+            accountId = accountId,
             startTime = startTime,
             endTime = endTime,
             minAmount = minAmount,
@@ -391,12 +397,14 @@ class TransactionRepositoryImpl(
         maxAmount: Double?,
         cursorTimestamp: Long?,
         cursorId: Long?,
-        limit: Long
+        limit: Long,
+        accountId: Long?
     ): Flow<List<Transaction>> =
         queries.getHistoryPage(
             searchQuery = searchQuery,
             type = type,
             categoryId = categoryId,
+            accountId = accountId,
             startTime = startTime,
             endTime = endTime,
             minAmount = minAmount,
@@ -406,6 +414,27 @@ class TransactionRepositoryImpl(
             limit = limit,
             mapper = ::mapTransaction
         ).asFlow().mapToList(dispatcher).distinctUntilChanged()
+
+    override suspend fun getAccountCashflowSummary(
+        startTime: Long,
+        endTime: Long
+    ): List<com.cashbuddy.domain.repository.AccountCashflowSummary> = withContext(dispatcher) {
+        queries.getAccountCashflowSummary(startTime = startTime, endTime = endTime) {
+            accountId, accountName, accountType, accountNumber, currentBalance, isPrimary, includeInTotal, periodDebit, periodCredit, txCount ->
+            com.cashbuddy.domain.repository.AccountCashflowSummary(
+                accountId = accountId,
+                accountName = accountName,
+                accountType = accountType,
+                accountNumber = accountNumber,
+                currentBalance = currentBalance,
+                isPrimary = isPrimary,
+                includeInTotal = includeInTotal,
+                periodDebit = periodDebit,
+                periodCredit = periodCredit,
+                txCount = txCount
+            )
+        }.executeAsList()
+    }
 
     override suspend fun findByUtr(utr: String): Transaction? = withContext(dispatcher) {
         val cleanUtr = utr.trim()

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -70,6 +71,8 @@ fun AppCustomizationSection(
     onNavOrderChange: (List<String>) -> Unit,
     onResetCustomization: () -> Unit,
     onNavigateToManageCategories: (() -> Unit)? = null,
+    onNavigateToAccounts: (() -> Unit)? = null,
+    totalAccountsCount: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val isCustomized = remember(customAppName, customAppSubtitle, showAppLogo, navOrderList) {
@@ -218,6 +221,65 @@ fun AppCustomizationSection(
                     ReorderableNavOrderList(
                         navItems = navOrderList,
                         onOrderChanged = onNavOrderChange
+                    )
+                }
+            }
+        }
+
+        if (onNavigateToAccounts != null) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RadiusLarge)
+                    .clickable(onClick = onNavigateToAccounts),
+                shape = RadiusLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(PrimaryIndigo.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AccountBalance,
+                                contentDescription = null,
+                                tint = PrimaryIndigo,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column {
+                            Text(
+                                text = "Banks & Accounts",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "$totalAccountsCount active · Rename banks, set balances & merge",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
