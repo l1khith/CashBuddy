@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "skills": {
+    "apple-design": {
+      "source": "dickwu/apple-design-skill",
+      "commit": "ab027f02f51572fcf494cbc182dd26b888a1d2bd",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "062014578059df4f38873a2469e4ce5a29e4f5625745ff2ee191a9a5d3276efa"
+    },
+    "gravitas": {
+      "source": "udaysharmadev/Gravitas",
+      "commit": "e0d22cd4f7639b1af3899bc3e70d314b2ae6339a",
+      "sourceType": "github",
+      "skillPath": "skills/gravitas/SKILL.md",
+      "computedHash": "5e25a663f10ba342216cbc68044f5b74aada957d5fb0755cc46978ccfa62a292"
+    }
+  }
+}
