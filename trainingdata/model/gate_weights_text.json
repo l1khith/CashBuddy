@@ -1,0 +1,46 @@
+{
+  "model_version": "gate-text-2026.12.07",
+  "schema_version": 1,
+  "trained_at_utc": "2026-12-07T16:46:23.691831+00:00",
+  "dataset_manifest_sha256": "99a2965f66187c977f3ffaf1f64e440a231251fa9c2d01f385fb06a46b923334",
+  "prior": 0.2,
+  "intercept": -1.11674488,
+  "bias_adjust": 0.26954948,
+  "threshold": 0.89479091,
+  "calibration": {
+    "kind": "none"
+  },
+  "features": {
+    "amount_in_context": 1.0,
+    "amount_debit_sent": 1.0,
+    "amount_credit_sent": 1.0,
+    "amount_forbidden_shape": 1.0,
+    "amount": 1.0,
+    "account": 1.0,
+    "utr": 1.0,
+    "bank_sender": 1.0,
+    "upi_handle": 1.0,
+    "balance": 1.0,
+    "merchant_pkg": 1.0,
+    "success": 1.0,
+    "OTP": 1.0,
+    "promo": 1.0,
+    "offer": 1.0,
+    "recent_similar_amount": 1.0,
+    "recent_same_merchant": 1.0,
+    "burst_detected": 1.0,
+    "failure": 1.0,
+    "failure_in_context": 1.0,
+    "pending_in_context": 1.0
+  },
+  "ngrams": {
+    "enabled": true,
+    "buckets": 65536,
+    "hash": "fnv1a32",
+    "scale": 4096,
+    "file": "gate_ngrams_text.bin",
+    "entries": 16866,
+    "bytes": 101204,
+    "sha256": "1a3d578d15e725e7096c8bc2aaf3450cb8b1c991c1a624977a33da1345c9c43c"
+  }
+}

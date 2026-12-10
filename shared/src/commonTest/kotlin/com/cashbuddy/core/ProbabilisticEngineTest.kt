@@ -824,5 +824,29 @@ class ProbabilisticEngineTest {
         assertTrue(result.pTransaction >= 0.30, "Genuine merchant payment confirmation must qualify (got p=${result.pTransaction})")
         assertEquals(105.0, result.amount)
     }
+
+    @Test
+    fun classifyRaw_sbiUpiSmsWithoutCurrencySymbolQualifies() = runBlocking {
+        val classifier = ProbabilisticClassifier()
+        val rawSbi = RawMessage(
+            id = "upi-sms-1500",
+            sourceType = SourceType.NOTIFICATION,
+            packageName = "com.google.android.apps.messaging",
+            senderId = "XX-BANKUPI-S",
+            title = "XX-BANKUPI-S",
+            text = "Dear UPI user A/C X0000 debited by 1500.00 on date 07Dec26 trf to Test Merchant Refno 000000000001 If not u? call-1800000001 for other services-1800000002-BANK",
+            timestamp = 1727000000000L
+        )
+
+        val result = classifier.classifyRaw(rawSbi)
+        assertTrue(result.evidence.hasAmount, "Evidence must detect currency-less 1500.00 amount")
+        assertTrue(result.evidence.amountAndDebitSameSentence, "Evidence must detect debited same sentence")
+        assertTrue(result.evidence.senderLooksBank, "XX-BANKUPI-S must match DLT bank sender check")
+        assertTrue(result.pTransaction >= 0.30, "Genuine UPI SMS must qualify (got p=${result.pTransaction})")
+        assertEquals(1500.0, result.amount)
+        assertEquals(TransactionType.DEBIT, result.type)
+        assertEquals("0000", result.accountLast4)
+        assertEquals("000000000001", result.utr)
+    }
 }
 

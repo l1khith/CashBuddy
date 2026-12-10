@@ -7,18 +7,17 @@ package com.cashbuddy.core.prob
  * NEVER gates acceptance and NEVER contains specific bank sender IDs.
  */
 object SenderFingerprint {
-    // Standard TRAI SMS sender header pattern: e.g. VK-HDFCBK, AD-SBIINB, BZ-ICICIB
-    private val TRAI_SMS_HEADER_REGEX = Regex("""^[a-z]{2}-[a-z0-9]{3,8}$""")
+    private val BANK_ROOTS = listOf("bk", "inb", "cb", "crd", "bank", "upi", "pay")
 
     fun isBankLike(sender: String?): Boolean {
         if (sender.isNullOrBlank()) return false
-        val clean = sender.lowercase().trim()
-        val core = if (clean.contains('-')) clean.substringAfter('-') else clean
+        val parts = sender.lowercase().trim().split('-').filter { it.isNotEmpty() }
+        if (parts.size !in 2..3) return false
+        val prefix = parts[0]
+        if (prefix.length != 2 || !prefix.all { it.isLetter() }) return false
+        val core = parts[1]
+        if (core.length !in 3..10 || !core.all { it.isLetterOrDigit() }) return false
 
-        val isTraiStructured = TRAI_SMS_HEADER_REGEX.matches(clean)
-        val hasBankIndicator = core.endsWith("bk") || core.endsWith("inb") || core.endsWith("cb") ||
-                core.endsWith("crd") || core.endsWith("bank") || core.contains("bank")
-
-        return isTraiStructured && hasBankIndicator
+        return BANK_ROOTS.any { root -> core.endsWith(root) || core.contains("bank") || core.contains("upi") }
     }
 }

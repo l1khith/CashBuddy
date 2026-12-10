@@ -1,0 +1,562 @@
+{
+  "model_version": "gate-text-2026.12.07",
+  "dataset_manifest_sha256": "99a2965f66187c977f3ffaf1f64e440a231251fa9c2d01f385fb06a46b923334",
+  "estimator": {
+    "kind": "nb",
+    "buckets": 65536,
+    "C": null,
+    "smooth": 20.0,
+    "temperature": 0.107519,
+    "family_weights": true,
+    "prior": 0.2,
+    "threshold": 0.89479091,
+    "target_fpr": 0.01,
+    "nonzero_buckets": 16871,
+    "signal_features": "neutral (all 1.0)"
+  },
+  "rows": {
+    "train": 28000,
+    "val": 5985,
+    "test": 6000
+  },
+  "metrics": {
+    "test": {
+      "tp": 2910,
+      "tn": 2776,
+      "fp": 224,
+      "fn": 90,
+      "recall": 0.97,
+      "fpr": 0.074667,
+      "precision": 0.928526,
+      "accuracy": 0.947667,
+      "pr_auc": 0.996095,
+      "roc_auc": 0.99585,
+      "brier": 0.049103,
+      "recall_at_0.65": 0.981333,
+      "recall_at_0.90": 0.967667,
+      "negatives_at_0.30": 0.118667,
+      "negatives_at_0.65": 0.106667
+    },
+    "val": {
+      "tp": 2711,
+      "tn": 2957,
+      "fp": 28,
+      "fn": 289,
+      "recall": 0.903667,
+      "fpr": 0.00938,
+      "precision": 0.989777,
+      "accuracy": 0.947034,
+      "pr_auc": 0.98189,
+      "roc_auc": 0.97411,
+      "recall_at_0.65": 0.928667,
+      "recall_at_0.90": 0.9,
+      "negatives_at_0.30": 0.031156,
+      "negatives_at_0.65": 0.021776
+    }
+  },
+  "slices_test": {
+    "atm": {
+      "n": 63,
+      "positives": 63,
+      "p10": 1.0,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "bal": {
+      "n": 210,
+      "positives": 0,
+      "p10": 0.0647,
+      "p50": 0.1052,
+      "above_threshold": 0.0
+    },
+    "bapp": {
+      "n": 156,
+      "positives": 156,
+      "p10": 1.0,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "bill": {
+      "n": 8,
+      "positives": 8,
+      "p10": 0.9476,
+      "p50": 0.9608,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "bpromo": {
+      "n": 180,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "above_threshold": 0.0
+    },
+    "bsms_cr": {
+      "n": 241,
+      "positives": 241,
+      "p10": 0.9993,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "bsms_dr": {
+      "n": 463,
+      "positives": 463,
+      "p10": 1.0,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "card": {
+      "n": 157,
+      "positives": 157,
+      "p10": 0.9999,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "chat": {
+      "n": 420,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "above_threshold": 0.0
+    },
+    "chg": {
+      "n": 67,
+      "positives": 67,
+      "p10": 1.0,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "coll": {
+      "n": 75,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "above_threshold": 0.0
+    },
+    "fail": {
+      "n": 210,
+      "positives": 0,
+      "p10": 0.8276,
+      "p50": 0.9287,
+      "above_threshold": 0.7
+    },
+    "gen": {
+      "n": 165,
+      "positives": 0,
+      "p10": 0.0004,
+      "p50": 0.0059,
+      "above_threshold": 0.0
+    },
+    "gift": {
+      "n": 33,
+      "positives": 33,
+      "p10": 0.8058,
+      "p50": 0.9988,
+      "above_threshold": 0.6667,
+      "recall_at_0.65": 1.0
+    },
+    "hin": {
+      "n": 141,
+      "positives": 141,
+      "p10": 0.9826,
+      "p50": 0.9951,
+      "above_threshold": 0.9858,
+      "recall_at_0.65": 1.0
+    },
+    "inv": {
+      "n": 29,
+      "positives": 29,
+      "p10": 0.9999,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "mand": {
+      "n": 60,
+      "positives": 0,
+      "p10": 0.003,
+      "p50": 0.0171,
+      "above_threshold": 0.0
+    },
+    "mapp": {
+      "n": 144,
+      "positives": 144,
+      "p10": 0.9996,
+      "p50": 0.9998,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "msg": {
+      "n": 153,
+      "positives": 153,
+      "p10": 1.0,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "news": {
+      "n": 180,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "above_threshold": 0.0
+    },
+    "ocr": {
+      "n": 151,
+      "positives": 151,
+      "p10": 0.9997,
+      "p50": 0.9999,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "ost": {
+      "n": 135,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "above_threshold": 0.0
+    },
+    "otp": {
+      "n": 300,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "above_threshold": 0.0
+    },
+    "pend": {
+      "n": 105,
+      "positives": 0,
+      "p10": 0.8071,
+      "p50": 0.9461,
+      "above_threshold": 0.7333
+    },
+    "promo": {
+      "n": 405,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0001,
+      "above_threshold": 0.0
+    },
+    "ref": {
+      "n": 28,
+      "positives": 28,
+      "p10": 1.0,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "rev": {
+      "n": 60,
+      "positives": 0,
+      "p10": 0.0095,
+      "p50": 0.029,
+      "above_threshold": 0.0
+    },
+    "rew": {
+      "n": 45,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "above_threshold": 0.0
+    },
+    "sal": {
+      "n": 32,
+      "positives": 32,
+      "p10": 0.9999,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "score": {
+      "n": 60,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "above_threshold": 0.0
+    },
+    "social": {
+      "n": 300,
+      "positives": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "above_threshold": 0.0
+    },
+    "stmt": {
+      "n": 90,
+      "positives": 0,
+      "p10": 0.05,
+      "p50": 0.1049,
+      "above_threshold": 0.0
+    },
+    "trf": {
+      "n": 158,
+      "positives": 158,
+      "p10": 1.0,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "upi_in": {
+      "n": 407,
+      "positives": 407,
+      "p10": 0.549,
+      "p50": 0.9994,
+      "above_threshold": 0.8108,
+      "recall_at_0.65": 0.8624
+    },
+    "upi_notif": {
+      "n": 314,
+      "positives": 314,
+      "p10": 0.9886,
+      "p50": 0.9965,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "upi_p2m": {
+      "n": 155,
+      "positives": 155,
+      "p10": 0.9969,
+      "p50": 0.9994,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "upi_p2p": {
+      "n": 30,
+      "positives": 30,
+      "p10": 0.9999,
+      "p50": 0.9999,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    },
+    "wal": {
+      "n": 70,
+      "positives": 70,
+      "p10": 1.0,
+      "p50": 1.0,
+      "above_threshold": 1.0,
+      "recall_at_0.65": 1.0
+    }
+  },
+  "ngrams": {
+    "enabled": true,
+    "buckets": 65536,
+    "hash": "fnv1a32",
+    "scale": 4096,
+    "file": "gate_ngrams_text.bin",
+    "entries": 16866,
+    "bytes": 101204,
+    "sha256": "1a3d578d15e725e7096c8bc2aaf3450cb8b1c991c1a624977a33da1345c9c43c"
+  },
+  "top_tokens": {
+    "transaction": [
+      [
+        "c:alert",
+        0.4971
+      ],
+      [
+        "c:^aler",
+        0.4971
+      ],
+      [
+        "c:^ale",
+        0.4971
+      ],
+      [
+        "w:alert",
+        0.4971
+      ],
+      [
+        "c:ert$",
+        0.4971
+      ],
+      [
+        "c:lert",
+        0.4971
+      ],
+      [
+        "c:ert",
+        0.4971
+      ],
+      [
+        "b:num_bal",
+        0.4698
+      ],
+      [
+        "b:num_avl",
+        0.4483
+      ],
+      [
+        "b:num_paid",
+        0.4337
+      ],
+      [
+        "c:pai",
+        0.4198
+      ],
+      [
+        "c:aid$",
+        0.4198
+      ],
+      [
+        "c:^pai",
+        0.4198
+      ],
+      [
+        "c:aid",
+        0.4198
+      ],
+      [
+        "c:^paid",
+        0.4198
+      ],
+      [
+        "w:paid",
+        0.4198
+      ],
+      [
+        "c:paid",
+        0.4198
+      ],
+      [
+        "c:paid$",
+        0.4198
+      ],
+      [
+        "b:credited_to",
+        0.4075
+      ],
+      [
+        "b:card_alert",
+        0.402
+      ],
+      [
+        "c:fd$",
+        0.4014
+      ],
+      [
+        "w:fd",
+        0.4014
+      ],
+      [
+        "c:^fd$",
+        0.4014
+      ],
+      [
+        "c:^fd",
+        0.4014
+      ],
+      [
+        "b:c_num",
+        0.4012
+      ]
+    ],
+    "noise": [
+      [
+        "c:ins",
+        -0.472
+      ],
+      [
+        "c:ore$",
+        -0.4705
+      ],
+      [
+        "c:ore",
+        -0.4705
+      ],
+      [
+        "c:pend",
+        -0.4685
+      ],
+      [
+        "w:app",
+        -0.4622
+      ],
+      [
+        "c:ns$",
+        -0.4577
+      ],
+      [
+        "c:^min",
+        -0.4566
+      ],
+      [
+        "c:equ",
+        -0.4538
+      ],
+      [
+        "w:pending",
+        -0.4471
+      ],
+      [
+        "c:pendi",
+        -0.4471
+      ],
+      [
+        "c:^pen",
+        -0.4471
+      ],
+      [
+        "c:^pend",
+        -0.4471
+      ],
+      [
+        "c:con",
+        -0.445
+      ],
+      [
+        "c:use$",
+        -0.4411
+      ],
+      [
+        "c:^use$",
+        -0.4411
+      ],
+      [
+        "w:use",
+        -0.4411
+      ],
+      [
+        "b:on_your",
+        -0.4394
+      ],
+      [
+        "c:^reve",
+        -0.4367
+      ],
+      [
+        "c:eve$",
+        -0.4367
+      ],
+      [
+        "c:reve$",
+        -0.4367
+      ],
+      [
+        "c:reve",
+        -0.4367
+      ],
+      [
+        "w:reve",
+        -0.4367
+      ],
+      [
+        "c:^rev",
+        -0.4367
+      ],
+      [
+        "b:reve_cur",
+        -0.4367
+      ],
+      [
+        "c:rev",
+        -0.4367
+      ]
+    ]
+  }
+}

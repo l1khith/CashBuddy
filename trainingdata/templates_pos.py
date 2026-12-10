@@ -82,6 +82,30 @@ P("bsms_dr_15", "bank_debit", "bank_sms",
 P("bsms_dr_16", "bank_debit", "bank_sms",
   "Your {bank} A/c XX{acct} debited INR {amt} on {date}. Info: {merchant}. "
   "Bal INR {bal}. Never disclose OTP to anyone.")
+P("bsms_dr_17", "bank_debit", "bank_sms",
+  "Dear UPI user A/C X{acct} debited by {amt} on date {date} trf to {merchant} "
+  "Refno {utr} If not u? call-1800{phone6} for other services-18001234-{bank}", method="UPI")
+P("bsms_dr_18", "bank_debit", "bank_sms",
+  "Sent Rs.{amt} From {bank} A/C *{acct} To {merchant} On {date} Ref {utr}. "
+  "Not You? Call 1800{phone6}/SMS BLOCK UPI to 7308080808", method="UPI")
+P("bsms_dr_19", "bank_debit", "bank_sms",
+  "{bank} Acct XX{acct} debited for Rs {amt} on {date}; {merchant} credited. "
+  "UPI:{utr}. Call 1800{phone6} for dispute.", method="UPI")
+P("bsms_dr_20", "bank_debit", "bank_sms",
+  "INR {amt} debited from A/c no. XX{acct} on {date} {time}. "
+  "Info- UPI/P2M/{utr}/{merchant}. Avl Bal- INR {bal} - {bank}", method="UPI")
+P("bsms_dr_21", "bank_debit", "bank_sms",
+  "Sent Rs.{amt} from {bank} AC X{acct} to {vpa} on {date}. UPI Ref {utr}. "
+  "Not you? Call 1800{phone6}", method="UPI")
+P("bsms_dr_22", "bank_debit", "bank_sms",
+  "Your A/c no. XX{acct} is debited for {amt} on {date} and credited to {merchant} "
+  "(UPI Ref no {utr}).", method="UPI")
+P("bsms_dr_23", "bank_debit", "bank_sms",
+  "Rs.{amt} debited from A/c ...{acct} on {date} by UPI Ref No {utr}. "
+  "AvlBal Rs{bal} -{bank}", method="UPI")
+P("bsms_dr_24", "bank_debit", "bank_sms",
+  "A/c X{acct} debited for {amt} on {date} towards {merchant}. "
+  "Ref {utr}. Bal {bal}.", method="UPI")
 
 # --- Bank SMS: generic credits ------------------------------------------------
 P("bsms_cr_01", "bank_credit", "bank_sms",
@@ -117,6 +141,21 @@ P("bsms_cr_10", "bank_credit", "bank_sms",
 P("bsms_cr_11", "bank_credit", "bank_sms",
   "{bank}: A/c *{acct} credited by Rs.{amt} on {date}. Transfer from {merchant}. "
   "Avl Bal Rs.{bal}. Not you? Call 1800{phone6}", txn="CREDIT")
+P("bsms_cr_12", "bank_credit", "bank_sms",
+  "Dear UPI user A/C X{acct} credited by {amt} on date {date} from {merchant} "
+  "Refno {utr}. If not u? call-1800{phone6}-{bank}", txn="CREDIT", method="UPI")
+P("bsms_cr_13", "bank_credit", "bank_sms",
+  "{bank}: A/c X{acct} credited by {amt} on {date} from {merchant}. "
+  "Refno {utr}. Avl Bal {bal}.", txn="CREDIT", method="UPI")
+P("bsms_cr_14", "bank_credit", "bank_sms",
+  "Your A/c XX{acct} is credited with {amt} on {date} via IMPS from {merchant}. "
+  "Ref {utr}.", txn="CREDIT", method="IMPS")
+P("bsms_cr_15", "bank_credit", "bank_sms",
+  "Rs.{amt} deposited by cash at {city} branch in {bank} A/c XX{acct} on {date}. "
+  "Avl Bal Rs.{bal}.", txn="CREDIT", method="CASH")
+P("bsms_cr_16", "bank_credit", "bank_sms",
+  "{bank}: NEFT of INR {amt} from {merchant} credited to A/c XX{acct} on {date}. "
+  "UTR {utr}.", txn="CREDIT", method="NEFT")
 
 # --- Bank app notifications ---------------------------------------------------
 P("bapp_01", "bank_app", "bank_app",
@@ -228,6 +267,14 @@ P("upi_notif_15", "upi_notif", "upi",
 P("upi_notif_16", "upi_notif", "upi",
   "Thank you for making a successful transaction at {merchant}. Your amount deducted is Rs.{amt}. Ref {utr}.",
   difficulty="medium")
+P("upi_notif_17", "upi_notif", "upi",
+  "{app}\nPaid ₹{amt} to {merchant}", style="title", difficulty="medium")
+P("upi_notif_18", "upi_notif", "upi",
+  "Paid ₹{amt} • {merchant}", style="title", difficulty="medium")
+P("upi_notif_19", "upi_notif", "upi",
+  "Money sent! ₹{amt} to {merchant} via {app}.", style="title", difficulty="medium")
+P("upi_notif_20", "upi_notif", "upi",
+  "Paid {amt} to {merchant} via {app}. Ref {utr}.", style="title", difficulty="medium")
 
 # --- UPI Incoming payments (notification-tray shape) --------------------------
 P("upi_in_01", "upi_in", "upi",
@@ -311,6 +358,12 @@ P("upi_in_26", "upi_in", "upi",
 P("upi_in_27", "upi_in", "upi",
   "{app} just deposited ₹{amt} in your bank account on {date}. Ref {utr}", txn="CREDIT",
   merchant_kind="none", difficulty="medium")
+P("upi_in_28", "upi_in", "upi",
+  "You received ₹{amt} from {person} • Credited to {bank} XX{acct}", txn="CREDIT",
+  merchant_kind="person", difficulty="medium")
+P("upi_in_29", "upi_in", "upi",
+  "Cashback of ₹{amt} received from {app} in {bank} A/c XX{acct}.", txn="CREDIT",
+  merchant_kind="none", difficulty="medium")
 
 # --- Merchant app payment receipts ---------------------------------------------
 # Checkout receipts pushed by the merchant's own app. Also reference-free; the merchant is
@@ -352,6 +405,32 @@ P("card_04", "card", "card",
 P("card_05", "card", "card",
   "Card txn of Rs.{amt} at {merchant} approved. {bank} Card XX{acct}. "
   "Avl limit Rs.{limit}. Ref {utr}.", method="CARD")
+P("card_06", "card", "card",
+  "Spent Rs.{amt} On {bank} Card {acct} At {merchant} On {date} {time}. "
+  "Not You? To Block+Reissue Call 1800{phone6}", method="CARD")
+P("card_07", "card", "card",
+  "Thank you for using your {bank} Card ending {acct} for Rs.{amt} at {merchant} on {date}. "
+  "Available Credit Limit: Rs.{limit}.", method="CARD")
+P("card_08", "card", "card",
+  "{bank} Card XX{acct} used for {amt} at {merchant} on {date}. Avl Lmt {limit}.",
+  method="CARD")
+P("card_09", "card", "card",
+  "Txn of INR {amt} on {bank} Debit Card XX{acct} at {merchant} on {date}. "
+  "Avl Bal INR {bal}.", method="CARD")
+
+# --- UPI Lite / AutoPay / EMI debits ------------------------------------------
+P("auto_01", "autopay", "upi",
+  "Rs.{amt} paid via UPI Lite to {merchant}. UPI Lite Bal: Rs.{bal}.",
+  method="UPI", difficulty="medium")
+P("auto_02", "autopay", "bank_sms",
+  "{bank}: A/c XX{acct} debited for Rs.{amt} towards Autopay mandate for {merchant} on {date}. "
+  "Ref {utr}.", method="UPI", difficulty="medium")
+P("auto_03", "autopay", "upi",
+  "{app}: Autopay of ₹{amt} to {merchant} completed. UPI Ref {utr}.",
+  style="title", method="UPI", difficulty="medium")
+P("auto_04", "autopay", "bank_sms",
+  "EMI of Rs.{amt} debited from {bank} A/c XX{acct} on {date}. Ref {utr}. Avl Bal Rs.{bal}.",
+  method="NETBANKING", difficulty="medium")
 
 # --- ATM withdrawals ----------------------------------------------------------
 P("atm_01", "atm", "atm",

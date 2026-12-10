@@ -58,17 +58,43 @@ class EvidenceExtractor(
             .filter { it.isNotEmpty() }
     }
 
+    /**
+     * Reuses existing [Regexes.DEBIT] / [Regexes.CREDIT] verb matches and scans the
+     * immediately following 1–2 tokens for a plain positive number (e.g. "debited by 1500.00"),
+     * ignoring 8+ digit phone/ref numbers. Zero duplicated verb lists or new regexes.
+     */
+    private fun extractVerbAnchoredAmount(text: String): Double? {
+        val verbMatch = Regexes.DEBIT.find(text) ?: Regexes.CREDIT.find(text) ?: return null
+        val tail = text.substring(verbMatch.range.last + 1).trimStart()
+        val tokens = tail.split(' ', '\n', '\r', '\t')
+            .map { it.trim(',', ';', ':', '(', ')') }
+            .filter { it.isNotEmpty() }
+            .take(3)
+        for (candidate in tokens) {
+            val cleaned = candidate.replace(",", "").trimEnd('.')
+            val digitsOnly = cleaned.substringBefore('.')
+            if (digitsOnly.isNotEmpty() && digitsOnly.all { it.isDigit() } && digitsOnly.length <= 7) {
+                val value = cleaned.toDoubleOrNull()
+                if (value != null && value > 0.0) return value
+            }
+        }
+        return null
+    }
+
+    private fun hasAnyAmount(text: String): Boolean =
+        Regexes.AMOUNT.containsMatchIn(text) ||
+            Regexes.AMOUNT_SUFFIX.containsMatchIn(text) ||
+            extractVerbAnchoredAmount(text) != null
+
     fun amountAndDebitSameSentence(text: String): Boolean {
         return sentences(text).any { s ->
-            (Regexes.AMOUNT.containsMatchIn(s) || Regexes.AMOUNT_SUFFIX.containsMatchIn(s)) &&
-            Regexes.DEBIT.containsMatchIn(s)
+            hasAnyAmount(s) && Regexes.DEBIT.containsMatchIn(s)
         }
     }
 
     fun amountAndCreditSameSentence(text: String): Boolean {
         return sentences(text).any { s ->
-            (Regexes.AMOUNT.containsMatchIn(s) || Regexes.AMOUNT_SUFFIX.containsMatchIn(s)) &&
-            Regexes.CREDIT.containsMatchIn(s)
+            hasAnyAmount(s) && Regexes.CREDIT.containsMatchIn(s)
         }
     }
 
@@ -76,7 +102,7 @@ class EvidenceExtractor(
         return amountAndDebitSameSentence(text) ||
                amountAndCreditSameSentence(text) ||
                sentences(text).any { s ->
-                   (Regexes.AMOUNT.containsMatchIn(s) || Regexes.AMOUNT_SUFFIX.containsMatchIn(s)) &&
+                   hasAnyAmount(s) &&
                    (s.contains("payment", ignoreCase = true) || s.contains("txn", ignoreCase = true))
                }
     }
@@ -94,7 +120,7 @@ class EvidenceExtractor(
         val fullText = if (raw.title.isNotBlank()) "${raw.title} ${raw.text}" else raw.text
         val tLower = fullText.lowercase()
 
-        val hasAmount = Regexes.AMOUNT.containsMatchIn(fullText) || Regexes.AMOUNT_SUFFIX.containsMatchIn(fullText)
+        val hasAmount = hasAnyAmount(fullText)
         val hasAccount = Regexes.ACCOUNT.containsMatchIn(fullText)
         val hasUtr = Regexes.UTR.containsMatchIn(fullText)
         val hasOtp = Regexes.OTP.containsMatchIn(tLower)
@@ -180,7 +206,7 @@ class EvidenceExtractor(
             val s = m2.groups[1]?.value?.replace(",", "")?.trim()
             s?.toDoubleOrNull()?.let { return it }
         }
-        return null
+        return extractVerbAnchoredAmount(text)
     }
 
     fun extractType(text: String): TransactionType? {

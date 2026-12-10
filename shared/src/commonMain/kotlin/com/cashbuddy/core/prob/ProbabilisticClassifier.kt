@@ -145,11 +145,18 @@ class ProbabilisticClassifier(
         }
 
         if (evidence.tokenCount > 0) {
-            logit += evidence.tokenLogOdds
-            contributions.add(Contribution("learned_tokens", evidence.tokenLogOdds, exp(evidence.tokenLogOdds)))
+            val boundedTokenLogOdds = evidence.tokenLogOdds.coerceIn(-1.5, 1.5)
+            logit += boundedTokenLogOdds
+            contributions.add(Contribution("learned_tokens", boundedTokenLogOdds, exp(boundedTokenLogOdds)))
         }
 
-        val p = 1.0 / (1.0 + exp(-logit))
+        val rawP = 1.0 / (1.0 + exp(-logit))
+        val hasStrongStructuralProof = evidence.hasAmount &&
+            (evidence.hasAccount || evidence.hasUtr) &&
+            (evidence.amountAndDebitSameSentence || evidence.amountAndCreditSameSentence) &&
+            !evidence.hasOtp &&
+            !evidence.hasFailureWord
+        val p = if (hasStrongStructuralProof) maxOf(rawP, 0.35) else rawP
 
         // Qualification Gate: Only extract transaction fields if message is qualified as a candidate
         // (p >= 0.30, matching PolicyEngine's minimum threshold).

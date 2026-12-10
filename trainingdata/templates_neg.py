@@ -55,6 +55,9 @@ N("otp_09", "upi",
 N("otp_10", "bank_sms",
   "{bank}: {otp} OTP for resetting your net banking password. Valid {mins} "
   "mins. Not for any transaction.", negative_type="OTP", difficulty="medium")
+N("otp_11", "bank_sms",
+  "{bank}: {otp} is OTP for txn of {amt} on A/c X{acct}. Do not share. "
+  "Call 1800{phone6} if not u.", negative_type="OTP", txn="DEBIT")
 
 # --- Merchant promos / offers -------------------------------------------------
 N("promo_01", "bank_sms",
@@ -164,6 +167,9 @@ N("bal_08", "bank_sms",
   "{bank}: Your account balance as of {date} is Rs.{bal}. "
   "Thank you for banking with us.", negative_type="BALANCE_ONLY",
   difficulty="medium")
+N("bal_09", "bank_sms",
+  "A/c X{acct} Avl Bal is {bal} as on {date}. Call 1800{phone6} for help.",
+  negative_type="BALANCE_ONLY", difficulty="hard")
 
 # --- Statements / bills due ---------------------------------------------------
 N("stmt_01", "bank_sms",
@@ -184,6 +190,9 @@ N("stmt_04", "bank_sms",
 N("stmt_05", "bank_sms",
   "{bank}: Annual account summary for A/c XX{acct}. Total credits Rs.{amt}, "
   "total debits Rs.{bal}.", negative_type="STATEMENT", difficulty="medium")
+N("stmt_06", "bank_sms",
+  "Reminder: Your {merchant} bill of Rs.{amt} is due on {date}. Pay before due date.",
+  negative_type="STATEMENT", difficulty="hard")
 
 # --- Credit score alerts ------------------------------------------------------
 N("score_01", "email",
@@ -343,6 +352,13 @@ N("fail_06", "bank_sms",
   "{bank}: Failed txn of Rs.{amt} on A/c XX{acct} at {merchant}. "
   "If debited, will be reversed in {days} days.", negative_type="FAILED_TXN",
   status="FAILED", fin=True, txn="DEBIT")
+N("fail_07", "bank_sms",
+  "Dear UPI user A/C X{acct} txn of {amt} failed on date {date} Refno {utr}. "
+  "No amount debited.", negative_type="FAILED_TXN", status="FAILED",
+  fin=True, txn="DEBIT")
+N("fail_08", "bank_sms",
+  "{bank}: Payment of {amt} to {merchant} could not be processed. Ref {utr}.",
+  negative_type="FAILED_TXN", status="FAILED", fin=True, txn="DEBIT")
 
 # --- Pending transactions -----------------------------------------------------
 N("pend_01", "bank_sms",
@@ -415,6 +431,13 @@ N("mand_04", "bank_sms",
   "{bank}: e-mandate for {merchant} of INR {amt} is pending authentication. "
   "Ref {utr}.", negative_type="MANDATE", status="MANDATE", fin=True,
   txn="DEBIT")
+N("mand_05", "bank_sms",
+  "{bank}: Upcoming Autopay of Rs.{amt} for {merchant} scheduled on {date}. "
+  "Maintain sufficient balance in A/c XX{acct}.", negative_type="MANDATE",
+  status="MANDATE", fin=True, txn="DEBIT")
+N("mand_06", "upi",
+  "{app}: UPI AutoPay reminder - ₹{amt} to {merchant} will be debited on {date}.",
+  negative_type="MANDATE", status="MANDATE", fin=True, txn="DEBIT")
 
 # --- Reward points ------------------------------------------------------------
 N("rew_01", "upi",
