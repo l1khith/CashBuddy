@@ -1,5 +1,25 @@
-CashBuddy is a 100% offline, privacy-first personal finance tracker designed for Indian banks and UPI applications. It captures transactions through a three-layer intake system: passive notification parsing, offline screenshot OCR, and fast manual entry.
+CashBuddy is a 100% offline UPI and bank expense tracker for Android. Automatically log debits, credits, and card spends from payment notifications with zero internet permission, zero SMS access, and AES-256 SQLCipher encryption on your device.
 
-All financial data remains strictly on your device. The app operates with zero network permissions, zero analytics SDKs, and uses hardware-backed AES-256 SQLCipher encryption.
+100% OFFLINE & ZERO INTERNET PERMISSION
+Unlike cloud finance apps that upload your banking history, CashBuddy works completely offline. The app never requests the Android INTERNET permission—your financial records stay strictly on your phone.
 
-The F-Droid release uses Tesseract4Android (Apache-2.0) with bundled trained models for 100% local screenshot OCR without any proprietary dependencies.
+ZERO SMS ACCESS
+CashBuddy never reads your SMS inbox. It listens only to incoming payment and bank notifications via Android's Notification Access Service, leaving personal texts and OTPs untouched.
+
+AUTOMATIC UPI & BANK EXPENSE TRACKING
+• Supports Indian UPI apps and bank/card alerts (Google Pay, PhonePe, Paytm, CRED, BHIM, HDFC, SBI, ICICI, Axis, Kotak, and more)
+• Extracts amounts, merchants, account digits, and transaction references locally
+• Flags low-confidence or high-value alerts in a Smart Review Inbox before posting
+• Includes offline screenshot OCR (Tesseract4Android) and fast manual entry
+
+HARDWARE-BACKED SECURITY & BIOMETRIC LOCK
+• Local SQLDelight database encrypted at rest with AES-256 GCM via SQLCipher
+• Encryption keys protected by Android Keystore (TEE/StrongBox)
+• Biometric lock (fingerprint/face) on launch and idle timeout
+
+BUDGETS, ANALYTICS & LOCAL EXPORT
+• Monthly spending trends, category breakdowns, and recurring bill tracking
+• Multi-account and wallet balance management
+• Export your ledger anytime to CSV or Excel with zero cloud lock-in
+
+Ad-free, subscription-free, and built for complete financial privacy.

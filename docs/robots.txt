@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://l1khith.github.io/CashBuddy/sitemap.xml

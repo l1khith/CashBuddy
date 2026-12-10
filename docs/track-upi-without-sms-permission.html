@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Track UPI &amp; Bank Expenses on Android Without SMS Permission | CashBuddy</title>
+  <meta name="description" content="Track Google Pay, PhonePe, Paytm, and bank expenses automatically on Android without granting READ_SMS permission. Learn how Notification Listener works 100% offline.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://l1khith.github.io/CashBuddy/track-upi-without-sms-permission.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://l1khith.github.io/CashBuddy/track-upi-without-sms-permission.html">
+  <meta property="og:title" content="How to Track UPI &amp; Bank Expenses Without SMS Permission">
+  <meta property="og:description" content="Auto-track UPI and bank alerts on Android without exposing your SMS inbox or OTPs. 100% offline with AES-256 SQLCipher.">
+  <meta property="og:image" content="https://l1khith.github.io/CashBuddy/assets/logo-512.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can an Android expense tracker log UPI payments without SMS permission?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. By using Android's BIND_NOTIFICATION_LISTENER_SERVICE instead of READ_SMS, an app can read incoming payment and bank notifications in memory without accessing your SMS inbox or historical messages."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does CashBuddy read OTPs or personal chats?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. CashBuddy filters out OTPs, promotional alerts, and chat messages in volatile memory before anything is saved, and declares zero INTERNET permission."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="seo-page.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container">
+    <a href="./" class="nav-brand"><img src="assets/logo.svg" alt="CashBuddy"><span>CashBuddy</span></a>
+    <nav class="nav-links">
+      <a href="./">Home</a>
+      <a href="best-offline-upi-expense-trackers-india.html">Comparisons</a>
+      <a href="offline-alternative-to-cloud-expense-trackers.html">Offline Alternative</a>
+      <a href="./#privacy">Privacy</a>
+    </nav>
+    <a href="https://play.google.com/store/apps/details?id=com.cashbuddy" class="btn-primary" target="_blank" rel="noopener">Get on Google Play</a>
+  </div>
+</header>
+
+<main class="article">
+  <div class="container">
+    <div class="overline">PROBLEM GUIDE &bull; ZERO SMS ACCESS</div>
+    <h1>How to Track UPI &amp; Bank Expenses on Android Without SMS Permission</h1>
+
+    <div class="answer-box">
+      <p><strong>Direct answer:</strong> You do not need to grant <code>READ_SMS</code> to track UPI and bank spending automatically. On Android, apps can use <code>BIND_NOTIFICATION_LISTENER_SERVICE</code> to read incoming payment alerts from Google Pay, PhonePe, Paytm, and bank SMS notifications as they arrive—without ever reading your SMS inbox, old messages, or OTPs. Pair that with an app that requests zero <code>INTERNET</code> permission so your financial data never leaves your phone.</p>
+    </div>
+
+    <div class="cta-bar">
+      <div class="cta-note"><strong>CashBuddy</strong> auto-logs UPI and bank notifications 100% offline with zero <code>READ_SMS</code> and zero <code>INTERNET</code> permissions.</div>
+      <a href="https://play.google.com/store/apps/details?id=com.cashbuddy" class="btn-primary" target="_blank" rel="noopener">Get it on Google Play</a>
+      <a href="https://github.com/l1khith/CashBuddy/releases" class="btn-secondary" target="_blank" rel="noopener">Download APK &#8599;</a>
+    </div>
+
+    <div class="content-grid">
+      <div class="prose">
+        <h2>Why SMS-based expense trackers raise privacy complaints</h2>
+        <p>Most Indian expense managers ask for full <code>READ_SMS</code> and <code>RECEIVE_SMS</code> permissions. Once granted, the app can scan years of personal texts, bank OTPs, loan offers, and private conversations—and many cloud apps upload those messages to remote servers.</p>
+
+        <h2>How Notification Listener solves this cleanly</h2>
+        <ul>
+          <li><strong>No inbox history access:</strong> Only live notification banners are inspected in RAM.</li>
+          <li><strong>Works for UPI apps too:</strong> Captures notifications from Google Pay, PhonePe, Paytm, BHIM, CRED, and bank alerts—even when your bank doesn't send an SMS for small UPI spends.</li>
+          <li><strong>Instant OTP &amp; promo filtering:</strong> On-device probabilistic gating drops OTPs, failed transactions, and marketing alerts before writing anything to disk.</li>
+          <li><strong>Human-in-the-loop safety:</strong> Low-confidence alerts or high-value transactions (&ge; &#8377;10,000) pause in the Review Inbox for your confirmation.</li>
+        </ul>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <h3>Can CashBuddy connect to the internet to upload my notifications?</h3>
+          <p>No. The production Android manifest does not declare <code>android.permission.INTERNET</code>, so network transmission is impossible.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What if I also want to log from a payment screenshot?</h3>
+          <p>CashBuddy includes 100% local on-device OCR (Tesseract4Android on F-Droid / ML Kit on Play) so you can share a GPay/PhonePe receipt screenshot offline.</p>
+        </div>
+      </div>
+
+      <aside class="shot-card">
+        <img src="screenshots/1_home.jpg" alt="CashBuddy home ledger showing auto-tracked UPI and bank transactions" width="458" height="1024">
+        <span>CashBuddy Home Ledger &mdash; auto-tracked offline from payment notifications</span>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-row">
+    <span>&copy; 2026 CashBuddy &bull; 100% Offline Expense Tracker</span>
+    <div class="footer-links">
+      <a href="./">Home</a>
+      <a href="offline-alternative-to-cloud-expense-trackers.html">Cloud Alternative</a>
+      <a href="best-offline-upi-expense-trackers-india.html">Best Offline Trackers</a>
+      <a href="upi-expense-tracker-for-students-freelancers.html">Students &amp; Freelancers</a>
+      <a href="./#privacy">Privacy Policy</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
