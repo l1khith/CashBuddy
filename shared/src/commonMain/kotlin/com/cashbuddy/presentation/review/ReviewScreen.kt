@@ -26,6 +26,11 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.presentation.components.ReviewSkeleton
+import com.cashbuddy.presentation.theme.debitAmountColor
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.action_confirm
 import cashbuddy.shared.generated.resources.action_discard
@@ -44,9 +49,12 @@ import cashbuddy.shared.generated.resources.ic_edit
 import cashbuddy.shared.generated.resources.review_action_ignore_app
 import cashbuddy.shared.generated.resources.review_action_keep_receiving
 import cashbuddy.shared.generated.resources.review_assigned_category_label
+import cashbuddy.shared.generated.resources.review_collapse_details
+import cashbuddy.shared.generated.resources.review_details_summary
 import cashbuddy.shared.generated.resources.review_detected_via
 import cashbuddy.shared.generated.resources.review_empty_subtitle
 import cashbuddy.shared.generated.resources.review_empty_title
+import cashbuddy.shared.generated.resources.review_expand_details
 import cashbuddy.shared.generated.resources.review_filter_all
 import cashbuddy.shared.generated.resources.review_filter_high
 import cashbuddy.shared.generated.resources.review_filter_medium
@@ -56,6 +64,7 @@ import cashbuddy.shared.generated.resources.review_inbox_subtitle
 import cashbuddy.shared.generated.resources.review_inbox_title
 import cashbuddy.shared.generated.resources.review_pending_count
 import cashbuddy.shared.generated.resources.review_quick_confirm_all
+import cashbuddy.shared.generated.resources.tx_general_category
 import cashbuddy.shared.generated.resources.tx_unknown_merchant
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -72,6 +81,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -123,6 +133,8 @@ fun ReviewScreen(
     val editingTransaction = state.transactions.find { it.id == editingTransactionId }
     var packageToIgnorePrompt by rememberSaveable { mutableStateOf<String?>(null) }
 
+    val feedback = LocalFeedbackController.current
+
     LaunchedEffect(Unit) {
         viewModel.effects.collectLatest { effect ->
             when (effect) {
@@ -133,17 +145,43 @@ fun ReviewScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            if (!state.isLoading && state.highConfidenceCount > 0 && state.selectedConfidenceFilter != 0.85f) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 8.dp
+                ) {
+                    Button(
+                        onClick = {
+                            feedback.confirm()
+                            viewModel.processIntent(ReviewIntent.ConfirmAllHighConfidence)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = IncomeEmerald),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DoneAll,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(Res.string.review_quick_confirm_all, state.highConfidenceCount),
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = TrustBluePrimary)
-            }
+            ReviewSkeleton(modifier = Modifier.padding(innerPadding))
         } else {
             val filteredTransactions = androidx.compose.runtime.remember(state.transactions, state.selectedConfidenceFilter) {
                 state.transactions.filter {
@@ -151,11 +189,15 @@ fun ReviewScreen(
                 }
             }
 
-            val onConfirmTx: (Long) -> Unit = androidx.compose.runtime.remember(viewModel) {
-                { id -> viewModel.processIntent(ReviewIntent.ConfirmTransaction(id)) }
+            val onConfirmTx: (Long) -> Unit = androidx.compose.runtime.remember(viewModel, feedback) {
+                { id ->
+                    feedback.confirm()
+                    viewModel.processIntent(ReviewIntent.ConfirmTransaction(id))
+                }
             }
-            val onRejectTx: (com.cashbuddy.domain.model.Transaction) -> Unit = androidx.compose.runtime.remember(viewModel) {
+            val onRejectTx: (com.cashbuddy.domain.model.Transaction) -> Unit = androidx.compose.runtime.remember(viewModel, feedback) {
                 { tx ->
+                    feedback.reject()
                     viewModel.processIntent(ReviewIntent.RejectTransaction(tx.id))
                     if (viewModel.onTransactionDiscarded(tx.sourceApp)) {
                         packageToIgnorePrompt = tx.sourceApp
@@ -261,30 +303,7 @@ fun ReviewScreen(
                     }
                 }
 
-                // Batch Confirm All High-Confidence Button
-                if (state.highConfidenceCount > 0 && state.selectedConfidenceFilter != 0.85f) {
-                    item {
-                        Button(
-                            onClick = { viewModel.processIntent(ReviewIntent.ConfirmAllHighConfidence) },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = IncomeEmerald),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.DoneAll,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(Res.string.review_quick_confirm_all, state.highConfidenceCount),
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
+                // Confidence Filter Chips (batch confirm is pinned in bottomBar)
 
                 // Empty State or Transactions List
                 if (filteredTransactions.isEmpty()) {
@@ -305,6 +324,7 @@ fun ReviewScreen(
                             transaction = tx,
                             allCategories = state.allCategories,
                             accounts = state.accounts,
+                            modifier = Modifier.animateItem(),
                             onConfirm = { onConfirmTx(tx.id) },
                             onReject = { onRejectTx(tx) },
                             onEdit = { onEditTx(tx.id) },
@@ -398,6 +418,7 @@ private fun PendingReviewCard(
     transaction: Transaction,
     allCategories: List<com.cashbuddy.domain.model.Category>,
     accounts: List<com.cashbuddy.domain.model.Account> = emptyList(),
+    modifier: Modifier = Modifier,
     onConfirm: () -> Unit,
     onReject: () -> Unit,
     onEdit: () -> Unit,
@@ -408,11 +429,13 @@ private fun PendingReviewCard(
 ) {
     val isDebit = transaction.type == TransactionType.DEBIT
     val prefix = if (isDebit) "-₹" else "+₹"
-    val amountColor = if (isDebit) MaterialTheme.colorScheme.onSurface else AccentEmerald
-    val categoryColor = getCategoryColor(transaction.categoryName)
+    val amountColor = if (isDebit) debitAmountColor() else AccentEmerald
+    var detailsExpanded by rememberSaveable(transaction.id) {
+        mutableStateOf(transaction.confidence < 0.85f)
+    }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RadiusLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -474,13 +497,50 @@ private fun PendingReviewCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Category Quick-Chip Selector
-            Text(
-                text = stringResource(Res.string.review_assigned_category_label),
-                style = CashBuddyTypography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(6.dp))
+            // Collapsible Details summary row (hides picker clutter for high-confidence items)
+            val catSummary = transaction.categoryName ?: stringResource(Res.string.tx_general_category)
+            val accSummary = if (accounts.size > 1) {
+                accounts.firstOrNull { it.id == transaction.accountId }?.name?.let { " · $it" } ?: ""
+            } else ""
+            val methodSummary = if (isDebit) " · ${transaction.paymentMethod}" else ""
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RadiusMedium)
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                    .clickable { detailsExpanded = !detailsExpanded }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(Res.string.review_details_summary, "$catSummary$accSummary$methodSummary"),
+                    style = CashBuddyTypography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = if (detailsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = stringResource(
+                        if (detailsExpanded) Res.string.review_collapse_details else Res.string.review_expand_details
+                    ),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+
+            if (detailsExpanded) {
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Category Quick-Chip Selector
+                Text(
+                    text = stringResource(Res.string.review_assigned_category_label),
+                    style = CashBuddyTypography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(6.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -508,9 +568,10 @@ private fun PendingReviewCard(
                     }
                 }
             }
+            }
 
             // Account / Bank Quick-Chip Selector (when user has multiple accounts)
-            if (accounts.size > 1) {
+            if (detailsExpanded && accounts.size > 1) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = "Bank / Account",
@@ -551,10 +612,7 @@ private fun PendingReviewCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Payment Method Quick-Chip Selector (DEBIT only — income has no payment
-            // method/loan semantics: the pipeline defaults UPI for CREDIT and the
-            // loan math only applies to type = 'DEBIT').
-            if (isDebit) {
+            if (detailsExpanded && isDebit) {
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
@@ -632,63 +690,44 @@ private fun PendingReviewCard(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 6.dp else 8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedButton(
                         onClick = onReject,
-                        modifier = Modifier.weight(if (iconOnlySecondary) 0.55f else 1.05f),
-                        contentPadding = btnPadding,
+                        modifier = Modifier.size(48.dp),
+                        contentPadding = PaddingValues(0.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed),
                         shape = RadiusMedium
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = discardLabel,
-                            modifier = Modifier.size(iconSize),
+                            modifier = Modifier.size(20.dp),
                             tint = DangerRed
                         )
-                        if (!iconOnlySecondary) {
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = discardLabel,
-                                style = labelStyle,
-                                color = DangerRed,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
                     }
 
                     OutlinedButton(
                         onClick = onEdit,
-                        modifier = Modifier.weight(if (iconOnlySecondary) 0.55f else 0.85f),
-                        contentPadding = btnPadding,
+                        modifier = Modifier.size(48.dp),
+                        contentPadding = PaddingValues(0.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                         shape = RadiusMedium
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_edit),
                             contentDescription = editLabel,
-                            modifier = Modifier.size(iconSize),
+                            modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )
-                        if (!iconOnlySecondary) {
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = editLabel,
-                                style = labelStyle,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
                     }
 
                     Button(
                         onClick = onConfirm,
-                        modifier = Modifier.weight(1.25f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
                         contentPadding = btnPadding,
                         colors = ButtonDefaults.buttonColors(containerColor = AccentEmerald),
                         shape = RadiusMedium
@@ -699,7 +738,7 @@ private fun PendingReviewCard(
                             modifier = Modifier.size(iconSize),
                             tint = Color.White
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = confirmLabel,
                             style = labelStyle,

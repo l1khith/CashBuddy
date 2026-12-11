@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.collectLatest
 import com.cashbuddy.presentation.components.ConfidenceIndicator
 import com.cashbuddy.presentation.components.EditTransactionDialog
 import com.cashbuddy.presentation.components.StatusBadge
+import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
@@ -108,14 +109,7 @@ fun TransactionDetailScreen(
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         if (state.isLoading || state.transaction == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            GenericListSkeleton(rows = 3, modifier = Modifier.padding(innerPadding))
         } else {
             val tx = state.transaction!!
             val isDebit = tx.type == TransactionType.DEBIT

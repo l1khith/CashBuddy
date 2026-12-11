@@ -77,10 +77,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cashbuddy.presentation.components.BalanceHeaderCard
 import com.cashbuddy.presentation.components.EmptyStateView
+import com.cashbuddy.presentation.components.HomeSkeleton
 import com.cashbuddy.presentation.components.PaisaPalSectionHeader
 import com.cashbuddy.presentation.components.TransactionItemCard
+import com.cashbuddy.presentation.theme.AlertAmber
+import com.cashbuddy.presentation.theme.DueAmber
 import com.cashbuddy.presentation.theme.MaterialSpacing
-import com.cashbuddy.presentation.theme.WarningAmber
 import com.cashbuddy.presentation.theme.TealMintSecondary
 import com.cashbuddy.presentation.theme.TrustBluePrimary
 import kotlinx.coroutines.flow.collectLatest
@@ -147,14 +149,7 @@ fun HomeContent(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            HomeSkeleton(modifier = Modifier.padding(innerPadding))
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -200,69 +195,7 @@ fun HomeContent(
                     }
                 }
 
-                // Budgets Quick Entry Card
-                item {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onNavigateToBudgets() },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(PrimaryIndigo.copy(alpha = 0.15f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(Res.drawable.ic_pie_chart),
-                                        contentDescription = "Budgets",
-                                        tint = PrimaryIndigo,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Text(
-                                        text = stringResource(Res.string.home_budgets_title),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = stringResource(Res.string.home_budgets_desc),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
-
-                // Review Banner if pending transactions exist
+                // Review Banner first when pending transactions exist (primacy slot)
                 if (state.unreviewedCount > 0) {
                     item {
                         Card(
@@ -271,7 +204,7 @@ fun HomeContent(
                                 .clickable { onReviewClick() },
                             shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = WarningAmber.copy(alpha = 0.12f)
+                                containerColor = AlertAmber.copy(alpha = 0.12f)
                             )
                         ) {
                             Row(
@@ -288,7 +221,7 @@ fun HomeContent(
                                     Icon(
                                         painter = painterResource(Res.drawable.ic_warning),
                                         contentDescription = "Warning",
-                                        tint = WarningAmber,
+                                        tint = AlertAmber,
                                         modifier = Modifier.size(24.dp)
                                     )
                                     Spacer(modifier = Modifier.width(12.dp))
@@ -312,16 +245,80 @@ fun HomeContent(
                                         text = stringResource(Res.string.home_action_review),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
-                                        color = WarningAmber
+                                        color = AlertAmber
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                         contentDescription = null,
-                                        tint = WarningAmber,
+                                        tint = AlertAmber,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+
+                // Budgets Quick Entry Card (prominent when no pending review items compete)
+                if (state.unreviewedCount == 0) {
+                    item {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onNavigateToBudgets() },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(PrimaryIndigo.copy(alpha = 0.15f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(Res.drawable.ic_pie_chart),
+                                            contentDescription = "Budgets",
+                                            tint = PrimaryIndigo,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column {
+                                        Text(
+                                            text = stringResource(Res.string.home_budgets_title),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = stringResource(Res.string.home_budgets_desc),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
                             }
                         }
                     }
@@ -373,9 +370,7 @@ private fun HomeBankStrip(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PaisaPalSectionHeader(
-            title = "Your Banks & Accounts",
-            actionText = "Manage",
-            onActionClick = onManageClick
+            title = "Your Banks & Accounts"
         )
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -458,7 +453,7 @@ private fun HomeBankStrip(
                             fontWeight = FontWeight.Bold,
                             color = when {
                                 !isBalanceVisible -> MaterialTheme.colorScheme.onSurface
-                                isCreditDue -> WarningAmber
+                                isCreditDue -> DueAmber
                                 acc.balance < 0.0 -> DangerRed
                                 else -> AccentEmerald
                             },

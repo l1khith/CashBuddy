@@ -20,6 +20,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.presentation.components.GenericListSkeleton
+import kotlinx.coroutines.delay
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -58,6 +62,9 @@ import cashbuddy.shared.generated.resources.action_discard
 import cashbuddy.shared.generated.resources.action_keep_editing
 import cashbuddy.shared.generated.resources.add_tx_account
 import cashbuddy.shared.generated.resources.add_tx_amount_header
+import cashbuddy.shared.generated.resources.add_tx_helper_add_account
+import cashbuddy.shared.generated.resources.add_tx_helper_enter_amount
+import cashbuddy.shared.generated.resources.add_tx_saved
 import cashbuddy.shared.generated.resources.add_tx_loan_checkbox
 import cashbuddy.shared.generated.resources.add_tx_manual_entry
 import cashbuddy.shared.generated.resources.add_tx_merchant_hint
@@ -166,22 +173,21 @@ fun AddTransactionScreen(
         }
     }
 
+    val feedback = LocalFeedbackController.current
+    var showSavedCheck by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         viewModel.savedEffect.collectLatest {
+            feedback.confirm()
+            showSavedCheck = true
+            delay(220)
             onNavigateBack()
         }
     }
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            GenericListSkeleton(rows = 4, modifier = Modifier.padding(innerPadding))
         } else {
             Column(
                 modifier = Modifier
@@ -585,7 +591,22 @@ fun AddTransactionScreen(
                     ),
                     shape = RadiusMedium
                 ) {
-                    if (state.isSaving) {
+                    if (showSavedCheck) {
+                        val savedLabel = stringResource(Res.string.add_tx_saved)
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = savedLabel,
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = savedLabel,
+                            style = CashBuddyTypography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    } else if (state.isSaving) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
                             color = Color.White,
@@ -599,6 +620,17 @@ fun AddTransactionScreen(
                             color = if (isSaveEnabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                }
+
+                if (!isSaveEnabled && !state.isSaving && !showSavedCheck) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(
+                            if (parsedAmount <= 0.0) Res.string.add_tx_helper_enter_amount else Res.string.add_tx_helper_add_account
+                        ),
+                        style = CashBuddyTypography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))

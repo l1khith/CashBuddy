@@ -27,6 +27,13 @@
     <string name="action_reset_all">Reset All</string>
     <string name="action_keep_editing">Keep Editing</string>
     <string name="action_log_it">Log it</string>
+    <string name="tx_actions_cd">Transaction actions</string>
+    <string name="add_tx_saved">Saved</string>
+    <string name="add_tx_helper_enter_amount">Enter an amount to save</string>
+    <string name="add_tx_helper_add_account">Add an account to save</string>
+    <string name="review_details_summary">Details: %1$s</string>
+    <string name="review_expand_details">Expand details</string>
+    <string name="review_collapse_details">Collapse details</string>
 
     <!-- Notification / Detection Prompts -->
     <string name="upi_ref_detected">UPI Ref %1$s detected.</string>

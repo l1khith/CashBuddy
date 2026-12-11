@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.platform.rememberFeedbackController
 
 private val DarkColorScheme = darkColorScheme(
     primary = PrimaryIndigo,
@@ -76,6 +78,7 @@ fun CashBuddyTheme(
         CompositionLocalProvider(
             LocalDensity provides clampedDensity,
             LocalSpacing provides Spacing(),
+            LocalFeedbackController provides rememberFeedbackController(),
             content = content
         )
     }

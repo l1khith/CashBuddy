@@ -21,4 +21,11 @@
     <string name="notification_daily_wrap_up_title">Daily Wrap-Up</string>
     <string name="notification_daily_wrap_up_spent">You spent %1$s today. Did you miss any cash transactions?</string>
     <string name="notification_daily_wrap_up_zero">No digital expenses logged today. Did you have any cash spending?</string>
+
+    <!-- Launch & Permission Prompts -->
+    <string name="unlocking_locally">Unlocking locally…</string>
+    <string name="notif_prompt_title">Enable Automatic Expense Tracking</string>
+    <string name="notif_prompt_message">Without notification access, CashBuddy can\'t see bank &amp; UPI alerts — you\'d add expenses manually and might miss some. All parsing stays 100% offline on this phone.</string>
+    <string name="notif_prompt_enable">Enable now</string>
+    <string name="notif_prompt_later">Later</string>
 </resources>

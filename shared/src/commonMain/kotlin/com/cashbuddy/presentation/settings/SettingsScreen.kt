@@ -28,6 +28,7 @@ import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.cd_back
 import cashbuddy.shared.generated.resources.ic_arrow_back
 import com.cashbuddy.presentation.settings.dialogs.SettingsDialogState
+import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.settings.dialogs.SettingsDialogsHost
 import com.cashbuddy.presentation.settings.sections.AboutSection
 import com.cashbuddy.presentation.settings.sections.AppCustomizationSection
@@ -90,14 +91,7 @@ fun SettingsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            GenericListSkeleton(rows = 5, modifier = Modifier.padding(innerPadding))
         } else {
             LazyColumn(
                 modifier = Modifier

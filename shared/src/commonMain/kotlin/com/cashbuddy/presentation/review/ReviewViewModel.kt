@@ -152,7 +152,6 @@ class ReviewViewModel(
         viewModelScope.launch {
             confirmTransactionUseCase(transactionId)
             notifyAndSync(ReviewResult.TransactionConfirmed(transactionId))
-            _effects.emit(ReviewEffect.ShowSnackbar("Transaction confirmed"))
             maybeTriggerInAppReviewAfterConfirm(1)
         }
     }

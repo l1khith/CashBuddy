@@ -18,12 +18,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -65,15 +68,17 @@ fun PaisaPalFilterChip(
     )
 
     val borderColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
         animationSpec = tween(150),
         label = "filterChipBorder"
     )
+    val borderWidth = if (selected) 2.dp else 1.dp
 
     Surface(
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .clip(shape)
-            .border(width = 1.dp, color = borderColor, shape = shape)
+            .border(width = borderWidth, color = borderColor, shape = shape)
             .clickable(onClick = onClick),
         shape = shape,
         color = backgroundColor
@@ -84,6 +89,14 @@ fun PaisaPalFilterChip(
         ) {
             if (leadingIcon != null) {
                 leadingIcon()
+                Spacer(modifier = Modifier.width(spacing.xs))
+            } else if (selected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(16.dp)
+                )
                 Spacer(modifier = Modifier.width(spacing.xs))
             }
             Text(

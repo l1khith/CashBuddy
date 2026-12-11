@@ -20,7 +20,11 @@ val AccentMuted = Color(0xFF059669)
 
 val DangerRed = Color(0xFFEF4444)
 
-val WarningAmber = Color(0xFFF59E0B)
+// Reserve AlertAmber exclusively for actionable items (e.g. Review Inbox),
+// and DueAmber for passive warnings / credit-card due indicators.
+val AlertAmber = Color(0xFFF59E0B)
+val DueAmber = Color(0xFFD97706)
+val WarningAmber = AlertAmber
 
 // Text Tokens
 val TextPrimaryDark = Color(0xFFFAFAFA)
@@ -38,5 +42,8 @@ val TrustBlueDark = PrimaryMuted
 val TealMintSecondary = AccentEmerald
 val ExpenseCrimson = DangerRed
 val IncomeEmerald = AccentEmerald
+
+fun debitAmountColor(): Color = DangerRed
+fun creditAmountColor(): Color = AccentEmerald
 
 fun getCategoryColor(name: String?): Color = com.cashbuddy.domain.model.CategoryRegistry.getColor(name)

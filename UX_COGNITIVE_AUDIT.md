@@ -703,4 +703,13 @@ The problem is that these strong ingredients are not wired into a coherent motiv
 
 ---
 
-*End of audit (Pass I + Pass II).*
+## Pass III Addendum — Top-Bar Scroll Clipping & Bottom Pill Contrast (2026-12-11)
+
+- **Top Bar hard-edge clipping (`CashBuddyApp.kt:177-206`, `CashBuddyTopBar.kt`):** Because `CashBuddyTopBar` is a fixed solid `topBar` inside `Scaffold` with `NavHost` padded by `innerPadding`, scrolling up slices cards/charts (e.g., `StatsScreen` donut) abruptly against a hard horizontal edge instead of collapsing or fading smoothly.
+  - **Fix:** Keep the top bar full-width (not a floating pill, which would collide with the status bar/cutout), and make it **scroll-aware / collapsible** (`enterAlwaysScrollBehavior` or translucent scrim + hairline divider when scrolled) so content has maximum vertical breathing room and never looks harshly sliced.
+- **Bottom Pill inner-pill contrast (`CashBuddyBottomBar.kt`):** In dark theme, `surfaceVariant` on the active expanded `Icon + Label` pill is nearly the same luminance as the outer `surfaceContainerHigh` capsule.
+  - **Fix:** Increase contrast of the active pill fill (`primary.copy(alpha = 0.22f)` or distinct elevated surface + subtle border) so the active pill reads crisply inside the outer capsule.
+
+---
+
+*End of audit (Pass I + Pass II + Pass III).*

@@ -22,10 +22,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -60,6 +63,7 @@ class MainActivity : FragmentActivity() {
 
     private enum class AuthState { LOADING, AUTHENTICATED, LOCKED }
     private var authState by mutableStateOf(AuthState.LOADING)
+    private var showNotificationAccessDialog by mutableStateOf(false)
     private var currentNavigationRoute by mutableStateOf<String?>(null)
     private var pendingClipboardUtr by mutableStateOf<String?>(null)
     private var isBiometricRequired = false
@@ -156,8 +160,36 @@ class MainActivity : FragmentActivity() {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.background)
-                        )
+                                .background(MaterialTheme.colorScheme.background),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Lock,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(44.dp)
+                                )
+                                Text(
+                                    text = getString(R.string.app_name),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                                Text(
+                                    text = getString(R.string.unlocking_locally),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.dp
+                                )
+                            }
+                        }
                     }
                     AuthState.AUTHENTICATED -> {
                         CashBuddyApp(
@@ -179,6 +211,31 @@ class MainActivity : FragmentActivity() {
                         // Debug-only E2E harness (docs/E2E_NOTIFICATION_TEST_PLAN.md).
                         // Variant source sets provide: debug = full harness, release = no-op stub.
                         com.cashbuddy.debug.E2eDebugHarness()
+
+                        if (showNotificationAccessDialog) {
+                            AlertDialog(
+                                onDismissRequest = { showNotificationAccessDialog = false },
+                                title = { Text(getString(R.string.notif_prompt_title)) },
+                                text = { Text(getString(R.string.notif_prompt_message)) },
+                                confirmButton = {
+                                    Button(onClick = {
+                                        showNotificationAccessDialog = false
+                                        try {
+                                            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                        } catch (e: Throwable) {
+                                            android.util.Log.e("MainActivity", "Could not open notification settings", e)
+                                        }
+                                    }) {
+                                        Text(getString(R.string.notif_prompt_enable))
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showNotificationAccessDialog = false }) {
+                                        Text(getString(R.string.notif_prompt_later))
+                                    }
+                                }
+                            )
+                        }
                     }
                     AuthState.LOCKED -> {
                         Box(
@@ -482,27 +539,16 @@ class MainActivity : FragmentActivity() {
             }
         }
 
-        // 2. NotificationListenerService Access check
+        // 2. NotificationListenerService Access check (prompt once; recoverable from Home)
         val isListenerGranted = NotificationManagerCompat.getEnabledListenerPackages(this)
             .contains(packageName)
         if (!isListenerGranted) {
-            showNotificationListenerDialog()
-        }
-    }
-
-    private fun showNotificationListenerDialog() {
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Enable Automatic Expense Tracking")
-            .setMessage("CashBuddy operates 100% offline and captures transactions passively from bank and UPI notifications. Please enable Notification Access for CashBuddy in Android settings.")
-            .setPositiveButton("Open Settings") { _, _ ->
-                try {
-                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                } catch (e: Throwable) {
-                    android.util.Log.e("MainActivity", "Could not open notification settings", e)
-                }
+            val prefs = getSharedPreferences("cashbuddy_prefs", MODE_PRIVATE)
+            if (!prefs.getBoolean("has_prompted_notification_access", false)) {
+                prefs.edit().putBoolean("has_prompted_notification_access", true).apply()
+                showNotificationAccessDialog = true
             }
-            .setNegativeButton("Later", null)
-            .show()
+        }
     }
 }
 

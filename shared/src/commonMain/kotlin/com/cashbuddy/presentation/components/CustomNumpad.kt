@@ -19,11 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cashbuddy.platform.LocalFeedbackController
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 
 @Composable
@@ -33,7 +32,7 @@ fun CustomNumpad(
     onBackspaceClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val haptic = LocalHapticFeedback.current
+    val feedback = LocalFeedbackController.current
 
     val rows = listOf(
         listOf("1", "2", "3"),
@@ -58,9 +57,7 @@ fun CustomNumpad(
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                             .clickable {
-                                try {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                } catch (_: Throwable) {}
+                                feedback.confirm()
                                 when (key) {
                                     "." -> onDecimalClick()
                                     "⌫" -> onBackspaceClick()

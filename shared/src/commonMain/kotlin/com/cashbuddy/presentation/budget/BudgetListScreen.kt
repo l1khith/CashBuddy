@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cashbuddy.domain.model.Budget
 import com.cashbuddy.domain.model.BudgetStatus
 import com.cashbuddy.presentation.components.EmptyStateView
+import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
@@ -204,14 +205,7 @@ fun BudgetListContent(
         }
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = TrustBluePrimary)
-            }
+            GenericListSkeleton(rows = 4, modifier = Modifier.padding(innerPadding))
         } else if (state.budgets.isEmpty()) {
             Box(
                 modifier = Modifier

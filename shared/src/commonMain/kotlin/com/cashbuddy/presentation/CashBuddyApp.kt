@@ -70,6 +70,7 @@ import com.cashbuddy.presentation.transactions.TransactionDetailScreen
 import com.cashbuddy.presentation.transactions.TransactionDetailViewModel
 import com.cashbuddy.presentation.transactions.TransactionListScreen
 import com.cashbuddy.presentation.transactions.TransactionListViewModel
+import kotlinx.coroutines.flow.map
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -90,7 +91,11 @@ fun CashBuddyApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val settingsRepository: SettingsRepository = koinInject()
+    val transactionRepository: com.cashbuddy.domain.repository.TransactionRepository = koinInject()
     val userSettings by settingsRepository.getSettings().collectAsStateWithLifecycle(initialValue = UserSettings())
+    val pendingReviewCount by remember(transactionRepository) {
+        transactionRepository.getPending().map { it.size }
+    }.collectAsStateWithLifecycle(initialValue = 0)
     val diagnosticsProvider: com.cashbuddy.platform.PlatformDiagnosticsProvider = koinInject()
     var showDiagnosticSheet by remember { mutableStateOf(false) }
     val diagnosticSheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -451,6 +456,7 @@ fun CashBuddyApp(
             CashBuddyBottomBar(
                 currentRoute = currentRouteStr,
                 navOrder = userSettings.navOrder,
+                pendingReviewCount = pendingReviewCount,
                 onNavigateToHome = { navigateTopLevel(ScreenRoute.Home) },
                 onNavigateToStats = { navigateTopLevel(ScreenRoute.Stats) },
                 onNavigateToTransactions = { navigateTopLevel(ScreenRoute.Transactions()) },

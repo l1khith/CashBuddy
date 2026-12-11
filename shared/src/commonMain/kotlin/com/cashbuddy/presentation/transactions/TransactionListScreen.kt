@@ -41,6 +41,7 @@ import cashbuddy.shared.generated.resources.tx_list_empty_title
 import cashbuddy.shared.generated.resources.tx_list_title
 import com.cashbuddy.domain.model.TimePeriod
 import com.cashbuddy.domain.model.Transaction
+import com.cashbuddy.presentation.components.TransactionListSkeleton
 import com.cashbuddy.presentation.components.EditTransactionDialog
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.TransactionCard
@@ -94,14 +95,7 @@ fun TransactionListScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            TransactionListSkeleton(modifier = Modifier.padding(innerPadding))
         } else {
             Column(
                 modifier = Modifier
@@ -186,7 +180,8 @@ fun TransactionListScreen(
                                 transaction = tx,
                                 categoryName = tx.categoryName ?: generalCat,
                                 onClick = { onTxClick(tx.id) },
-                                onLongClick = { onTxLongClick(tx) }
+                                onLongClick = { onTxLongClick(tx) },
+                                onEditClick = { onTxLongClick(tx) }
                             )
                         }
 

@@ -91,6 +91,7 @@ import cashbuddy.shared.generated.resources.stats_tx_count_avg
 import cashbuddy.shared.generated.resources.stats_tx_count_total_committed
 import com.cashbuddy.domain.model.DateRangeHelper
 import com.cashbuddy.domain.model.TimePeriod
+import com.cashbuddy.presentation.components.StatsSkeleton
 import com.cashbuddy.presentation.components.CategoryPieChart
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.formatCurrency
@@ -201,14 +202,7 @@ fun StatsContent(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            StatsSkeleton(modifier = Modifier.padding(innerPadding))
         } else {
             LazyColumn(
                 modifier = Modifier
