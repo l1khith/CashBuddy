@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarDuration
@@ -154,9 +156,13 @@ fun CashBuddyApp(
         }
     }
 
+    val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
     Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .let { if (isTopLevelDestination) it.nestedScroll(topBarScrollBehavior.nestedScrollConnection) else it },
             contentWindowInsets = if (isTopLevelDestination) {
                 WindowInsets.statusBars
             } else {
@@ -191,7 +197,8 @@ fun CashBuddyApp(
                             navController.navigate(ScreenRoute.Settings) {
                                 launchSingleTop = true
                             }
-                        }
+                        },
+                        scrollBehavior = topBarScrollBehavior
                     )
                 }
             }

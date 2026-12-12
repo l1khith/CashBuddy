@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,14 +55,17 @@ fun CashBuddyTopBar(
     isHealthShieldHealthy: Boolean = true,
     onHealthShieldClick: () -> Unit = {},
     onSettingsClick: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
     modifier: Modifier = Modifier
 ) {
     val resolvedTitle = appName.ifBlank { stringResource(Res.string.app_name) }
     val resolvedSubtitle = appSubtitle.ifBlank { stringResource(Res.string.app_subtitle) }
+    val isScrolled = (scrollBehavior?.state?.overlappedFraction ?: 0f) > 0.01f
 
-    TopAppBar(
-        modifier = modifier,
-        title = {
+    Column(modifier = modifier) {
+        TopAppBar(
+            scrollBehavior = scrollBehavior,
+            title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AnimatedVisibility(
                     visible = showLogo,
@@ -123,7 +128,15 @@ fun CashBuddyTopBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background
+            containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.94f),
+            scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
         )
-    )
+        )
+        if (isScrolled) {
+            HorizontalDivider(
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+            )
+        }
+    }
 }

@@ -145,8 +145,8 @@ All 16 principles (Pass I: Cross-Modal, Habituation, Predictive, Occupied Time, 
 | T76 | Budget alerts | Add rescue action ("Adjust limit", "Pause this budget") beside negative alert | Loss message comes with agency | |
 | T77 | Data View / Personalization | Add section headers ("Learned rules", "Raw alerts", "Recent corrections"); only "Train now" filled, others text | Removes "what should I do here?" ambiguity | |
 | T78 | Review Inbox | Deliberate list sorting with labelled "Priority" chip (ties to T42) | First/last cards chosen by risk, not arbitrary | **Choice: see T42** |
-| T79 | Top Bar (`CashBuddyTopBar`) | Make top bar scroll-aware/collapsible (or translucent scrim + hairline divider on scroll) instead of hard-slicing scrolled content at `innerPadding` | Removes abrupt top-edge clipping on Stats/Home/History while keeping status bar safe | |
-| T80 | Bottom Nav (`CashBuddyBottomBar`) | Boost active expanded pill contrast (`primary.copy(alpha = 0.22f)` / distinct fill) against outer capsule | Clear "pill-inside-pill" figure-ground separation in dark mode | |
+| [x] T79 | Top Bar (`CashBuddyTopBar`) | Make top bar scroll-aware/collapsible (or translucent scrim + hairline divider on scroll) instead of hard-slicing scrolled content at `innerPadding` | Removes abrupt top-edge clipping on Stats/Home/History while keeping status bar safe | |
+| [x] T80 | Bottom Nav (`CashBuddyBottomBar`) | Boost active expanded pill contrast (`primary.copy(alpha = 0.22f)` / distinct fill) against outer capsule | Clear "pill-inside-pill" figure-ground separation in dark mode | |
 
 ---
 
