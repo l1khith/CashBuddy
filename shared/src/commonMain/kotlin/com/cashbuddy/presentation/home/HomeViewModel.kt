@@ -96,18 +96,28 @@ class HomeViewModel(
         calculateBalanceUseCase(),
         activeAccountsFlow,
         getUnreviewedCountUseCase(),
-        periodDataFlow
-    ) { balance, accounts, unreviewed, (period, summary, txs) ->
+        periodDataFlow,
+        OptimisticTransactionStore.pending
+    ) { balance, accounts, unreviewed, (period, summary, txs), optimisticTxs ->
+        val optimisticDelta = optimisticTxs.sumOf {
+            if (it.type == com.cashbuddy.domain.model.TransactionType.CREDIT) it.amount else -it.amount
+        }
+        val optimisticDebit = optimisticTxs
+            .filter { it.type == com.cashbuddy.domain.model.TransactionType.DEBIT }
+            .sumOf { it.amount }
+        val optimisticCredit = optimisticTxs
+            .filter { it.type == com.cashbuddy.domain.model.TransactionType.CREDIT }
+            .sumOf { it.amount }
         HomeUiState(
             isLoading = false,
-            balance = balance,
+            balance = balance + optimisticDelta,
             accounts = accounts,
-            recentTransactions = txs,
+            recentTransactions = (optimisticTxs + txs).take(15),
             unreviewedCount = unreviewed,
             selectedPeriod = period,
-            periodDebit = summary.totalDebit,
-            periodCredit = summary.totalCredit,
-            periodTransactionCount = summary.transactionCount,
+            periodDebit = summary.totalDebit + optimisticDebit,
+            periodCredit = summary.totalCredit + optimisticCredit,
+            periodTransactionCount = summary.transactionCount + optimisticTxs.size,
             error = null
         )
     }.stateIn(

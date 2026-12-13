@@ -1,6 +1,8 @@
 package com.cashbuddy.presentation.personalization
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,14 +117,10 @@ fun PersonalizationDashboardScreen(
         }
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = PrimaryIndigo)
-            }
+            com.cashbuddy.presentation.components.GenericListSkeleton(
+                rows = 4,
+                modifier = Modifier.padding(innerPadding)
+            )
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -305,24 +303,39 @@ fun PersonalizationDashboardScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(stringResource(Res.string.personalization_action_export))
                             }
+                        }
+                    }
+                }
 
-                            // Reset Button
-                            TextButton(
-                                onClick = { showResetDialog = true },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.ic_delete_forever),
-                                    contentDescription = "Reset",
-                                    tint = DangerRed,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = stringResource(Res.string.personalization_action_reset),
-                                    color = DangerRed
-                                )
-                            }
+                // T31: Visually separate Reset Training Data into its own calm Danger Zone card
+                item {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showResetDialog = true },
+                        shape = RadiusLarge,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_delete_forever),
+                                contentDescription = "Reset",
+                                tint = DangerRed,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = stringResource(Res.string.personalization_action_reset),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = DangerRed,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                     }
                 }

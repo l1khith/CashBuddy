@@ -378,11 +378,10 @@ class MainActivity : FragmentActivity() {
 
     private fun handleSharedImages(intent: Intent) {
         if (!ocrEngine.isAvailable) {
-            android.widget.Toast.makeText(
-                this,
-                "Screenshot OCR is not available on this device.",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
+            currentNavigationRoute = "review_inbox"
+            com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                message = "Screenshot OCR is not available on this device."
+            )
             return
         }
 
@@ -410,35 +409,52 @@ class MainActivity : FragmentActivity() {
         }
 
         if (urisToProcess.isNotEmpty()) {
+            // T9: Navigate to Review immediately with persistent inline progress
+            com.cashbuddy.presentation.review.OcrProgressStore.setReading(1, urisToProcess.size)
             currentNavigationRoute = "review_inbox"
             lifecycleScope.launch(Dispatchers.IO) {
                 val cachedScreenshotFiles = mutableListOf<java.io.File>()
                 for (uri in urisToProcess) {
                     screenshotHandler.copyUriToCache(uri)?.let { cachedScreenshotFiles.add(it) }
                 }
-                if (cachedScreenshotFiles.isEmpty()) return@launch
-                try {
-                    val createdIds = screenshotHandler.processScreenshots(cachedScreenshotFiles)
-                    withContext(Dispatchers.Main) {
-                        if (createdIds.isNotEmpty()) {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "${createdIds.size} transaction(s) parsed — Added to Review Inbox",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        } else {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Could not recognize transaction in screenshot",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                } finally {
-                    cachedScreenshotFiles.forEach { file ->
-                        runCatching { file.delete() }
-                    }
+                if (cachedScreenshotFiles.isEmpty()) {
+                    com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                        message = "Could not open shared screenshot."
+                    )
+                    return@launch
                 }
+                runOcrBatch(screenshotHandler, cachedScreenshotFiles)
+            }
+        }
+    }
+
+    private fun runOcrBatch(
+        screenshotHandler: com.cashbuddy.screenshot.ScreenshotHandler,
+        cachedScreenshotFiles: List<java.io.File>
+    ) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val createdIds = mutableListOf<Long>()
+            var hadError = false
+            try {
+                cachedScreenshotFiles.forEachIndexed { index, file ->
+                    com.cashbuddy.presentation.review.OcrProgressStore.setReading(
+                        currentIndex = index + 1,
+                        totalCount = cachedScreenshotFiles.size
+                    )
+                    createdIds.addAll(screenshotHandler.processScreenshots(listOf(file)))
+                }
+            } catch (_: Throwable) {
+                hadError = true
+            }
+
+            if (createdIds.isNotEmpty()) {
+                com.cashbuddy.presentation.review.OcrProgressStore.clear()
+                cachedScreenshotFiles.forEach { file -> runCatching { file.delete() } }
+            } else {
+                com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                    message = if (hadError) "OCR failed while reading screenshot." else "Could not recognize a transaction in screenshot.",
+                    retryAction = { runOcrBatch(screenshotHandler, cachedScreenshotFiles) }
+                )
             }
         }
     }

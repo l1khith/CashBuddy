@@ -42,6 +42,7 @@ import com.cashbuddy.presentation.theme.RadiusLarge
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.action_see_all
 import cashbuddy.shared.generated.resources.home_action_review
+import cashbuddy.shared.generated.resources.add_tx_save_failed
 import cashbuddy.shared.generated.resources.home_add_first_tx
 import cashbuddy.shared.generated.resources.home_budgets_desc
 import cashbuddy.shared.generated.resources.home_budgets_title
@@ -63,6 +64,8 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -87,7 +90,15 @@ import com.cashbuddy.presentation.theme.TealMintSecondary
 import com.cashbuddy.presentation.theme.TrustBluePrimary
 import kotlinx.coroutines.flow.collectLatest
 
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PieChart
+import com.cashbuddy.domain.model.TransactionStatus
+import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.presentation.components.formatCurrency
+import com.cashbuddy.presentation.theme.AccentEmerald
+import cashbuddy.shared.generated.resources.home_autocapture_logged
+import cashbuddy.shared.generated.resources.home_autocapture_wrong_fix
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 
 @Composable
@@ -143,9 +154,37 @@ fun HomeContent(
     var isBalanceVisible by remember { mutableStateOf(true) }
 
     val bottomClearance = com.cashbuddy.presentation.components.floatingBottomBarBottomPadding()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val saveFailedMsg = stringResource(Res.string.add_tx_save_failed)
+    val feedback = LocalFeedbackController.current
+    var dismissedAutoCaptureId by remember { mutableStateOf<Long?>(null) }
+    var lastHapticedAutoCaptureId by remember { mutableStateOf<Long?>(null) }
+    val latestAutoCapture = remember(state.recentTransactions, dismissedAutoCaptureId) {
+        state.recentTransactions.firstOrNull { tx ->
+            tx.id > 0L &&
+                tx.sourceApp != "manual" &&
+                tx.status == TransactionStatus.CONFIRMED &&
+                tx.id != dismissedAutoCaptureId
+        }
+    }
+
+    LaunchedEffect(latestAutoCapture?.id) {
+        val txId = latestAutoCapture?.id
+        if (txId != null && txId != lastHapticedAutoCaptureId) {
+            lastHapticedAutoCaptureId = txId
+            feedback.confirm()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        OptimisticTransactionStore.rollbackErrors.collect {
+            snackbarHostState.showSnackbar(saveFailedMsg)
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         if (state.isLoading) {
@@ -181,6 +220,75 @@ fun HomeContent(
                         isBalanceVisible = isBalanceVisible,
                         onToggleBalanceVisibility = { isBalanceVisible = !isBalanceVisible }
                     )
+                }
+
+                // T32: One-line non-blocking auto-capture confirmation banner
+                if (latestAutoCapture != null) {
+                    item(key = "autocapture_banner_${latestAutoCapture.id}") {
+                        val formattedAmt = formatCurrency(
+                            latestAutoCapture.amount,
+                            latestAutoCapture.currency,
+                            includeSymbol = true
+                        )
+                        val catName = latestAutoCapture.categoryName ?: "Uncategorized"
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animateItem(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = AccentEmerald.copy(alpha = 0.12f)
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = AccentEmerald,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = stringResource(
+                                        Res.string.home_autocapture_logged,
+                                        latestAutoCapture.merchant,
+                                        formattedAmt,
+                                        catName
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = stringResource(Res.string.home_autocapture_wrong_fix),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TrustBluePrimary,
+                                    modifier = Modifier
+                                        .clickable {
+                                            dismissedAutoCaptureId = latestAutoCapture.id
+                                            onTransactionClick(latestAutoCapture.id)
+                                        }
+                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clickable { dismissedAutoCaptureId = latestAutoCapture.id }
+                                )
+                            }
+                        }
+                    }
                 }
 
                 // Your Banks Horizontal Strip (shown only when user has multiple accounts)
@@ -352,7 +460,8 @@ fun HomeContent(
                     ) { tx ->
                         TransactionItemCard(
                             transaction = tx,
-                            onClick = { onTransactionClick(tx.id) }
+                            onClick = { if (tx.id > 0L) onTransactionClick(tx.id) },
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
@@ -383,8 +492,8 @@ private fun HomeBankStrip(
                 val isCreditDue = acc.type == AccountType.CREDIT_CARD && acc.balance < 0.0
                 Card(
                     modifier = Modifier
-                        .widthIn(min = 148.dp, max = 210.dp)
-                        .defaultMinSize(minHeight = 84.dp)
+                        .width(156.dp)
+                        .height(100.dp)
                         .clip(RadiusLarge)
                         .clickable { onAccountClick(acc.id) },
                     shape = RadiusLarge,
@@ -394,8 +503,10 @@ private fun HomeBankStrip(
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -432,69 +543,35 @@ private fun HomeBankStrip(
                                 )
                             }
                         }
-                        Text(
-                            text = acc.name,
-                            style = CashBuddyTypography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        val balText = if (!isBalanceVisible) {
-                            "₹ ••••"
-                        } else if (isCreditDue) {
-                            "Due ${formatCurrency(-acc.balance, acc.currency, includeSymbol = true)}"
-                        } else {
-                            formatCurrency(acc.balance, acc.currency, includeSymbol = true)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = acc.name,
+                                style = CashBuddyTypography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            val balText = if (!isBalanceVisible) {
+                                "₹ ••••"
+                            } else if (isCreditDue) {
+                                "Due ${formatCurrency(-acc.balance, acc.currency, includeSymbol = true)}"
+                            } else {
+                                formatCurrency(acc.balance, acc.currency, includeSymbol = true)
+                            }
+                            Text(
+                                text = balText,
+                                style = CashBuddyTypography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = when {
+                                    !isBalanceVisible -> MaterialTheme.colorScheme.onSurface
+                                    isCreditDue -> DueAmber
+                                    acc.balance < 0.0 -> DangerRed
+                                    else -> AccentEmerald
+                                },
+                                maxLines = 1
+                            )
                         }
-                        Text(
-                            text = balText,
-                            style = CashBuddyTypography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = when {
-                                !isBalanceVisible -> MaterialTheme.colorScheme.onSurface
-                                isCreditDue -> DueAmber
-                                acc.balance < 0.0 -> DangerRed
-                                else -> AccentEmerald
-                            },
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-            item(key = "add_bank_chip") {
-                Card(
-                    modifier = Modifier
-                        .defaultMinSize(minWidth = 108.dp, minHeight = 84.dp)
-                        .clip(RadiusLarge)
-                        .clickable(onClick = onManageClick),
-                    shape = RadiusLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = PrimaryIndigo.copy(alpha = 0.10f)
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 84.dp)
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Add Bank",
-                            tint = PrimaryIndigo,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = if (accounts.size <= 1) "Name / Add" else "Manage",
-                            style = CashBuddyTypography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = PrimaryIndigo,
-                            maxLines = 1,
-                            softWrap = false
-                        )
                     }
                 }
             }

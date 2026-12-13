@@ -402,4 +402,20 @@
     <string name="personalization_reset_dialog_desc">This will delete all learned merchant rules, user correction history, and raw training logs. Auto-categorization will revert to default built-in heuristics.</string>
     <string name="personalization_reset_dialog_confirm">Reset Everything</string>
     <string name="personalization_btn_cancel">Cancel</string>
+
+    <!-- P0 UX Polish (T8, T9, T19, T20, T22, T31, T32) -->
+    <string name="add_tx_save_failed">Could not save transaction — rolled back</string>
+    <string name="add_tx_choose_category">Choose Category</string>
+    <string name="add_tx_choose_account">Choose Account</string>
+    <string name="tx_list_filters_chip">Filters: %1$s · %2$s</string>
+    <string name="settings_advanced_title">Advanced</string>
+    <string name="settings_advanced_subtitle">Diagnostics, developer tools &amp; reset</string>
+    <string name="settings_danger_zone_title">Danger Zone</string>
+    <string name="personalization_danger_zone_title">Danger Zone</string>
+    <string name="review_ocr_reading">Reading screenshot %1$d of %2$d…</string>
+    <string name="review_ocr_failed_title">Couldn\'t read screenshot</string>
+    <string name="review_ocr_retry">Retry</string>
+    <string name="review_ocr_dismiss">Dismiss</string>
+    <string name="home_autocapture_logged">%1$s %2$s logged to %3$s</string>
+    <string name="home_autocapture_wrong_fix">Wrong? Fix</string>
 </resources>

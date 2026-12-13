@@ -45,7 +45,7 @@ fun DataManagementSection(
     onImportCsvClick: () -> Unit,
     onScanDuplicatesClick: () -> Unit,
     onUndoMergeClick: () -> Unit,
-    onClearAllDataClick: () -> Unit,
+    onClearAllDataClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -129,20 +129,22 @@ fun DataManagementSection(
                     }
                 }
 
-                Button(
-                    onClick = onClearAllDataClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = ExpenseCrimson),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_delete_forever),
-                        contentDescription = stringResource(Res.string.settings_clear_all_data_btn),
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(Res.string.settings_clear_all_data_btn), color = Color.White)
+                if (onClearAllDataClick != null) {
+                    Button(
+                        onClick = onClearAllDataClick,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = ExpenseCrimson),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_delete_forever),
+                            contentDescription = stringResource(Res.string.settings_clear_all_data_btn),
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(Res.string.settings_clear_all_data_btn), color = Color.White)
+                    }
                 }
             }
         }

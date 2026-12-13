@@ -58,10 +58,10 @@ All 16 principles (Pass I: Cross-Modal, Habituation, Predictive, Occupied Time, 
 | [x] T3 | Review Inbox | 2 skeleton review cards instead of centred spinner | Sets expectation of the card structure before data | |
 | [x] T4 | Stats | Skeleton donut + summary rows instead of centred spinner | Perceived speed on charts | |
 | [x] T5 | Budgets, Budget drilldown, Detail, Accounts, Settings, Add, DataView | Replace bare spinners with screen-shaped skeletons (or previous content) | Consistent "instant local" feel across the app | |
-| T6 | Global (all loaders) | Add 150–200 ms delay before showing any loader; overlay a slim top `LinearProgressIndicator` instead of blocking | Kills "latency theatre" flash/jank on fast local reads | |
+| [x] T6 | Global (all loaders) | Add 150–200 ms delay before showing any loader; overlay a slim top `LinearProgressIndicator` instead of blocking | Kills "latency theatre" flash/jank on fast local reads | |
 | [x] T7 | Launch / Biometric | Render branded splash ("Unlocking locally…") instead of empty `Box` while `authState == LOADING` | Cold start no longer looks like a crash | |
-| T8 | Add → Home | Optimistic save: insert row into Home flow + animate it in + show success before DB round-trip; roll back on failure | Removes double-wait and blank Home reload | |
-| T9 | OCR / Share flow | Navigate to Review immediately with persistent inline "Reading screenshot 1 of 2…" row; replace Toast with in-context status + retry card on fail | No silent multi-second wait; recoverable failure | |
+| [x] T8 | Add → Home | Optimistic save: insert row into Home flow + animate it in + show success before DB round-trip; roll back on failure | Removes double-wait and blank Home reload | |
+| [x] T9 | OCR / Share flow | Navigate to Review immediately with persistent inline "Reading screenshot 1 of 2…" row; replace Toast with in-context status + retry card on fail | No silent multi-second wait; recoverable failure | |
 | [x] T10 | Global feedback | Add `FeedbackController` (expect/actual) with tap / success (`CONFIRM`) / destructive (`REJECT`) haptics | Gives touch channel to confirm actions | |
 | [x] T11 | Add Transaction (Save) | `CONFIRM` haptic + 250 ms checkmark scale-in on Save + snackbar "Saved — ₹X at Merchant" with Undo, then pop | "Did my tap register?" solved; trust on money entry | |
 | [x] T12 | Review Inbox (Confirm) | `CONFIRM` haptic + card exit animation (fade + shrink) + tiny check overlay; snackbar only for errors/undo | Most-executed action finally has feedback | |
@@ -71,10 +71,10 @@ All 16 principles (Pass I: Cross-Modal, Habituation, Predictive, Occupied Time, 
 | [x] T16 | Review Inbox (card) | Triage layout: one dominant Confirm (60–70% width), Discard + Edit as icons; collapse Category/Account/Payment/Loan into one summary chip row that expands | Cuts ~100 taps/inbox to core decision | |
 | [x] T17 | Review Inbox (card) | Auto-hide account/payment pickers when only one account or confidence ≥ 0.85 | Removes wasted labour on high-confidence items | |
 | [x] T18 | Review Inbox | Sticky, high-contrast "Confirm all high-confidence" bar pinned to bottom (above nav/FAB) | Thumb-reachable accelerator always in reach | |
-| T19 | Add Transaction | Category & Account as compact summary rows with chevrons opening sheets; limit frequent-amount chips to 3 and recent merchants to 3 | Reduces 5 decision groups / 35+ tappables | |
-| T20 | Transactions | Collapse period + type into a single "Filters: This Month · All" chip that opens the existing sheet; show only active filters; remove/merge duplicate summary banner | Four redundant "narrow list" jobs → one | |
+| [x] T19 | Add Transaction | Category & Account as compact summary rows with chevrons opening sheets; limit frequent-amount chips to 3 and recent merchants to 3 | Reduces 5 decision groups / 35+ tappables | |
+| [x] T20 | Transactions | Collapse period + type into a single "Filters: This Month · All" chip that opens the existing sheet; show only active filters; remove/merge duplicate summary banner | Four redundant "narrow list" jobs → one | |
 | [x] T21 | Home | Remove duplicate "Manage" affordances (strip chip + header action); keep one in balance card | Less noise, fewer same-destination targets | |
-| T22 | Settings | Expandable "Advanced" section; move Reset into its own danger zone separated by whitespace + confirm | Destructive no longer habituated with benign actions | |
+| [x] T22 | Settings | Expandable "Advanced" section; move Reset into its own danger zone separated by whitespace + confirm | Destructive no longer habituated with benign actions | |
 | [x] T23 | Bottom Nav | Expand active item in the 3-item pill to show `Icon + Label` (selected pill style), keep unselected as icons + detached FAB; reconcile Play Store screenshots | Matches desired pill UI & kills prediction-error vs store listing | **Decided: Active-item expanded `Icon + Label` pill + FAB (re-capture screenshots in Phase 4)** |
 | [x] T24 | Transaction list | Add visible Edit affordance (trailing overflow `⋮` menu); keep long-press as shortcut | Hidden gesture currently undiscoverable; one edit model | **Decided: A) trailing overflow menu** |
 | [x] T25 | Add Transaction (Save) | Helper text under disabled Save ("Enter an amount to save" / "Add an account to save") | User no longer reverse-engineers disabled state | |
@@ -83,8 +83,8 @@ All 16 principles (Pass I: Cross-Modal, Habituation, Predictive, Occupied Time, 
 | [x] T28 | Home / Budget cards | Reserve amber for "needs action"; introduce separate `DueAmber` token for credit-card due vs `AlertAmber`; add count badge to review banner | Restores amber urgency meaning | |
 | [x] T29 | Review Inbox | One aggregated snackbar per batch ("5 confirmed, 1 discarded — Undo") + inline row check/cross during transition instead of per-row toasts | Stops toast spam / swipe-blindness | |
 | [x] T30 | Bottom Nav | Persistent review-count badge (dot + number) on Review destination | Open loop stays visible off-Home | |
-| T31 | Settings | Visually separate "Reset Training Data" (spacing, weight, distinct container) from benign controls | Prevents accidental destructive taps | |
-| T32 | Home (auto-capture) | One-line non-blocking banner "Swiggy ₹240 logged to Food & Dining" + subtle success haptic + "Wrong? Fix" | Turns invisible background magic into the product Peak | |
+| [x] T31 | Settings | Visually separate "Reset Training Data" (spacing, weight, distinct container) from benign controls | Prevents accidental destructive taps | |
+| [x] T32 | Home (auto-capture) | One-line non-blocking banner "Swiggy ₹240 logged to Food & Dining" + subtle success haptic + "Wrong? Fix" | Turns invisible background magic into the product Peak | |
 
 ---
 
@@ -101,7 +101,7 @@ All 16 principles (Pass I: Cross-Modal, Habituation, Predictive, Occupied Time, 
 | T39 | Settings | Reorder: Security → Automation → Diagnostics → App customisation → Learning → Data → Developer → About | Trust-critical control no longer buried 4th | |
 | T40 | Home | Move Review banner above Budgets promo (or replace promo when `unreviewed > 0`) | Time-sensitive task gets primacy slot | |
 | T41 | Review header | Replace raw count with "3 of 8 reviewed — 5 left" + thin progress bar filling as cards handled + completion card at end | Goal-gradient proximity; makes clear it's ~30 s not 10 min | |
-| T42 | Review Inbox | Deliberate, labelled sort order (lowest confidence first / highest amount last) + "Priority" chip explaining order | Risk-based ordering instead of arbitrary insertion | **Choice: A) lowest confidence first · B) highest amount last** |
+| T42 | Review Inbox | Deliberate, labelled sort order (high confidence first) + "Priority" chip explaining order | Risk-based ordering instead of arbitrary insertion | **Decided: High confidence first** |
 | T43 | Budget cards | Add pace line via `BudgetPacer`: "On pace — 5 days left" / "Ahead by ₹800" / "₹300 over pace, 9 days left", colour emerald/amber/red | Positive progress feedback, not only failure alerts | |
 | T44 | Budget cards | Goal-gradient caption by percent (<50% steady · 50–80% ₹X left · 80–99% ₹X left for N days · 100%+ over by ₹X) + finish-line flag at 100%; add days-left to category budgets | Users know if 60% is good on day 3 vs 28 | |
 | T45 | Review Inbox (last items) | Show "5 left — almost there" when remaining ≤ 3; keep batch bar visible during final items | Accelerating end-of-task momentum | |
@@ -109,7 +109,7 @@ All 16 principles (Pass I: Cross-Modal, Habituation, Predictive, Occupied Time, 
 | T47 | Automation threshold slider | Live consequence copy ("Above 85% → auto-logged; below → review") + count preview ("~12 of your last 20 alerts would auto-log at 90%") | Makes an abstract slider concrete | |
 | T48 | Review Inbox (card) | Split card into two zones: "What was captured" (amount/merchant/source/raw/confidence) and "Check the details" (collapsible summary); cap category chips at 5 + "More", account at 3 | Working-memory relief via chunk boundaries | |
 | T49 | Review Inbox (card) | Tag loan/payment as "Optional"/"Advanced" | Users know they can confirm without touching them | |
-| T50 | Review Inbox | Two co-equal greens fix: one filled emerald per viewport (filled batch → tonal per-card; else per-card filled) | Single, obvious primary action | **Choice: A) filled batch + tonal card · B) both green but distinct shape/size** |
+| T50 | Review Inbox | Two co-equal greens fix: one filled emerald per viewport (filled batch → tonal per-card; else per-card filled) | Single, obvious primary action | **Decided: A) filled batch + tonal card** |
 | [x] T51 | Chips (Review / Add / account) | Selected state = check icon + 2 dp border (not tint only) | Low-contrast selection → clear current choice; fewer mis-taps | |
 | T52 | Budget edit sheet | Move Delete to separate danger row below Save (≥24 dp gap, trash icon, confirm sheet) | Destructive no longer same-size/same-rank as Save | |
 | T53 | Data Management | Export = only filled primary ("Export backup"); Import/Clean/Undo as text rows or 2×2 compact grid; Delete All isolated at bottom | Useful actions stop blending into identical outlined rows | |
@@ -141,7 +141,7 @@ All 16 principles (Pass I: Cross-Modal, Habituation, Predictive, Occupied Time, 
 | T72 | Review Inbox (category change) | Inline chip "Learned for future Swiggy payments" with Undo | Makes user authorship visible at moment of action | |
 | T73 | Budget sheet | Add "New category" as first dropdown item | Extend workspace inline without leaving to Settings | |
 | T74 | Settings | Move "Reset customization" out of App Customization header into Danger zone (typed confirm / hold) + "Export my settings" first | Stops top-slot destructive wiping of user-authored state | |
-| T75 | First-week / Onboarding | Surface nav reordering as a tip ("Make CashBuddy yours — reorder the tabs") (surface via **O3** feature map + **O11** replay) | Surfaces strongest ownership feature earlier | **Choice: A) onboarding step · B) first-week tooltip** |
+| T75 | First-week / Onboarding | Surface nav reordering as a tip ("Make CashBuddy yours — reorder the tabs") (surface via **O3** feature map + **O11** replay) | Surfaces strongest ownership feature earlier | **Decided: B) first-week tooltip** |
 | T76 | Budget alerts | Add rescue action ("Adjust limit", "Pause this budget") beside negative alert | Loss message comes with agency | |
 | T77 | Data View / Personalization | Add section headers ("Learned rules", "Raw alerts", "Recent corrections"); only "Train now" filled, others text | Removes "what should I do here?" ambiguity | |
 | T78 | Review Inbox | Deliberate list sorting with labelled "Priority" chip (ties to T42) | First/last cards chosen by risk, not arbitrary | **Choice: see T42** |

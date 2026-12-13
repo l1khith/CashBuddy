@@ -72,15 +72,14 @@ fun SkeletonBox(
 }
 
 /**
- * Delays showing a slim top progress bar by [delayMs] (150–200 ms) so fast local
- * SQLDelight reads never flash a spinner.
+ * Returns `true` only if [isLoading] stays `true` past [delayMs] (150–200 ms),
+ * preventing flash/jank on fast local SQLDelight reads.
  */
 @Composable
-fun DebouncedLinearProgress(
+fun rememberDebouncedLoading(
     isLoading: Boolean,
-    modifier: Modifier = Modifier,
     delayMs: Long = 175L
-) {
+): Boolean {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(isLoading) {
         if (isLoading) {
@@ -90,7 +89,20 @@ fun DebouncedLinearProgress(
             visible = false
         }
     }
-    if (visible) {
+    return visible
+}
+
+/**
+ * Delays showing a slim top progress bar by [delayMs] (150–200 ms) so fast local
+ * SQLDelight reads never flash a spinner.
+ */
+@Composable
+fun DebouncedLinearProgress(
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+    delayMs: Long = 175L
+) {
+    if (rememberDebouncedLoading(isLoading = isLoading, delayMs = delayMs)) {
         LinearProgressIndicator(
             modifier = modifier
                 .fillMaxWidth()
@@ -98,6 +110,41 @@ fun DebouncedLinearProgress(
             color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.surfaceVariant
         )
+    }
+}
+
+/**
+ * Global T6 loader wrapper:
+ * - Waits [delayMs] (175 ms) before showing any loading indicator.
+ * - When [hasContent] is true, keeps content interactive and overlays a slim top [LinearProgressIndicator].
+ * - When [hasContent] is false, shows [skeleton] + slim top progress only after [delayMs].
+ */
+@Composable
+fun DebouncedLoadingHost(
+    isLoading: Boolean,
+    hasContent: Boolean,
+    modifier: Modifier = Modifier,
+    delayMs: Long = 175L,
+    skeleton: @Composable () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val showLoader = rememberDebouncedLoading(isLoading = isLoading, delayMs = delayMs)
+    Box(modifier = modifier.fillMaxSize()) {
+        if (hasContent || !isLoading) {
+            content()
+        } else if (showLoader) {
+            skeleton()
+        }
+        if (showLoader) {
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(2.dp),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        }
     }
 }
 
@@ -121,76 +168,107 @@ private fun SkeletonTransactionRow() {
 }
 
 @Composable
+private fun DebouncedSkeletonWrapper(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val showLoader = rememberDebouncedLoading(isLoading = true, delayMs = 175L)
+    Box(modifier = modifier.fillMaxSize()) {
+        if (showLoader) {
+            content()
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(2.dp),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
 fun HomeSkeleton(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        SkeletonBox(modifier = Modifier.fillMaxWidth().height(152.dp), shape = RoundedCornerShape(20.dp))
-        SkeletonBox(modifier = Modifier.fillMaxWidth().height(64.dp), shape = RoundedCornerShape(16.dp))
-        SkeletonBox(modifier = Modifier.width(140.dp).height(16.dp), shape = RoundedCornerShape(6.dp))
-        repeat(3) { SkeletonTransactionRow() }
+    DebouncedSkeletonWrapper(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            SkeletonBox(modifier = Modifier.fillMaxWidth().height(152.dp), shape = RoundedCornerShape(20.dp))
+            SkeletonBox(modifier = Modifier.fillMaxWidth().height(64.dp), shape = RoundedCornerShape(16.dp))
+            SkeletonBox(modifier = Modifier.width(140.dp).height(16.dp), shape = RoundedCornerShape(6.dp))
+            repeat(3) { SkeletonTransactionRow() }
+        }
     }
 }
 
 @Composable
 fun TransactionListSkeleton(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        SkeletonBox(modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(3) {
-                SkeletonBox(modifier = Modifier.width(84.dp).height(34.dp), shape = RoundedCornerShape(20.dp))
+    DebouncedSkeletonWrapper(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            SkeletonBox(modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(3) {
+                    SkeletonBox(modifier = Modifier.width(84.dp).height(34.dp), shape = RoundedCornerShape(20.dp))
+                }
             }
+            repeat(5) { SkeletonTransactionRow() }
         }
-        repeat(5) { SkeletonTransactionRow() }
     }
 }
 
 @Composable
 fun ReviewSkeleton(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        repeat(2) {
-            SkeletonBox(modifier = Modifier.fillMaxWidth().height(184.dp), shape = RoundedCornerShape(20.dp))
+    DebouncedSkeletonWrapper(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            repeat(2) {
+                SkeletonBox(modifier = Modifier.fillMaxWidth().height(184.dp), shape = RoundedCornerShape(20.dp))
+            }
         }
     }
 }
 
 @Composable
 fun StatsSkeleton(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        SkeletonBox(modifier = Modifier.size(180.dp), shape = CircleShape)
-        repeat(4) { SkeletonTransactionRow() }
+    DebouncedSkeletonWrapper(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            SkeletonBox(modifier = Modifier.size(180.dp), shape = CircleShape)
+            repeat(4) { SkeletonTransactionRow() }
+        }
     }
 }
 
 @Composable
 fun GenericListSkeleton(rows: Int = 4, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        repeat(rows) {
-            SkeletonBox(modifier = Modifier.fillMaxWidth().height(68.dp), shape = RoundedCornerShape(16.dp))
+    DebouncedSkeletonWrapper(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            repeat(rows) {
+                SkeletonBox(modifier = Modifier.fillMaxWidth().height(68.dp), shape = RoundedCornerShape(16.dp))
+            }
         }
     }
 }

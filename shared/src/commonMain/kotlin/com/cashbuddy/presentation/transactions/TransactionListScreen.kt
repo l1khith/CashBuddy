@@ -1,9 +1,11 @@
 package com.cashbuddy.presentation.transactions
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -38,19 +41,27 @@ import cashbuddy.shared.generated.resources.ic_search
 import cashbuddy.shared.generated.resources.tx_general_category
 import cashbuddy.shared.generated.resources.tx_list_empty_subtitle
 import cashbuddy.shared.generated.resources.tx_list_empty_title
+import cashbuddy.shared.generated.resources.tx_list_filter_all_types
+import cashbuddy.shared.generated.resources.tx_list_filter_expenses
+import cashbuddy.shared.generated.resources.tx_list_filter_income
+import cashbuddy.shared.generated.resources.tx_list_filters_chip
 import cashbuddy.shared.generated.resources.tx_list_title
+import cashbuddy.shared.generated.resources.tx_list_total_count
 import com.cashbuddy.domain.model.TimePeriod
 import com.cashbuddy.domain.model.Transaction
+import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.presentation.components.TransactionListSkeleton
 import com.cashbuddy.presentation.components.EditTransactionDialog
 import com.cashbuddy.presentation.components.EmptyStateView
+import com.cashbuddy.presentation.components.PaisaPalFilterChip
 import com.cashbuddy.presentation.components.TransactionCard
+import com.cashbuddy.presentation.components.formatCurrency
+import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
+import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.transactions.components.CustomDateRangeDialog
 import com.cashbuddy.presentation.transactions.components.TransactionAdvancedFilterSheet
-import com.cashbuddy.presentation.transactions.components.TransactionFiltersSection
 import com.cashbuddy.presentation.transactions.components.TransactionSearchBar
-import com.cashbuddy.presentation.transactions.components.TransactionSummaryBanner
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -124,24 +135,83 @@ fun TransactionListScreen(
                         onFilterClick = { showFilterSheet = true }
                     )
 
-                    TransactionFiltersSection(
-                        selectedPeriod = state.selectedPeriod,
-                        selectedType = state.selectedType,
-                        onPeriodClick = { period ->
-                            if (period == TimePeriod.CUSTOM) {
-                                showCustomRangeDialog = true
-                            } else {
-                                viewModel.onPeriodSelected(period)
+                    val typeLabel = when (state.selectedType) {
+                        TransactionType.DEBIT -> stringResource(Res.string.tx_list_filter_expenses)
+                        TransactionType.CREDIT -> stringResource(Res.string.tx_list_filter_income)
+                        null -> stringResource(Res.string.tx_list_filter_all_types)
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PaisaPalFilterChip(
+                            selected = hasActiveFilters || state.selectedType != null,
+                            onClick = { showFilterSheet = true },
+                            label = stringResource(Res.string.tx_list_filters_chip, state.selectedPeriod.displayName, typeLabel)
+                        )
+                        state.selectedCategoryId?.let { catId ->
+                            val catName = state.categories.find { it.id == catId }?.name
+                            if (catName != null) {
+                                PaisaPalFilterChip(
+                                    selected = true,
+                                    onClick = { viewModel.onCategorySelected(null) },
+                                    label = "$catName ×"
+                                )
                             }
-                        },
-                        onTypeClick = viewModel::onTypeSelected
-                    )
+                        }
+                        state.selectedAccountId?.let { accId ->
+                            val accName = state.accounts.find { it.id == accId }?.name
+                            if (accName != null) {
+                                PaisaPalFilterChip(
+                                    selected = true,
+                                    onClick = { viewModel.onAccountSelected(null) },
+                                    label = "$accName ×"
+                                )
+                            }
+                        }
+                        if (state.minAmount != null || state.maxAmount != null) {
+                            val minLabel = state.minAmount?.toInt()?.toString() ?: "0"
+                            val maxLabel = state.maxAmount?.toInt()?.toString() ?: "∞"
+                            PaisaPalFilterChip(
+                                selected = true,
+                                onClick = { viewModel.onAmountRangeSelected(null, null) },
+                                label = "₹$minLabel–₹$maxLabel ×"
+                            )
+                        }
+                    }
 
-                    TransactionSummaryBanner(
-                        totalCount = state.totalCount,
-                        totalDebit = state.totalDebit,
-                        totalCredit = state.totalCredit
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.tx_list_total_count, state.totalCount),
+                            style = CashBuddyTypography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (state.totalDebit > 0) {
+                                Text(
+                                    text = "-${formatCurrency(state.totalDebit, includeSymbol = true)}",
+                                    style = CashBuddyTypography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = DangerRed
+                                )
+                            }
+                            if (state.totalCredit > 0) {
+                                Text(
+                                    text = "+${formatCurrency(state.totalCredit, includeSymbol = true)}",
+                                    style = CashBuddyTypography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = AccentEmerald
+                                )
+                            }
+                        }
+                    }
                 }
 
                 // High-performance LazyColumn for Transactions
@@ -243,6 +313,17 @@ fun TransactionListScreen(
             categories = state.categories,
             selectedAccountId = state.selectedAccountId,
             accounts = state.accounts,
+            selectedPeriod = state.selectedPeriod,
+            selectedType = state.selectedType,
+            onPeriodSelect = { period ->
+                if (period == TimePeriod.CUSTOM) {
+                    showFilterSheet = false
+                    showCustomRangeDialog = true
+                } else {
+                    viewModel.onPeriodSelected(period)
+                }
+            },
+            onTypeSelect = viewModel::onTypeSelected,
             onDismissRequest = { showFilterSheet = false },
             onApply = { min, max ->
                 viewModel.onAmountRangeSelected(min, max)
@@ -251,6 +332,8 @@ fun TransactionListScreen(
             onCategorySelect = viewModel::onCategorySelected,
             onAccountSelect = viewModel::onAccountSelected,
             onResetAll = {
+                viewModel.onPeriodSelected(TimePeriod.THIS_MONTH)
+                viewModel.onTypeSelected(null)
                 viewModel.onAmountRangeSelected(null, null)
                 viewModel.onCategorySelected(null)
                 viewModel.onAccountSelected(null)

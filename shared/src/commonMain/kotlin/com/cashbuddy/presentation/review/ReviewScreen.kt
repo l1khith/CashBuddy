@@ -42,6 +42,10 @@ import cashbuddy.shared.generated.resources.add_tx_method_cash
 import cashbuddy.shared.generated.resources.add_tx_method_upi
 import cashbuddy.shared.generated.resources.add_tx_payment_method
 import cashbuddy.shared.generated.resources.cd_back
+import cashbuddy.shared.generated.resources.review_ocr_dismiss
+import cashbuddy.shared.generated.resources.review_ocr_failed_title
+import cashbuddy.shared.generated.resources.review_ocr_reading
+import cashbuddy.shared.generated.resources.review_ocr_retry
 import cashbuddy.shared.generated.resources.dialog_edit_tx_review_title
 import cashbuddy.shared.generated.resources.dialog_edit_tx_save_changes
 import cashbuddy.shared.generated.resources.dialog_edit_tx_save_confirm
@@ -219,6 +223,7 @@ fun ReviewScreen(
             val onAccountChangeTx: (Long, Long) -> Unit = androidx.compose.runtime.remember(viewModel) {
                 { txId, accId -> viewModel.updateTransactionAccount(txId, accId) }
             }
+            val ocrStatus by OcrProgressStore.status.collectAsStateWithLifecycle()
 
             LazyColumn(
                 modifier = Modifier
@@ -279,6 +284,89 @@ fun ReviewScreen(
                     }
                 }
 
+                // T9: Persistent inline OCR status / retry card
+                when (val ocr = ocrStatus) {
+                    is OcrImportStatus.Reading -> {
+                        item(key = "ocr_reading_status") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = TrustBluePrimary.copy(alpha = 0.12f)
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            Res.string.review_ocr_reading,
+                                            ocr.currentIndex,
+                                            ocr.totalCount
+                                        ),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = TrustBluePrimary
+                                    )
+                                    androidx.compose.material3.LinearProgressIndicator(
+                                        progress = { ocr.currentIndex.toFloat() / ocr.totalCount.coerceAtLeast(1) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = TrustBluePrimary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    is OcrImportStatus.Failed -> {
+                        item(key = "ocr_failed_status") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = ExpenseCrimson.copy(alpha = 0.12f)
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(Res.string.review_ocr_failed_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = ExpenseCrimson
+                                    )
+                                    if (!ocr.message.isNullOrBlank()) {
+                                        Text(
+                                            text = ocr.message,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                                    ) {
+                                        TextButton(onClick = { OcrProgressStore.clear() }) {
+                                            Text(stringResource(Res.string.review_ocr_dismiss))
+                                        }
+                                        if (ocr.retryAction != null) {
+                                            Button(
+                                                onClick = { ocr.retryAction.invoke() },
+                                                colors = ButtonDefaults.buttonColors(containerColor = TrustBluePrimary)
+                                            ) {
+                                                Text(stringResource(Res.string.review_ocr_retry), color = Color.White)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    OcrImportStatus.Idle -> Unit
+                }
+
                 // Confidence Filter Chips
                 item {
                     Row(
@@ -301,6 +389,89 @@ fun ReviewScreen(
                             label = { Text(stringResource(Res.string.review_filter_medium)) }
                         )
                     }
+                }
+
+                // T9: Persistent inline OCR status / retry card
+                when (val ocr = ocrStatus) {
+                    is OcrImportStatus.Reading -> {
+                        item(key = "ocr_reading_status") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = TrustBluePrimary.copy(alpha = 0.12f)
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            Res.string.review_ocr_reading,
+                                            ocr.currentIndex,
+                                            ocr.totalCount
+                                        ),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = TrustBluePrimary
+                                    )
+                                    androidx.compose.material3.LinearProgressIndicator(
+                                        progress = { ocr.currentIndex.toFloat() / ocr.totalCount.coerceAtLeast(1) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = TrustBluePrimary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    is OcrImportStatus.Failed -> {
+                        item(key = "ocr_failed_status") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = ExpenseCrimson.copy(alpha = 0.12f)
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(Res.string.review_ocr_failed_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = ExpenseCrimson
+                                    )
+                                    if (!ocr.message.isNullOrBlank()) {
+                                        Text(
+                                            text = ocr.message,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                                    ) {
+                                        TextButton(onClick = { OcrProgressStore.clear() }) {
+                                            Text(stringResource(Res.string.review_ocr_dismiss))
+                                        }
+                                        if (ocr.retryAction != null) {
+                                            Button(
+                                                onClick = { ocr.retryAction.invoke() },
+                                                colors = ButtonDefaults.buttonColors(containerColor = TrustBluePrimary)
+                                            ) {
+                                                Text(stringResource(Res.string.review_ocr_retry), color = Color.White)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    OcrImportStatus.Idle -> Unit
                 }
 
                 // Confidence Filter Chips (batch confirm is pinned in bottomBar)

@@ -269,12 +269,10 @@ fun DebugLogScreen(
 
             // Log entries list
             if (state.isLoading && state.entries.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = PrimaryIndigo)
-                }
+                com.cashbuddy.presentation.components.GenericListSkeleton(
+                    rows = 5,
+                    modifier = Modifier.fillMaxSize()
+                )
             } else if (state.filteredEntries.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
