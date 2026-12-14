@@ -1,3 +1,8 @@
+---
+title: CashBuddy Privacy Policy
+description: Privacy Policy for CashBuddy — 100% offline, zero-network, zero-SMS UPI and bank expense tracker for Android.
+---
+
 # CashBuddy Privacy Policy
 
 **Effective Date:** September 3, 2026  
@@ -40,4 +45,4 @@ When you choose to export your transaction records (CSV or Excel) or create a da
 
 ## 4. Contact & Auditing
 
-Because CashBuddy has no access to your network or personal identity, we do not collect contact information. Users are welcome to review our open architecture and permission manifests directly on GitHub to verify our offline integrity.
+Because CashBuddy has no access to your network or personal identity, we do not collect contact information. Users are welcome to review our open architecture and permission manifests directly on GitHub to verify our offline integrity. For inquiries, contact `likid2d21@gmail.com`.
