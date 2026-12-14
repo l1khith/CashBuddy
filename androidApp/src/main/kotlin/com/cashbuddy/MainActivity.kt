@@ -238,6 +238,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                     AuthState.LOCKED -> {
+                        var showWhyBiometrics by androidx.compose.runtime.remember { mutableStateOf(false) }
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -251,25 +252,39 @@ class MainActivity : FragmentActivity() {
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Lock,
-                                    contentDescription = "Locked",
+                                    contentDescription = getString(R.string.lock_screen_cd_locked),
                                     modifier = Modifier.size(56.dp),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = "CashBuddy is Locked",
+                                    text = getString(R.string.lock_screen_title),
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Biometric authentication is required to access your financial records.",
+                                    text = getString(R.string.lock_screen_reassurance),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(24.dp))
                                 Button(onClick = { promptBiometricUnlock() }) {
-                                    Text("Unlock with Biometrics")
+                                    Text(getString(R.string.lock_screen_unlock))
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                androidx.compose.material3.TextButton(onClick = { showWhyBiometrics = !showWhyBiometrics }) {
+                                    Text(getString(R.string.lock_screen_why_biometrics))
+                                }
+                                if (showWhyBiometrics) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = getString(R.string.lock_screen_why_explanation),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    )
                                 }
                             }
                         }
@@ -326,52 +341,24 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val outcome = pipeline.ingest(raw)
-                withContext(Dispatchers.Main) {
-                    when (outcome) {
-                        is PipelineOutcome.Logged -> {
-                            val formattedAmt = if (outcome.amount == outcome.amount.toLong().toDouble()) {
-                                outcome.amount.toLong().toString()
-                            } else {
-                                outcome.amount.toString()
-                            }
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Payment of ₹$formattedAmt at ${outcome.merchant} auto-logged!",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
-                        is PipelineOutcome.PendingReview -> {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Receipt received! Added to Review Inbox.",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
-                        is PipelineOutcome.Merged -> {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Receipt matched with transaction and merged.",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        is PipelineOutcome.DuplicateSkipped -> {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Transaction already recorded (duplicate skipped).",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        is PipelineOutcome.Ignored -> {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Could not recognize transaction in shared text.",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
+                when (outcome) {
+                    is PipelineOutcome.Logged,
+                    is PipelineOutcome.PendingReview,
+                    is PipelineOutcome.Merged,
+                    is PipelineOutcome.DuplicateSkipped -> {
+                        com.cashbuddy.presentation.review.OcrProgressStore.clear()
+                    }
+                    is PipelineOutcome.Ignored -> {
+                        com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                            message = "Could not recognize transaction in shared text."
+                        )
                     }
                 }
             } catch (e: Throwable) {
                 android.util.Log.e("MainActivity", "Failed to ingest shared text receipt", e)
+                com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                    message = "Failed to process shared receipt."
+                )
             }
         }
     }

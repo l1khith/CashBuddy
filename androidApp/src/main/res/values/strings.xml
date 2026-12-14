@@ -28,4 +28,12 @@
     <string name="notif_prompt_message">Without notification access, CashBuddy can\'t see bank &amp; UPI alerts — you\'d add expenses manually and might miss some. All parsing stays 100% offline on this phone.</string>
     <string name="notif_prompt_enable">Enable now</string>
     <string name="notif_prompt_later">Later</string>
+
+    <!-- Biometric Lock Screen -->
+    <string name="lock_screen_title">CashBuddy is Locked</string>
+    <string name="lock_screen_reassurance">Locked to protect your data — nothing has ever left this phone.</string>
+    <string name="lock_screen_unlock">Unlock</string>
+    <string name="lock_screen_why_biometrics">Why biometrics?</string>
+    <string name="lock_screen_why_explanation">Your ledger is encrypted on-device with Android Keystore AES-256. Biometric lock keeps financial data private if your phone is unlocked.</string>
+    <string name="lock_screen_cd_locked">Locked</string>
 </resources>

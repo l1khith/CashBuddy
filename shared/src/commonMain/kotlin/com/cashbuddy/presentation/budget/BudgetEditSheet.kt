@@ -33,6 +33,7 @@ import cashbuddy.shared.generated.resources.ic_delete_forever
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.cashbuddy.domain.model.BudgetCategories
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -46,7 +47,12 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import cashbuddy.shared.generated.resources.action_cancel
+import cashbuddy.shared.generated.resources.budget_delete_confirm_msg
+import cashbuddy.shared.generated.resources.budget_delete_confirm_title
+import cashbuddy.shared.generated.resources.budget_suggested_amount
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,23 +93,29 @@ fun BudgetEditSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var selectedCategory by remember {
-        mutableStateOf(initialBudget?.category ?: (categories.firstOrNull()?.name ?: ""))
+        val unbudgetedCat = categories.firstOrNull { cat ->
+            existingBudgets.none { it.budget.category.equals(cat.name, ignoreCase = true) }
+        }
+        mutableStateOf(initialBudget?.category ?: (unbudgetedCat?.name ?: categories.firstOrNull()?.name ?: ""))
     }
     val isGlobal = selectedCategory == BudgetCategories.GLOBAL
     val categoryDisplayText = if (isGlobal) "Global (all spending)" else selectedCategory
 
+    val suggestedDefaultAmount = 5000.0
     var amountText by remember {
         mutableStateOf(
             initialBudget?.amount?.let {
                 if (it % 1.0 == 0.0) it.toLong().toString() else it.toString()
-            } ?: ""
+            } ?: suggestedDefaultAmount.toLong().toString()
         )
     }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
     var selectedPeriod by remember {
         mutableStateOf(initialBudget?.period ?: BudgetPeriod.MONTHLY)
     }
     var categoryDropdownExpanded by remember { mutableStateOf(false) }
     var inlineError by remember { mutableStateOf<String?>(null) }
+    val coroutineScope = rememberCoroutineScope()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -112,7 +124,6 @@ fun BudgetEditSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = modifier
     ) {
-        val coroutineScope = rememberCoroutineScope()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -242,6 +253,16 @@ fun BudgetEditSheet(
                     shape = RadiusMedium,
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (initialBudget == null) {
+                    Text(
+                        text = stringResource(
+                            Res.string.budget_suggested_amount,
+                            com.cashbuddy.presentation.components.formatCurrency(suggestedDefaultAmount, includeSymbol = true)
+                        ),
+                        style = CashBuddyTypography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             // Period segmented control
@@ -286,57 +307,80 @@ fun BudgetEditSheet(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Action Buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (initialBudget != null && onDelete != null) {
-                    OutlinedButton(
-                        onClick = { coroutineScope.launch { sheetState.hide(); onDelete(initialBudget.id) } },
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed),
-                        shape = RadiusMedium,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_delete_forever),
-                            contentDescription = stringResource(Res.string.action_delete),
-                            tint = DangerRed,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(Res.string.action_delete))
-                    }
-                }
-
-                Button(
-                    onClick = {
-                        val error = validateBudgetInput(
-                            category = selectedCategory,
-                            amountText = amountText,
-                            period = selectedPeriod,
-                            isEditing = initialBudget != null,
-                            existingBudgets = existingBudgets,
-                            currentBudgetId = initialBudget?.id
-                        )
-                        if (error != null) {
-                            inlineError = error
-                        } else {
-                            val amount = amountText.toDouble()
-                            coroutineScope.launch {
-                                sheetState.hide()
-                                onSave(selectedCategory, amount, selectedPeriod)
-                            }
+            // Primary Save Button (T52: separated from Delete by >=24 dp)
+            Button(
+                onClick = {
+                    val error = validateBudgetInput(
+                        category = selectedCategory,
+                        amountText = amountText,
+                        period = selectedPeriod,
+                        isEditing = initialBudget != null,
+                        existingBudgets = existingBudgets,
+                        currentBudgetId = initialBudget?.id
+                    )
+                    if (error != null) {
+                        inlineError = error
+                    } else {
+                        val amount = amountText.toDouble()
+                        coroutineScope.launch {
+                            sheetState.hide()
+                            onSave(selectedCategory, amount, selectedPeriod)
                         }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = TrustBluePrimary),
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = TrustBluePrimary),
+                shape = RadiusMedium,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (initialBudget != null) stringResource(Res.string.budget_update_button) else stringResource(Res.string.budget_save_button))
+            }
+
+            if (initialBudget != null && onDelete != null) {
+                Spacer(modifier = Modifier.height(24.dp))
+                OutlinedButton(
+                    onClick = { showDeleteConfirm = true },
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed),
                     shape = RadiusMedium,
-                    modifier = Modifier.weight(if (initialBudget != null && onDelete != null) 2f else 1f)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(if (initialBudget != null) stringResource(Res.string.budget_update_button) else stringResource(Res.string.budget_save_button))
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_delete_forever),
+                        contentDescription = stringResource(Res.string.action_delete),
+                        tint = DangerRed,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(Res.string.action_delete))
                 }
             }
         }
+    }
+
+    if (showDeleteConfirm && initialBudget != null && onDelete != null) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(stringResource(Res.string.budget_delete_confirm_title)) },
+            text = { Text(stringResource(Res.string.budget_delete_confirm_msg)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDeleteConfirm = false
+                        coroutineScope.launch {
+                            sheetState.hide()
+                            onDelete(initialBudget.id)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = DangerRed)
+                ) {
+                    Text(stringResource(Res.string.action_delete), color = Color.White)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(stringResource(Res.string.action_cancel))
+                }
+            }
+        )
     }
 }
 

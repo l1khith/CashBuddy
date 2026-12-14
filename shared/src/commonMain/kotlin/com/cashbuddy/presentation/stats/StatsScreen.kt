@@ -82,6 +82,7 @@ import cashbuddy.shared.generated.resources.stats_period_last_year
 import cashbuddy.shared.generated.resources.stats_period_prev_period
 import cashbuddy.shared.generated.resources.stats_see_more
 import cashbuddy.shared.generated.resources.stats_set_budget
+import cashbuddy.shared.generated.resources.stats_on_device_provenance
 import cashbuddy.shared.generated.resources.stats_spending_by_category
 import cashbuddy.shared.generated.resources.stats_title
 import cashbuddy.shared.generated.resources.stats_top_merchant
@@ -266,6 +267,19 @@ fun StatsContent(
                         onSummaryIncomeClick = onSummaryIncomeClick,
                         onSetBudgetClick = onSetBudgetClick
                     )
+                }
+
+                // T67: On-device provenance line
+                val localTxCount = state.categoryBreakdowns.sumOf { it.breakdown.transactionCount }
+                if (localTxCount > 0) {
+                    item(key = "stats_on_device_provenance") {
+                        Text(
+                            text = stringResource(Res.string.stats_on_device_provenance, localTxCount),
+                            style = CashBuddyTypography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
                 }
 
                 // PART 1.3: Category Spending Header

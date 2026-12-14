@@ -83,6 +83,8 @@ import cashbuddy.shared.generated.resources.add_tx_method_upi
 import cashbuddy.shared.generated.resources.add_tx_notes_hint
 import cashbuddy.shared.generated.resources.add_tx_payment_method
 import cashbuddy.shared.generated.resources.add_tx_save_button
+import cashbuddy.shared.generated.resources.add_tx_saved
+import cashbuddy.shared.generated.resources.add_tx_success_banner
 import cashbuddy.shared.generated.resources.add_tx_title
 import cashbuddy.shared.generated.resources.cd_back
 import cashbuddy.shared.generated.resources.dialog_discard_message
@@ -192,7 +194,7 @@ fun AddTransactionScreen(
         viewModel.savedEffect.collectLatest {
             feedback.confirm()
             showSavedCheck = true
-            delay(220)
+            delay(420)
             onNavigateBack()
         }
     }
@@ -619,22 +621,32 @@ fun AddTransactionScreen(
                         .fillMaxWidth()
                         .height(52.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = PrimaryIndigo,
+                        containerColor = if (showSavedCheck) AccentEmerald else PrimaryIndigo,
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
                     ),
                     shape = RadiusMedium
                 ) {
                     if (showSavedCheck) {
-                        val savedLabel = stringResource(Res.string.add_tx_saved)
+                        val catLabel = if (selectedType == TransactionType.CREDIT) {
+                            stringResource(Res.string.tx_type_income)
+                        } else {
+                            state.categories.find { it.id == selectedCategoryId }?.name
+                                ?: stringResource(Res.string.add_tx_saved)
+                        }
+                        val successText = stringResource(
+                            Res.string.add_tx_success_banner,
+                            formatCurrency(parsedAmount, includeSymbol = true),
+                            catLabel
+                        )
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = savedLabel,
+                            contentDescription = successText,
                             tint = Color.White,
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = savedLabel,
+                            text = successText,
                             style = CashBuddyTypography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
