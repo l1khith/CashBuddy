@@ -73,6 +73,7 @@ import com.cashbuddy.presentation.transactions.TransactionDetailViewModel
 import com.cashbuddy.presentation.transactions.TransactionListScreen
 import com.cashbuddy.presentation.transactions.TransactionListViewModel
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -241,6 +242,9 @@ fun CashBuddyApp(
                         navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
                             launchSingleTop = true
                         }
+                    },
+                    onNavigateToSettings = {
+                        navController.navigate(ScreenRoute.Settings) { launchSingleTop = true }
                     }
                 )
             }
@@ -387,7 +391,26 @@ fun CashBuddyApp(
                     onNavigateToDebugLog = {
                         navController.navigate(ScreenRoute.DebugLog) { launchSingleTop = true }
                     },
+                    onReplayOnboarding = {
+                        navController.navigate(ScreenRoute.Onboarding) { launchSingleTop = true }
+                    },
                     onOpenNotificationSettings = onOpenNotificationSettings
+                )
+            }
+
+            composable<ScreenRoute.Onboarding> {
+                val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+                com.cashbuddy.presentation.onboarding.OnboardingTourScreen(
+                    initialWorkspaceName = userSettings.customAppName,
+                    onWorkspaceNameSave = { newName ->
+                        coroutineScope.launch {
+                            settingsRepository.setCustomAppName(newName)
+                        }
+                    },
+                    onEnableNotifications = onOpenNotificationSettings,
+                    onFinishToHome = {
+                        navController.popBackStack(ScreenRoute.Home, inclusive = false)
+                    }
                 )
             }
 

@@ -99,6 +99,8 @@ import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
 import cashbuddy.shared.generated.resources.home_autocapture_logged
 import cashbuddy.shared.generated.resources.home_autocapture_wrong_fix
+import cashbuddy.shared.generated.resources.home_nav_reorder_action
+import cashbuddy.shared.generated.resources.home_nav_reorder_tip
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 
 @Composable
@@ -111,9 +113,12 @@ fun HomeScreen(
     onNavigateToBudgets: () -> Unit = {},
     onNavigateToAccounts: () -> Unit = {},
     onNavigateToAccountTransactions: (Long) -> Unit = { onNavigateToAllTransactions() },
+    onNavigateToSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    var showNavReorderTip by remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
         viewModel.effects.collectLatest { effect ->
@@ -134,6 +139,7 @@ fun HomeScreen(
         onNavigateToAllTransactions = onNavigateToAllTransactions,
         onNavigateToAccounts = onNavigateToAccounts,
         onNavigateToAccountTransactions = onNavigateToAccountTransactions,
+        onNavigateToSettings = onNavigateToSettings,
         modifier = modifier
     )
 }
@@ -148,6 +154,7 @@ fun HomeContent(
     onNavigateToAllTransactions: () -> Unit,
     onNavigateToAccounts: () -> Unit = {},
     onNavigateToAccountTransactions: (Long) -> Unit = { onNavigateToAllTransactions() },
+    onNavigateToSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val spacing = MaterialSpacing
@@ -175,6 +182,8 @@ fun HomeContent(
             feedback.confirm()
         }
     }
+
+    var showNavReorderTip by remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
         OptimisticTransactionStore.rollbackErrors.collect {
@@ -220,6 +229,54 @@ fun HomeContent(
                         isBalanceVisible = isBalanceVisible,
                         onToggleBalanceVisibility = { isBalanceVisible = !isBalanceVisible }
                     )
+                }
+
+                // T75: First-week dismissible nav-reorder tip
+                if (showNavReorderTip && state.recentTransactions.size <= 5) {
+                    item(key = "nav_reorder_tip") {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = TrustBluePrimary.copy(alpha = 0.10f)
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.home_nav_reorder_tip),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = stringResource(Res.string.home_nav_reorder_action),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TrustBluePrimary,
+                                    modifier = Modifier
+                                        .clickable {
+                                            showNavReorderTip = false
+                                            onNavigateToSettings()
+                                        }
+                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clickable { showNavReorderTip = false }
+                                )
+                            }
+                        }
+                    }
                 }
 
                 // T32: One-line non-blocking auto-capture confirmation banner

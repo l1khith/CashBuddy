@@ -31,6 +31,7 @@ import cashbuddy.shared.generated.resources.settings_privacy_policy_btn
 import cashbuddy.shared.generated.resources.settings_terms_btn
 import cashbuddy.shared.generated.resources.settings_about_website_btn
 import cashbuddy.shared.generated.resources.settings_rate_app_btn
+import cashbuddy.shared.generated.resources.settings_replay_tour_btn
 import cashbuddy.shared.generated.resources.settings_github_repo_btn
 import cashbuddy.shared.generated.resources.settings_debug_active_badge
 import com.cashbuddy.platform.getAppVersionDisplay
@@ -45,6 +46,7 @@ fun AboutSection(
     isDebugLogEnabled: Boolean,
     onVersionClicked: () -> Unit,
     onRateApp: () -> Unit = {},
+    onReplayTour: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
@@ -109,6 +111,16 @@ fun AboutSection(
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(stringResource(Res.string.settings_rate_app_btn))
+                }
+
+                if (onReplayTour != null) {
+                    OutlinedButton(
+                        onClick = onReplayTour,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(stringResource(Res.string.settings_replay_tour_btn))
+                    }
                 }
 
                 OutlinedButton(

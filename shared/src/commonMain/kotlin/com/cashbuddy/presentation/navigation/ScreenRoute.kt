@@ -54,4 +54,7 @@ sealed interface ScreenRoute {
 
     @Serializable
     data object DebugLog : ScreenRoute
+
+    @Serializable
+    data object Onboarding : ScreenRoute
 }
