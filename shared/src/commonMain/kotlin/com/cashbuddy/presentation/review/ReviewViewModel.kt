@@ -44,7 +44,7 @@ class ReviewViewModel(
         val repo = settingsRepository ?: return
         viewModelScope.launch {
             repo.addIgnoredPackage(packageName)
-            _effects.emit(ReviewEffect.ShowSnackbar("Added $packageName to Ignore List"))
+            _effects.emit(ReviewEffect.ShowSnackbar("Ignored $packageName (restore in Settings → Automation)"))
         }
     }
 
@@ -107,6 +107,7 @@ class ReviewViewModel(
             is ReviewIntent.LoadPending -> loadPending()
             is ReviewIntent.ConfirmTransaction -> confirmTransaction(intent.transactionId)
             is ReviewIntent.RejectTransaction -> rejectTransaction(intent.transactionId)
+            is ReviewIntent.UndoDiscard -> undoDiscard(intent.transactionId)
             is ReviewIntent.ModifyCategory -> modifyCategory(intent.transactionId, intent.newCategoryId)
             is ReviewIntent.FilterByConfidence -> filterConfidence(intent.minConfidence)
             is ReviewIntent.ConfirmAllHighConfidence -> confirmAllHighConfidence()
@@ -158,9 +159,17 @@ class ReviewViewModel(
 
     private fun rejectTransaction(transactionId: Long) {
         viewModelScope.launch {
+            val merchant = _uiState.value.transactions.find { it.id == transactionId }?.merchant.orEmpty()
             rejectTransactionUseCase(transactionId)
             notifyAndSync(ReviewResult.TransactionRejected(transactionId))
-            _effects.emit(ReviewEffect.ShowSnackbar("Transaction discarded"))
+            _effects.emit(ReviewEffect.ShowUndoDiscardSnackbar(transactionId, merchant))
+        }
+    }
+
+    private fun undoDiscard(transactionId: Long) {
+        viewModelScope.launch {
+            transactionRepository.updateStatus(transactionId, TransactionStatus.PENDING)
+            notifyAndSync(ReviewResult.TransactionRestored(transactionId))
         }
     }
 

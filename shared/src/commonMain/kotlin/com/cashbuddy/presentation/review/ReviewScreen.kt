@@ -42,10 +42,21 @@ import cashbuddy.shared.generated.resources.add_tx_method_cash
 import cashbuddy.shared.generated.resources.add_tx_method_upi
 import cashbuddy.shared.generated.resources.add_tx_payment_method
 import cashbuddy.shared.generated.resources.cd_back
+import cashbuddy.shared.generated.resources.review_action_undo
+import cashbuddy.shared.generated.resources.review_almost_there
+import cashbuddy.shared.generated.resources.review_discarded_undo
+import cashbuddy.shared.generated.resources.review_duplicate_skipped_detail
+import cashbuddy.shared.generated.resources.review_duplicate_skipped_summary
+import cashbuddy.shared.generated.resources.review_more_count
 import cashbuddy.shared.generated.resources.review_ocr_dismiss
 import cashbuddy.shared.generated.resources.review_ocr_failed_title
 import cashbuddy.shared.generated.resources.review_ocr_reading
 import cashbuddy.shared.generated.resources.review_ocr_retry
+import cashbuddy.shared.generated.resources.review_optional_tag
+import cashbuddy.shared.generated.resources.review_priority_high_first
+import cashbuddy.shared.generated.resources.review_progress_summary
+import cashbuddy.shared.generated.resources.review_session_summary_body
+import cashbuddy.shared.generated.resources.review_session_summary_title
 import cashbuddy.shared.generated.resources.dialog_edit_tx_review_title
 import cashbuddy.shared.generated.resources.dialog_edit_tx_save_changes
 import cashbuddy.shared.generated.resources.dialog_edit_tx_save_confirm
@@ -82,12 +93,15 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -139,19 +153,36 @@ fun ReviewScreen(
 
     val feedback = LocalFeedbackController.current
 
+    val undoLabel = stringResource(Res.string.review_action_undo)
+    val discardedFormat = stringResource(Res.string.review_discarded_undo, "%1\$s")
+
     LaunchedEffect(Unit) {
         viewModel.effects.collectLatest { effect ->
             when (effect) {
                 is ReviewEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is ReviewEffect.ShowUndoDiscardSnackbar -> {
+                    val label = effect.merchant.ifBlank { "transaction" }
+                    val msg = discardedFormat.replace("%1\$s", label)
+                    val res = snackbarHostState.showSnackbar(
+                        message = msg,
+                        actionLabel = undoLabel,
+                        duration = SnackbarDuration.Short
+                    )
+                    if (res == SnackbarResult.ActionPerformed) {
+                        viewModel.processIntent(ReviewIntent.UndoDiscard(effect.transactionId))
+                    }
+                }
             }
         }
     }
+
+    val hasBatchConfirmBar = !state.isLoading && state.highConfidenceCount > 0 && state.selectedConfidenceFilter != 0.85f
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            if (!state.isLoading && state.highConfidenceCount > 0 && state.selectedConfidenceFilter != 0.85f) {
+            if (hasBatchConfirmBar) {
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 8.dp
@@ -188,9 +219,12 @@ fun ReviewScreen(
             ReviewSkeleton(modifier = Modifier.padding(innerPadding))
         } else {
             val filteredTransactions = androidx.compose.runtime.remember(state.transactions, state.selectedConfidenceFilter) {
-                state.transactions.filter {
-                    it.confidence >= state.selectedConfidenceFilter
-                }
+                state.transactions
+                    .filter { it.confidence >= state.selectedConfidenceFilter }
+                    .sortedWith(
+                        compareByDescending<Transaction> { it.confidence }
+                            .thenByDescending { it.timestamp }
+                    )
             }
 
             val onConfirmTx: (Long) -> Unit = androidx.compose.runtime.remember(viewModel, feedback) {
@@ -276,11 +310,38 @@ fun ReviewScreen(
                             }
                         }
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(Res.string.review_inbox_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        val totalSession = state.sessionTotalInitial.coerceAtLeast(state.transactions.size)
+                        val remaining = state.transactions.size
+                        val reviewed = state.sessionReviewedCount
+                        if (totalSession > 0) {
+                            val progress = (reviewed.toFloat() / totalSession.toFloat()).coerceIn(0f, 1f)
+                            Text(
+                                text = if (remaining in 1..3 && reviewed > 0) {
+                                    stringResource(Res.string.review_almost_there, remaining)
+                                } else {
+                                    stringResource(Res.string.review_progress_summary, reviewed, totalSession, remaining)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = if (remaining in 1..3 && reviewed > 0) AccentEmerald else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(4.dp)
+                                    .clip(RoundedCornerShape(999.dp)),
+                                color = AccentEmerald,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(Res.string.review_inbox_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
 
@@ -367,11 +428,12 @@ fun ReviewScreen(
                     OcrImportStatus.Idle -> Unit
                 }
 
-                // Confidence Filter Chips
+                // Confidence Filter Chips + Priority sort chip (T42)
                 item {
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         FilterChip(
                             selected = state.selectedConfidenceFilter == 0.0f,
@@ -388,6 +450,18 @@ fun ReviewScreen(
                             onClick = { viewModel.processIntent(ReviewIntent.FilterByConfidence(0.50f)) },
                             label = { Text(stringResource(Res.string.review_filter_medium)) }
                         )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.review_priority_high_first),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
 
@@ -478,6 +552,38 @@ fun ReviewScreen(
 
                 // Empty State or Transactions List
                 if (filteredTransactions.isEmpty()) {
+                    if (state.sessionConfirmedCount > 0) {
+                        item(key = "session_summary_card") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RadiusLarge,
+                                colors = CardDefaults.cardColors(
+                                    containerColor = AccentEmerald.copy(alpha = 0.12f)
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(Res.string.review_session_summary_title),
+                                        style = CashBuddyTypography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = AccentEmerald
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            Res.string.review_session_summary_body,
+                                            state.sessionConfirmedCount,
+                                            formatCurrency(state.sessionConfirmedAmount, includeSymbol = true)
+                                        ),
+                                        style = CashBuddyTypography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
                     item {
                         EmptyStateView(
                             imageVector = Icons.Default.CheckCircle,
@@ -495,6 +601,7 @@ fun ReviewScreen(
                             transaction = tx,
                             allCategories = state.allCategories,
                             accounts = state.accounts,
+                            useTonalConfirm = hasBatchConfirmBar,
                             modifier = Modifier.animateItem(),
                             onConfirm = { onConfirmTx(tx.id) },
                             onReject = { onRejectTx(tx) },
@@ -504,6 +611,48 @@ fun ReviewScreen(
                             onPaymentMethodChange = { method -> onPaymentMethodChangeTx(tx.id, method) },
                             onLoanStatusChange = { isLoan -> onLoanStatusChangeTx(tx.id, isLoan) }
                         )
+                    }
+                }
+
+                // T68: Subtle collapsed inline duplicate-check provenance entry
+                item(key = "duplicate_check_provenance") {
+                    var duplicateExpanded by remember { mutableStateOf(false) }
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { duplicateExpanded = !duplicateExpanded },
+                        shape = RadiusMedium,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.review_duplicate_skipped_summary),
+                                    style = CashBuddyTypography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Icon(
+                                    imageVector = if (duplicateExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            if (duplicateExpanded) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = stringResource(Res.string.review_duplicate_skipped_detail),
+                                    style = CashBuddyTypography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -589,6 +738,7 @@ private fun PendingReviewCard(
     transaction: Transaction,
     allCategories: List<com.cashbuddy.domain.model.Category>,
     accounts: List<com.cashbuddy.domain.model.Account> = emptyList(),
+    useTonalConfirm: Boolean = false,
     modifier: Modifier = Modifier,
     onConfirm: () -> Unit,
     onReject: () -> Unit,
@@ -604,6 +754,8 @@ private fun PendingReviewCard(
     var detailsExpanded by rememberSaveable(transaction.id) {
         mutableStateOf(transaction.confidence < 0.85f)
     }
+    var showAllCategories by rememberSaveable(transaction.id) { mutableStateOf(false) }
+    var showAllAccounts by rememberSaveable(transaction.id) { mutableStateOf(false) }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -705,20 +857,29 @@ private fun PendingReviewCard(
             if (detailsExpanded) {
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Category Quick-Chip Selector
+                // Category Quick-Chip Selector (T48: cap at 5 + More)
                 Text(
                     text = stringResource(Res.string.review_assigned_category_label),
                     style = CashBuddyTypography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(6.dp))
+                val visibleCategories = if (showAllCategories || allCategories.size <= 5) {
+                    allCategories
+                } else {
+                    val top = allCategories.take(5)
+                    val selectedCat = allCategories.find { it.id == transaction.categoryId }
+                    if (selectedCat != null && top.none { it.id == selectedCat.id }) {
+                        top.dropLast(1) + selectedCat
+                    } else top
+                }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                allCategories.forEach { category ->
+                visibleCategories.forEach { category ->
                     val isSelected = category.id == transaction.categoryId
                     val catColor = getCategoryColor(category.name)
                     Box(
@@ -738,10 +899,25 @@ private fun PendingReviewCard(
                         )
                     }
                 }
+                if (!showAllCategories && allCategories.size > 5) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RadiusMedium)
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                            .clickable { showAllCategories = true }
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.review_more_count, allCategories.size - 5),
+                            style = CashBuddyTypography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
             }
 
-            // Account / Bank Quick-Chip Selector (when user has multiple accounts)
+            // Account / Bank Quick-Chip Selector (T48: cap at 3 + More)
             if (detailsExpanded && accounts.size > 1) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
@@ -750,13 +926,22 @@ private fun PendingReviewCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(6.dp))
+                val visibleAccounts = if (showAllAccounts || accounts.size <= 3) {
+                    accounts
+                } else {
+                    val top = accounts.take(3)
+                    val selectedAcc = accounts.find { it.id == transaction.accountId }
+                    if (selectedAcc != null && top.none { it.id == selectedAcc.id }) {
+                        top.dropLast(1) + selectedAcc
+                    } else top
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    accounts.forEach { acc ->
+                    visibleAccounts.forEach { acc ->
                         val isSelected = acc.id == transaction.accountId
                         val chipColor = MaterialTheme.colorScheme.primary
                         Box(
@@ -778,6 +963,21 @@ private fun PendingReviewCard(
                             )
                         }
                     }
+                    if (!showAllAccounts && accounts.size > 3) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RadiusMedium)
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                                .clickable { showAllAccounts = true }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.review_more_count, accounts.size - 3),
+                                style = CashBuddyTypography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 }
             }
 
@@ -787,7 +987,7 @@ private fun PendingReviewCard(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = stringResource(Res.string.add_tx_payment_method),
+                    text = "${stringResource(Res.string.add_tx_payment_method)} · ${stringResource(Res.string.review_optional_tag)}",
                     style = CashBuddyTypography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -900,20 +1100,24 @@ private fun PendingReviewCard(
                             .weight(1f)
                             .height(48.dp),
                         contentPadding = btnPadding,
-                        colors = ButtonDefaults.buttonColors(containerColor = AccentEmerald),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (useTonalConfirm) AccentEmerald.copy(alpha = 0.16f) else AccentEmerald,
+                            contentColor = if (useTonalConfirm) AccentEmerald else Color.White
+                        ),
                         shape = RadiusMedium
                     ) {
+                        val confirmTint = if (useTonalConfirm) AccentEmerald else Color.White
                         Icon(
                             imageVector = Icons.Default.Check,
                             contentDescription = confirmLabel,
                             modifier = Modifier.size(iconSize),
-                            tint = Color.White
+                            tint = confirmTint
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = confirmLabel,
                             style = labelStyle,
-                            color = Color.White,
+                            color = confirmTint,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
