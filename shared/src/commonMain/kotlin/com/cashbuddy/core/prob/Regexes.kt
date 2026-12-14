@@ -11,8 +11,8 @@ object Regexes {
     // Word-boundary anchored + separator required (audit fix 1.3): prevents mid-word
     // keyword matches (e.g. "myreference12345678" capturing "erence12345678") that used
     // to feed false UTRs into the 24h dedup window and Tier-1 UTR merging.
-    val UTR = Regex("""(?i)\b(?:UPI\s+(?:transaction\s+id|ref(?:\s+no|\s+id|\s+number)?)|Transaction\s+ID|utr|ref|txn|rrn)\s*(?:no\.?|id)?\s*[:#\s]+\s*([A-Za-z0-9]{8,35})""")
-    val UPI_HANDLE = Regex("""(?i)\b[a-z0-9._-]+@[a-z]+\b""")
+    val UTR = Regex("""(?i)\b(?:UPI\s+(?:transaction\s+id|ref(?:erence)?(?:\s+no|\s+id|\s+number)?)|Transaction\s+ID|utr|ref|txn|rrn)\s*(?:no\.?|id|\(rrn\))?\s*[:#\s.]+\s*([A-Za-z0-9]{8,35})""")
+    val UPI_HANDLE = Regex("""(?i)\b[a-z0-9._-]+@[a-z]+\b(?!\.)""")
     val BALANCE = Regex("""(?i)(?:avl\s*bal|available\s*balance|bal)\s*[:₹$€£¥]?\s*\d""")
 
     // `payment` is included deliberately: app receipts read "Payment of ₹150 to Chai Point is

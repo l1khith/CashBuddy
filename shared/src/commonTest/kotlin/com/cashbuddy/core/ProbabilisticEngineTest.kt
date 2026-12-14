@@ -848,5 +848,43 @@ class ProbabilisticEngineTest {
         assertEquals("0000", result.accountLast4)
         assertEquals("000000000001", result.utr)
     }
+
+    @Test
+    fun classifyRaw_bankEmailNotificationsQualifyAndExtractCleanly() = runBlocking {
+        val classifier = ProbabilisticClassifier()
+
+        val debitEmail = RawMessage(
+            id = "bank-email-300",
+            sourceType = SourceType.NOTIFICATION,
+            packageName = "com.google.android.gm",
+            senderId = null,
+            title = "user@gmail.com · Bank Alerts",
+            text = "Transaction Alert\nDear Customer, Rs.300.00 has been successfully debited from your Bank Account ending 0000 on 13-12-26 to Test Merchant under UPI Reference Number (RRN) 000000000001.",
+            timestamp = 1727000000000L
+        )
+        val debitResult = classifier.classifyRaw(debitEmail)
+        assertTrue(debitResult.pTransaction >= 0.30, "Bank debit email must qualify (got p=${debitResult.pTransaction})")
+        assertEquals(300.0, debitResult.amount)
+        assertEquals(TransactionType.DEBIT, debitResult.type)
+        assertEquals("0000", debitResult.accountLast4)
+        assertEquals("000000000001", debitResult.utr)
+        assertEquals("Test Merchant", debitResult.merchant)
+
+        val creditEmail = RawMessage(
+            id = "bank-email-10",
+            sourceType = SourceType.NOTIFICATION,
+            packageName = "com.google.android.gm",
+            senderId = null,
+            title = "user@gmail.com · bankalerts",
+            text = "UPI/IMPS/MB Transaction Alert\nDear Customer, Thanking you for banking with Sample Bank. An amount of INR 10.00 has been CREDITED on 14/12/26 to your account XXX000 from Test Sender with UPI Ref No.:000000000002. Total Available Balance INR 12,345.67.",
+            timestamp = 1727000000000L
+        )
+        val creditResult = classifier.classifyRaw(creditEmail)
+        assertTrue(creditResult.pTransaction >= 0.30, "Bank credit email must qualify (got p=${creditResult.pTransaction})")
+        assertEquals(10.0, creditResult.amount)
+        assertEquals(TransactionType.CREDIT, creditResult.type)
+        assertEquals("000", creditResult.accountLast4)
+        assertEquals("000000000002", creditResult.utr)
+    }
 }
 

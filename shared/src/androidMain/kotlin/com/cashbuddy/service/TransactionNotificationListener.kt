@@ -94,6 +94,9 @@ open class TransactionNotificationListener : NotificationListenerService(), Koin
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         val activeSbn = sbn ?: return
         if (activeSbn.isOngoing) return
+        // Skip Android group summary notifications (e.g. Gmail "2 new messages"); individual
+        // child notifications carry the actual subject/body text.
+        if ((activeSbn.notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY) != 0) return
 
         val packageName = activeSbn.packageName ?: return
         if (packageName == applicationContext.packageName) return
@@ -101,14 +104,21 @@ open class TransactionNotificationListener : NotificationListenerService(), Koin
 
         val rawTitle = extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString() ?: ""
         val subText = extras.getCharSequence(android.app.Notification.EXTRA_SUB_TEXT)?.toString()
+        // Email apps put the user's email address in EXTRA_SUB_TEXT; avoid prepending it to title.
+        val usableSubText = subText?.takeUnless { it.contains('@') }
         var effectiveTitle = when {
-            rawTitle.isNotBlank() && !subText.isNullOrBlank() && !rawTitle.contains(subText, ignoreCase = true) -> "$subText · $rawTitle"
-            rawTitle.isBlank() && !subText.isNullOrBlank() -> subText
+            rawTitle.isNotBlank() && !usableSubText.isNullOrBlank() && !rawTitle.contains(usableSubText, ignoreCase = true) -> "$usableSubText · $rawTitle"
+            rawTitle.isBlank() && !usableSubText.isNullOrBlank() -> usableSubText
             else -> rawTitle
         }
-        var text = extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT)?.toString()
-            ?: extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString()
-            ?: ""
+        val shortText = extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+        val bigText = extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT)?.toString()?.trim().orEmpty()
+        var text = when {
+            bigText.isNotBlank() && shortText.isNotBlank() && !bigText.contains(shortText, ignoreCase = true) ->
+                "$shortText\n$bigText"
+            bigText.isNotBlank() -> bigText
+            else -> shortText
+        }
 
         // Extract from InboxStyle notifications (e.g. grouped app notifications)
         val lines = extras.getCharSequenceArray(android.app.Notification.EXTRA_TEXT_LINES)
