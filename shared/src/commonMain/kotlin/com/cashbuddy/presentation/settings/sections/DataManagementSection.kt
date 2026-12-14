@@ -66,19 +66,20 @@ fun DataManagementSection(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedButton(
+                Button(
                     onClick = onExportCsv,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_download),
                         contentDescription = stringResource(Res.string.settings_export_csv_btn),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = Color.White,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(Res.string.settings_export_csv_btn))
+                    Text(stringResource(Res.string.settings_export_csv_btn), color = Color.White)
                 }
 
                 OutlinedButton(

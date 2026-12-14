@@ -268,6 +268,18 @@ fun PersonalizationDashboardScreen(
                                 }
                             }
 
+                            // T66: 3-phase training breakdown summary
+                            Text(
+                                text = stringResource(
+                                    Res.string.personalization_training_phases,
+                                    state.rawSamplesCount,
+                                    state.learnedMerchantsCount,
+                                    state.correctionsCount
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
                             // View Data Button
                             OutlinedButton(
                                 onClick = onNavigateToDataView,

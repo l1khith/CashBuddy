@@ -39,6 +39,8 @@ import cashbuddy.shared.generated.resources.action_cancel
 import cashbuddy.shared.generated.resources.settings_clear_all_dialog_title
 import cashbuddy.shared.generated.resources.settings_clear_all_dialog_msg
 import cashbuddy.shared.generated.resources.settings_clear_all_confirm
+import cashbuddy.shared.generated.resources.settings_clear_all_export_first
+import cashbuddy.shared.generated.resources.settings_clear_all_type_hint
 import cashbuddy.shared.generated.resources.settings_clear_training_dialog_title
 import cashbuddy.shared.generated.resources.settings_clear_training_dialog_msg
 import cashbuddy.shared.generated.resources.settings_clear_training_confirm
@@ -101,6 +103,10 @@ fun SettingsDialogsHost(
                 onClearAllData()
                 dialogState.showClearDialog = false
             },
+            onExportBackup = {
+                dialogState.showClearDialog = false
+                onPreviewCsv()
+            },
             onDismiss = { dialogState.showClearDialog = false }
         )
     }
@@ -150,15 +156,39 @@ fun SettingsDialogsHost(
 @Composable
 fun ClearDataDialog(
     onConfirm: () -> Unit,
+    onExportBackup: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
+    var confirmText by rememberSaveable { mutableStateOf("") }
+    val isConfirmed = confirmText.trim().equals("DELETE", ignoreCase = true)
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.settings_clear_all_dialog_title)) },
-        text = { Text(stringResource(Res.string.settings_clear_all_dialog_msg)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(Res.string.settings_clear_all_dialog_msg))
+                OutlinedButton(
+                    onClick = onExportBackup,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RadiusMedium
+                ) {
+                    Text(stringResource(Res.string.settings_clear_all_export_first))
+                }
+                OutlinedTextField(
+                    value = confirmText,
+                    onValueChange = { confirmText = it },
+                    label = { Text(stringResource(Res.string.settings_clear_all_type_hint)) },
+                    singleLine = true,
+                    shape = RadiusMedium,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
         confirmButton = {
             Button(
                 onClick = onConfirm,
+                enabled = isConfirmed,
                 colors = ButtonDefaults.buttonColors(containerColor = ExpenseCrimson)
             ) {
                 Text(stringResource(Res.string.settings_clear_all_confirm))

@@ -51,6 +51,9 @@ import cashbuddy.shared.generated.resources.settings_advanced_subtitle
 import cashbuddy.shared.generated.resources.settings_advanced_title
 import cashbuddy.shared.generated.resources.settings_clear_all_data_btn
 import cashbuddy.shared.generated.resources.settings_danger_zone_title
+import cashbuddy.shared.generated.resources.settings_group_data_about
+import cashbuddy.shared.generated.resources.settings_group_essentials
+import cashbuddy.shared.generated.resources.settings_group_personalisation
 import cashbuddy.shared.generated.resources.settings_reset_dataset_btn
 import com.cashbuddy.presentation.settings.dialogs.SettingsDialogState
 import com.cashbuddy.presentation.components.GenericListSkeleton
@@ -80,6 +83,7 @@ fun SettingsScreen(
     onNavigateToManageCategories: () -> Unit = {},
     onNavigateToAccounts: () -> Unit = {},
     onNavigateToDebugLog: () -> Unit = {},
+    onReplayOnboarding: () -> Unit = {},
     onOpenNotificationSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -152,20 +156,20 @@ fun SettingsScreen(
                     }
                 }
 
-                item(key = "app_customization") {
-                    AppCustomizationSection(
-                        customAppName = state.customAppName,
-                        customAppSubtitle = state.customAppSubtitle,
-                        showAppLogo = state.showAppLogo,
-                        navOrderList = state.navOrderList,
-                        onAppNameChange = viewModel::setCustomAppName,
-                        onAppSubtitleChange = viewModel::setCustomAppSubtitle,
-                        onShowLogoChange = viewModel::setShowAppLogo,
-                        onNavOrderChange = viewModel::commitNavOrder,
-                        onResetCustomization = viewModel::resetAppCustomization,
-                        onNavigateToManageCategories = onNavigateToManageCategories,
-                        onNavigateToAccounts = onNavigateToAccounts,
-                        totalAccountsCount = state.totalAccountsCount
+                // T38 & T39: Group 1 — Essentials (Security -> Automation)
+                item(key = "group_essentials") {
+                    Text(
+                        text = stringResource(Res.string.settings_group_essentials).uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                item(key = "security") {
+                    SecuritySection(
+                        biometricLockEnabled = state.biometricLockEnabled,
+                        onBiometricLockChange = viewModel::setBiometricLockEnabled
                     )
                 }
 
@@ -184,10 +188,31 @@ fun SettingsScreen(
                     )
                 }
 
-                item(key = "security") {
-                    SecuritySection(
-                        biometricLockEnabled = state.biometricLockEnabled,
-                        onBiometricLockChange = viewModel::setBiometricLockEnabled
+                // T38 & T39: Group 2 — Personalisation (App Customisation -> Learning)
+                item(key = "group_personalisation") {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(Res.string.settings_group_personalisation).uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                item(key = "app_customization") {
+                    AppCustomizationSection(
+                        customAppName = state.customAppName,
+                        customAppSubtitle = state.customAppSubtitle,
+                        showAppLogo = state.showAppLogo,
+                        navOrderList = state.navOrderList,
+                        onAppNameChange = viewModel::setCustomAppName,
+                        onAppSubtitleChange = viewModel::setCustomAppSubtitle,
+                        onShowLogoChange = viewModel::setShowAppLogo,
+                        onNavOrderChange = viewModel::commitNavOrder,
+                        onResetCustomization = viewModel::resetAppCustomization,
+                        onNavigateToManageCategories = onNavigateToManageCategories,
+                        onNavigateToAccounts = onNavigateToAccounts,
+                        totalAccountsCount = state.totalAccountsCount
                     )
                 }
 
@@ -197,6 +222,17 @@ fun SettingsScreen(
                         userCorrectionsCount = state.userCorrectionsCount,
                         onNavigateToPersonalization = onNavigateToPersonalization,
                         onExportTrainingDataset = viewModel::exportTrainingDataset
+                    )
+                }
+
+                // T38 & T39: Group 3 — Data & About (Data -> Advanced -> About -> Danger Zone)
+                item(key = "group_data_about") {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(Res.string.settings_group_data_about).uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -277,7 +313,8 @@ fun SettingsScreen(
                     AboutSection(
                         isDebugLogEnabled = state.isDebugLogEnabled,
                         onVersionClicked = viewModel::onVersionClicked,
-                        onRateApp = viewModel::openRateApp
+                        onRateApp = viewModel::openRateApp,
+                        onReplayTour = onReplayOnboarding
                     )
                 }
 

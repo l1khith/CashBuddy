@@ -33,6 +33,7 @@ import cashbuddy.shared.generated.resources.settings_ignored_apps_btn
 import cashbuddy.shared.generated.resources.settings_ocr_title
 import cashbuddy.shared.generated.resources.settings_ocr_desc
 import cashbuddy.shared.generated.resources.settings_auto_confirm_title
+import cashbuddy.shared.generated.resources.settings_auto_confirm_consequence
 import cashbuddy.shared.generated.resources.settings_auto_confirm_desc
 import cashbuddy.shared.generated.resources.settings_auto_confirm_limit_label
 import cashbuddy.shared.generated.resources.settings_auto_confirm_off_status
@@ -177,6 +178,14 @@ fun AutomationSection(
                                 )
                             }
                         }
+                        Text(
+                            text = stringResource(
+                                Res.string.settings_auto_confirm_consequence,
+                                autoConfirmThreshold.toInt().toString()
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
 
