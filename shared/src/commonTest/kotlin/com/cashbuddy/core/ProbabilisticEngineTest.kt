@@ -824,5 +824,67 @@ class ProbabilisticEngineTest {
         assertTrue(result.pTransaction >= 0.30, "Genuine merchant payment confirmation must qualify (got p=${result.pTransaction})")
         assertEquals(105.0, result.amount)
     }
+
+    @Test
+    fun classifyRaw_sbiUpiSmsWithoutCurrencySymbolQualifies() = runBlocking {
+        val classifier = ProbabilisticClassifier()
+        val rawSbi = RawMessage(
+            id = "upi-sms-1500",
+            sourceType = SourceType.NOTIFICATION,
+            packageName = "com.google.android.apps.messaging",
+            senderId = "XX-BANKUPI-S",
+            title = "XX-BANKUPI-S",
+            text = "Dear UPI user A/C X0000 debited by 1500.00 on date 07Dec26 trf to Test Merchant Refno 000000000001 If not u? call-1800000001 for other services-1800000002-BANK",
+            timestamp = 1727000000000L
+        )
+
+        val result = classifier.classifyRaw(rawSbi)
+        assertTrue(result.evidence.hasAmount, "Evidence must detect currency-less 1500.00 amount")
+        assertTrue(result.evidence.amountAndDebitSameSentence, "Evidence must detect debited same sentence")
+        assertTrue(result.evidence.senderLooksBank, "XX-BANKUPI-S must match DLT bank sender check")
+        assertTrue(result.pTransaction >= 0.30, "Genuine UPI SMS must qualify (got p=${result.pTransaction})")
+        assertEquals(1500.0, result.amount)
+        assertEquals(TransactionType.DEBIT, result.type)
+        assertEquals("0000", result.accountLast4)
+        assertEquals("000000000001", result.utr)
+    }
+
+    @Test
+    fun classifyRaw_bankEmailNotificationsQualifyAndExtractCleanly() = runBlocking {
+        val classifier = ProbabilisticClassifier()
+
+        val debitEmail = RawMessage(
+            id = "bank-email-300",
+            sourceType = SourceType.NOTIFICATION,
+            packageName = "com.google.android.gm",
+            senderId = null,
+            title = "user@gmail.com · Bank Alerts",
+            text = "Transaction Alert\nDear Customer, Rs.300.00 has been successfully debited from your Bank Account ending 0000 on 13-12-26 to Test Merchant under UPI Reference Number (RRN) 000000000001.",
+            timestamp = 1727000000000L
+        )
+        val debitResult = classifier.classifyRaw(debitEmail)
+        assertTrue(debitResult.pTransaction >= 0.30, "Bank debit email must qualify (got p=${debitResult.pTransaction})")
+        assertEquals(300.0, debitResult.amount)
+        assertEquals(TransactionType.DEBIT, debitResult.type)
+        assertEquals("0000", debitResult.accountLast4)
+        assertEquals("000000000001", debitResult.utr)
+        assertEquals("Test Merchant", debitResult.merchant)
+
+        val creditEmail = RawMessage(
+            id = "bank-email-10",
+            sourceType = SourceType.NOTIFICATION,
+            packageName = "com.google.android.gm",
+            senderId = null,
+            title = "user@gmail.com · bankalerts",
+            text = "UPI/IMPS/MB Transaction Alert\nDear Customer, Thanking you for banking with Sample Bank. An amount of INR 10.00 has been CREDITED on 14/12/26 to your account XXX000 from Test Sender with UPI Ref No.:000000000002. Total Available Balance INR 12,345.67.",
+            timestamp = 1727000000000L
+        )
+        val creditResult = classifier.classifyRaw(creditEmail)
+        assertTrue(creditResult.pTransaction >= 0.30, "Bank credit email must qualify (got p=${creditResult.pTransaction})")
+        assertEquals(10.0, creditResult.amount)
+        assertEquals(TransactionType.CREDIT, creditResult.type)
+        assertEquals("000", creditResult.accountLast4)
+        assertEquals("000000000002", creditResult.utr)
+    }
 }
 

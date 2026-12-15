@@ -1,0 +1,17 @@
+ALTER TABLE accounts ADD COLUMN opening_balance REAL NOT NULL DEFAULT 0.0;
+ALTER TABLE accounts ADD COLUMN is_primary INTEGER AS Boolean NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN include_in_total INTEGER AS Boolean NOT NULL DEFAULT 1;
+ALTER TABLE accounts ADD COLUMN color_hex TEXT;
+
+UPDATE accounts
+SET is_primary = 1
+WHERE id = (
+    SELECT id FROM accounts
+    WHERE is_active = 1 AND LOWER(name) != 'unlinked'
+    ORDER BY sort_order ASC, id ASC
+    LIMIT 1
+);
+
+UPDATE accounts
+SET include_in_total = 0
+WHERE type = 'CREDIT_CARD';

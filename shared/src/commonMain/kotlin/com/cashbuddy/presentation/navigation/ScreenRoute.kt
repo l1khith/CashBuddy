@@ -12,8 +12,12 @@ sealed interface ScreenRoute {
         val initialType: String? = null,
         val initialPeriod: String? = null,
         val initialStartMillis: Long? = null,
-        val initialEndMillis: Long? = null
+        val initialEndMillis: Long? = null,
+        val initialAccountId: Long? = null
     ) : ScreenRoute
+
+    @Serializable
+    data object Accounts : ScreenRoute
 
     @Serializable
     data class TransactionDetail(val transactionId: Long) : ScreenRoute
@@ -50,4 +54,7 @@ sealed interface ScreenRoute {
 
     @Serializable
     data object DebugLog : ScreenRoute
+
+    @Serializable
+    data object Onboarding : ScreenRoute
 }

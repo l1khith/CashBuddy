@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.TransactionItemCard
 import com.cashbuddy.presentation.components.formatCurrency
@@ -177,14 +178,7 @@ fun BudgetDrilldownContent(
             // Transactions Content
             when {
                 state.isLoading -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = TrustBluePrimary)
-                    }
+                    GenericListSkeleton(rows = 4, modifier = Modifier.weight(1f))
                 }
                 state.transactions.isEmpty() -> {
                     EmptyStateView(

@@ -35,4 +35,9 @@ interface SettingsRepository {
     suspend fun setLastSyncTimestamp(timestamp: Long)
     fun getDailyWrapUpTime(): Flow<Pair<Int, Int>>
     suspend fun setDailyWrapUpTime(hour: Int, minute: Int)
+    fun getRouteUnlinkedToPrimary(): Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
+    suspend fun setRouteUnlinkedToPrimary(enabled: Boolean) {}
+    suspend fun hasRequestedReview(): Boolean = false
+    suspend fun markReviewRequested() {}
+    suspend fun incrementConfirmedTxnCount(delta: Int = 1): Int = 0
 }

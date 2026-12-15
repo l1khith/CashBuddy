@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -81,6 +82,7 @@ import cashbuddy.shared.generated.resources.stats_period_last_year
 import cashbuddy.shared.generated.resources.stats_period_prev_period
 import cashbuddy.shared.generated.resources.stats_see_more
 import cashbuddy.shared.generated.resources.stats_set_budget
+import cashbuddy.shared.generated.resources.stats_on_device_provenance
 import cashbuddy.shared.generated.resources.stats_spending_by_category
 import cashbuddy.shared.generated.resources.stats_title
 import cashbuddy.shared.generated.resources.stats_top_merchant
@@ -90,6 +92,7 @@ import cashbuddy.shared.generated.resources.stats_tx_count_avg
 import cashbuddy.shared.generated.resources.stats_tx_count_total_committed
 import com.cashbuddy.domain.model.DateRangeHelper
 import com.cashbuddy.domain.model.TimePeriod
+import com.cashbuddy.presentation.components.StatsSkeleton
 import com.cashbuddy.presentation.components.CategoryPieChart
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.formatCurrency
@@ -113,6 +116,8 @@ fun StatsScreen(
     viewModel: StatsViewModel,
     onNavigateToHistory: (categoryId: Long?, type: String?, period: String?, startMillis: Long?, endMillis: Long?) -> Unit,
     onNavigateToBudgets: () -> Unit,
+    onNavigateToAccounts: () -> Unit = {},
+    onNavigateToAccountHistory: (Long) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -133,6 +138,8 @@ fun StatsScreen(
             viewModel.openSheet(StatsSheetType.Category(cat.breakdown.categoryName, cat.categoryId))
         },
         onSetBudgetClick = onNavigateToBudgets,
+        onNavigateToAccounts = onNavigateToAccounts,
+        onAccountClick = onNavigateToAccountHistory,
         modifier = modifier
     )
 
@@ -185,6 +192,8 @@ fun StatsContent(
     onSummaryIncomeClick: () -> Unit,
     onCategoryClick: (CategoryStatsItem) -> Unit,
     onSetBudgetClick: () -> Unit,
+    onNavigateToAccounts: () -> Unit = {},
+    onAccountClick: (Long) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val bottomClearance = com.cashbuddy.presentation.components.floatingBottomBarBottomPadding()
@@ -194,14 +203,7 @@ fun StatsContent(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            StatsSkeleton(modifier = Modifier.padding(innerPadding))
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -267,6 +269,19 @@ fun StatsContent(
                     )
                 }
 
+                // T67: On-device provenance line
+                val localTxCount = state.categoryBreakdowns.sumOf { it.breakdown.transactionCount }
+                if (localTxCount > 0) {
+                    item(key = "stats_on_device_provenance") {
+                        Text(
+                            text = stringResource(Res.string.stats_on_device_provenance, localTxCount),
+                            style = CashBuddyTypography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
+                }
+
                 // PART 1.3: Category Spending Header
                 item {
                     Text(
@@ -302,6 +317,113 @@ fun StatsContent(
                 // PART 1.4: Insights Section
                 item {
                     InsightsSection(state = state)
+                }
+
+                // PART 1.5: Per-Bank Balances & Cashflow Breakdown (when user has multiple accounts)
+                if (state.accountCashflows.size > 1) {
+                    item {
+                        AccountCashflowSection(
+                            cashflows = state.accountCashflows,
+                            onManageAccountsClick = onNavigateToAccounts,
+                            onAccountClick = onAccountClick
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountCashflowSection(
+    cashflows: List<com.cashbuddy.domain.repository.AccountCashflowSummary>,
+    onManageAccountsClick: () -> Unit,
+    onAccountClick: (Long) -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Banks & Accounts",
+                style = CashBuddyTypography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            TextButton(onClick = onManageAccountsClick) {
+                Text("Manage", style = CashBuddyTypography.labelLarge)
+            }
+        }
+
+        val maxSpend = cashflows.maxOfOrNull { it.periodDebit }?.coerceAtLeast(1.0) ?: 1.0
+        cashflows.forEach { acc ->
+            val progress = (acc.periodDebit / maxSpend).toFloat().coerceIn(0f, 1f)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RadiusLarge)
+                    .clickable { onAccountClick(acc.accountId) },
+                shape = RadiusLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val last4Suffix = acc.accountNumber?.takeLast(4)?.let { " ••$it" } ?: ""
+                        Text(
+                            text = "${acc.accountName}$last4Suffix",
+                            style = CashBuddyTypography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Bal ₹${formatCurrency(acc.currentBalance)}",
+                            style = CashBuddyTypography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = if (acc.currentBalance < 0.0) ExpenseCrimson else IncomeEmerald
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Out ₹${formatCurrency(acc.periodDebit)}",
+                            style = CashBuddyTypography.bodySmall,
+                            color = ExpenseCrimson
+                        )
+                        Text(
+                            text = "In ₹${formatCurrency(acc.periodCredit)}",
+                            style = CashBuddyTypography.bodySmall,
+                            color = IncomeEmerald
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RadiusSmall),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
                 }
             }
         }

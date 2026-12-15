@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.collectLatest
 import com.cashbuddy.presentation.components.ConfidenceIndicator
 import com.cashbuddy.presentation.components.EditTransactionDialog
 import com.cashbuddy.presentation.components.StatusBadge
+import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
@@ -108,14 +109,7 @@ fun TransactionDetailScreen(
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         if (state.isLoading || state.transaction == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            GenericListSkeleton(rows = 3, modifier = Modifier.padding(innerPadding))
         } else {
             val tx = state.transaction!!
             val isDebit = tx.type == TransactionType.DEBIT
@@ -234,7 +228,47 @@ fun TransactionDetailScreen(
                             }
                         }
                         DetailRow(label = stringResource(Res.string.tx_detail_status_label), value = tx.status.name)
+                        DetailRow(
+                            label = "Bank / Account",
+                            value = tx.accountName ?: "Unlinked"
+                        )
                         DetailRow(label = stringResource(Res.string.tx_detail_source_label), value = com.cashbuddy.platform.getApplicationLabel(tx.sourceApp))
+                    }
+                }
+
+                // Account / Bank Quick Selector (when user has multiple accounts)
+                if (state.accounts.size > 1) {
+                    Text(
+                        text = "Bank / Account",
+                        style = CashBuddyTypography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        state.accounts.forEach { acc ->
+                            val isSelected = acc.id == tx.accountId
+                            Box(
+                                modifier = Modifier
+                                    .clip(RadiusMedium)
+                                    .background(
+                                        if (isSelected) PrimaryIndigo.copy(alpha = 0.22f)
+                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                    )
+                                    .clickable { viewModel.onAccountChanged(acc.id) }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                            ) {
+                                Text(
+                                    text = acc.name,
+                                    color = if (isSelected) PrimaryIndigo else MaterialTheme.colorScheme.onSurface,
+                                    style = CashBuddyTypography.labelMedium,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -376,11 +410,13 @@ fun TransactionDetailScreen(
                 initialMerchant = currentTx.merchant,
                 initialCategoryId = currentTx.categoryId,
                 categories = state.categories,
+                accounts = state.accounts,
+                initialAccountId = currentTx.accountId,
                 title = stringResource(Res.string.dialog_edit_tx_title),
                 confirmButtonText = stringResource(Res.string.dialog_edit_tx_save_changes),
                 onDismiss = { showEditDialog = false },
-                onConfirm = { amount, type, merchant, categoryId ->
-                    viewModel.onUpdateTransaction(amount, type, merchant, categoryId)
+                onConfirmWithAccount = { amount, type, merchant, categoryId, accountId ->
+                    viewModel.onUpdateTransaction(amount, type, merchant, categoryId, accountId)
                 }
             )
         }

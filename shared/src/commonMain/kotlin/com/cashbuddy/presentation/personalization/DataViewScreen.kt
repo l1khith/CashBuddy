@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cashbuddy.domain.model.RawTrainingData
 import com.cashbuddy.domain.model.UserCorrection
+import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.PrimaryIndigo
@@ -127,14 +128,7 @@ fun DataViewScreen(
         }
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = PrimaryIndigo)
-            }
+            GenericListSkeleton(rows = 4, modifier = Modifier.padding(innerPadding))
         } else {
             Column(
                 modifier = Modifier

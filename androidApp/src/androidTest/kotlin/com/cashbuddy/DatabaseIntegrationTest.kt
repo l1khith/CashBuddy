@@ -132,4 +132,62 @@ class DatabaseIntegrationTest : KoinComponent {
         )
         assertEquals("Unknown", categoryMatch.category)
     }
+
+    @Test
+    fun test_Database_Accounts_OpeningBalance_And_Merge(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val bank1Id = accountRepository.insert(
+            com.cashbuddy.domain.model.Account(
+                name = "Bank 1",
+                type = com.cashbuddy.domain.model.AccountType.BANK,
+                number = "XX1234",
+                bank = "Bank 1",
+                balance = 20_000.0,
+                openingBalance = 20_000.0,
+                isPrimary = true,
+                includeInTotal = true,
+                createdAt = now,
+                updatedAt = now
+            )
+        )
+        val unlinkedId = accountRepository.insert(
+            com.cashbuddy.domain.model.Account(
+                name = "Temp Bucket",
+                type = com.cashbuddy.domain.model.AccountType.BANK,
+                balance = 0.0,
+                openingBalance = 0.0,
+                isPrimary = false,
+                includeInTotal = true,
+                createdAt = now,
+                updatedAt = now
+            )
+        )
+
+        val categories = categoryRepository.getAll().firstOrNull().orEmpty()
+        val catId = categories.first().id
+
+        transactionRepository.insert(
+            Transaction(
+                amount = 1_200.0,
+                type = TransactionType.DEBIT,
+                merchant = "Store",
+                categoryId = catId,
+                accountId = unlinkedId,
+                sourceApp = "manual",
+                rawText = "Paid 1200",
+                confidence = 1.0f,
+                status = TransactionStatus.CONFIRMED,
+                timestamp = now,
+                createdAt = now,
+                updatedAt = now
+            )
+        )
+
+        accountRepository.mergeAccounts(sourceId = unlinkedId, targetId = bank1Id)
+
+        assertNull(accountRepository.getById(unlinkedId).firstOrNull())
+        val updatedBank1 = accountRepository.getById(bank1Id).firstOrNull()
+        assertNotNull(updatedBank1)
+        assertEquals(18_800.0, updatedBank1!!.balance, 0.01)
+    }
 }

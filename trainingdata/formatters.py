@@ -76,7 +76,7 @@ def make_datetime(rng: random.Random, days: int = 90) -> datetime:
 def date_text(rng: random.Random, dt: datetime) -> str:
     pattern = rng.choice([
         "%d-%m-%y", "%d/%m/%Y", "%d %b %Y", "%d-%b-%y",
-        "%d.%m.%Y", "%d %B %Y",
+        "%d.%m.%Y", "%d %B %Y", "%d%b%y", "%d/%m/%y",
     ])
     return dt.strftime(pattern)
 

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
@@ -56,11 +57,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.Category
 import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
+import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.getCategoryColor
 
@@ -73,12 +76,16 @@ fun EditTransactionDialog(
     initialMerchant: String,
     initialCategoryId: Long,
     categories: List<Category>,
+    accounts: List<Account> = emptyList(),
+    initialAccountId: Long? = null,
     title: String? = null,
     confirmButtonText: String? = null,
     actionButtonText: String? = null,
     onAction: ((amount: Double, type: TransactionType, merchant: String, categoryId: Long) -> Unit)? = null,
+    onActionWithAccount: ((amount: Double, type: TransactionType, merchant: String, categoryId: Long, accountId: Long?) -> Unit)? = null,
     onDismiss: () -> Unit,
-    onConfirm: (amount: Double, type: TransactionType, merchant: String, categoryId: Long) -> Unit
+    onConfirmWithAccount: ((amount: Double, type: TransactionType, merchant: String, categoryId: Long, accountId: Long?) -> Unit)? = null,
+    onConfirm: (amount: Double, type: TransactionType, merchant: String, categoryId: Long) -> Unit = { _, _, _, _ -> }
 ) {
     val displayTitle = title ?: stringResource(Res.string.dialog_edit_tx_title)
     val displayConfirm = confirmButtonText ?: stringResource(Res.string.action_save)
@@ -88,6 +95,7 @@ fun EditTransactionDialog(
     var selectedType by remember { mutableStateOf(initialType) }
     var merchantText by remember { mutableStateOf(initialMerchant) }
     var selectedCategoryId by remember { mutableStateOf(initialCategoryId) }
+    var selectedAccountId by remember { mutableStateOf(initialAccountId) }
 
     val parsedAmount = amountText.toDoubleOrNull()
     val isAmountValid = parsedAmount != null && parsedAmount > 0.0
@@ -104,7 +112,9 @@ fun EditTransactionDialog(
         },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 // Type Toggle (Expense vs Income)
@@ -235,16 +245,56 @@ fun EditTransactionDialog(
                         }
                     }
                 }
+
+                // Account / Bank Selector (when user has multiple accounts)
+                if (accounts.size > 1) {
+                    Text(
+                        text = "Bank / Account",
+                        style = CashBuddyTypography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        accounts.forEach { acc ->
+                            val isSelected = acc.id == selectedAccountId
+                            Box(
+                                modifier = Modifier
+                                    .clip(RadiusMedium)
+                                    .background(
+                                        if (isSelected) PrimaryIndigo.copy(alpha = 0.22f)
+                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                    )
+                                    .clickable { selectedAccountId = acc.id }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    text = acc.name,
+                                    style = CashBuddyTypography.labelMedium,
+                                    color = if (isSelected) PrimaryIndigo else MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                )
+                            }
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (actionButtonText != null && onAction != null) {
+                if (actionButtonText != null && (onActionWithAccount != null || onAction != null)) {
                     Button(
                         onClick = {
                             val amount = parsedAmount
                             if (amount != null && amount > 0.0) {
-                                onAction(amount, selectedType, merchantText, selectedCategoryId)
+                                if (onActionWithAccount != null) {
+                                    onActionWithAccount(amount, selectedType, merchantText, selectedCategoryId, selectedAccountId)
+                                } else {
+                                    onAction?.invoke(amount, selectedType, merchantText, selectedCategoryId)
+                                }
                                 onDismiss()
                             }
                         },
@@ -259,7 +309,11 @@ fun EditTransactionDialog(
                     onClick = {
                         val amount = parsedAmount
                         if (amount != null && amount > 0.0) {
-                            onConfirm(amount, selectedType, merchantText, selectedCategoryId)
+                            if (onConfirmWithAccount != null) {
+                                onConfirmWithAccount(amount, selectedType, merchantText, selectedCategoryId, selectedAccountId)
+                            } else {
+                                onConfirm(amount, selectedType, merchantText, selectedCategoryId)
+                            }
                             onDismiss()
                         }
                     },

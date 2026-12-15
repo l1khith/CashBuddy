@@ -1,5 +1,6 @@
 package com.cashbuddy.presentation.addtransaction
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -14,12 +15,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.presentation.components.GenericListSkeleton
+import kotlinx.coroutines.delay
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -58,6 +69,11 @@ import cashbuddy.shared.generated.resources.action_discard
 import cashbuddy.shared.generated.resources.action_keep_editing
 import cashbuddy.shared.generated.resources.add_tx_account
 import cashbuddy.shared.generated.resources.add_tx_amount_header
+import cashbuddy.shared.generated.resources.add_tx_choose_account
+import cashbuddy.shared.generated.resources.add_tx_choose_category
+import cashbuddy.shared.generated.resources.add_tx_helper_add_account
+import cashbuddy.shared.generated.resources.add_tx_helper_enter_amount
+import cashbuddy.shared.generated.resources.add_tx_saved
 import cashbuddy.shared.generated.resources.add_tx_loan_checkbox
 import cashbuddy.shared.generated.resources.add_tx_manual_entry
 import cashbuddy.shared.generated.resources.add_tx_merchant_hint
@@ -67,6 +83,8 @@ import cashbuddy.shared.generated.resources.add_tx_method_upi
 import cashbuddy.shared.generated.resources.add_tx_notes_hint
 import cashbuddy.shared.generated.resources.add_tx_payment_method
 import cashbuddy.shared.generated.resources.add_tx_save_button
+import cashbuddy.shared.generated.resources.add_tx_saved
+import cashbuddy.shared.generated.resources.add_tx_success_banner
 import cashbuddy.shared.generated.resources.add_tx_title
 import cashbuddy.shared.generated.resources.cd_back
 import cashbuddy.shared.generated.resources.dialog_discard_message
@@ -92,6 +110,7 @@ import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.RadiusSmall
 import com.cashbuddy.presentation.theme.getCategoryColor
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTransactionScreen(
     viewModel: AddTransactionViewModel,
@@ -112,6 +131,8 @@ fun AddTransactionScreen(
     var isLoanGiven by rememberSaveable { mutableStateOf(false) }
     var hasInitializedPrefill by rememberSaveable { mutableStateOf(false) }
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+    var showCategorySheet by remember { mutableStateOf(false) }
+    var showAccountSheet by remember { mutableStateOf(false) }
 
     val defaultCreditMerchant = stringResource(Res.string.tx_type_income)
     val defaultDebitMerchant = stringResource(Res.string.add_tx_manual_entry)
@@ -150,7 +171,7 @@ fun AddTransactionScreen(
             selectedCategoryId = state.suggestedCategoryId ?: state.categories.first().id
         }
         if (selectedAccountId == null && state.accounts.isNotEmpty()) {
-            selectedAccountId = state.accounts.first().id
+            selectedAccountId = state.accounts.firstOrNull { it.isPrimary }?.id ?: state.accounts.first().id
         }
     }
 
@@ -166,22 +187,21 @@ fun AddTransactionScreen(
         }
     }
 
+    val feedback = LocalFeedbackController.current
+    var showSavedCheck by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         viewModel.savedEffect.collectLatest {
+            feedback.confirm()
+            showSavedCheck = true
+            delay(420)
             onNavigateBack()
         }
     }
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            GenericListSkeleton(rows = 4, modifier = Modifier.padding(innerPadding))
         } else {
             Column(
                 modifier = Modifier
@@ -301,7 +321,7 @@ fun AddTransactionScreen(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        state.frequentAmounts.forEach { amt ->
+                        state.frequentAmounts.take(3).forEach { amt ->
                             val amtStr = if (amt % 1.0 == 0.0) amt.toLong().toString() else amt.toString()
                             Box(
                                 modifier = Modifier
@@ -369,7 +389,7 @@ fun AddTransactionScreen(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        state.recentMerchants.forEach { m ->
+                        state.recentMerchants.take(3).forEach { m ->
                             Box(
                                 modifier = Modifier
                                     .clip(RadiusMedium)
@@ -395,37 +415,53 @@ fun AddTransactionScreen(
 
                 // Conditional Expense Fields: Category, Payment Method, Loan Checkbox
                 if (selectedType == TransactionType.DEBIT) {
-                    // Category Selection
-                    Text(
-                        text = stringResource(Res.string.dialog_edit_tx_category_label),
-                        style = CashBuddyTypography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Row(
+                    val selectedCat = state.categories.find { it.id == selectedCategoryId } ?: state.categories.firstOrNull()
+                    val catColor = getCategoryColor(selectedCat?.name ?: "")
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .clip(RadiusMedium)
+                            .clickable { showCategorySheet = true },
+                        shape = RadiusMedium,
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     ) {
-                        state.categories.forEach { cat ->
-                            val isSelected = cat.id == selectedCategoryId
-                            val catColor = getCategoryColor(cat.name)
-                            Box(
-                                modifier = Modifier
-                                    .clip(RadiusMedium)
-                                    .background(
-                                        if (isSelected) catColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                    )
-                                    .clickable { selectedCategoryId = cat.id }
-                                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text(
-                                    text = cat.name,
-                                    color = if (isSelected) catColor else MaterialTheme.colorScheme.onSurface,
-                                    style = CashBuddyTypography.labelMedium,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(catColor)
                                 )
+                                Column {
+                                    Text(
+                                        text = stringResource(Res.string.dialog_edit_tx_category_label),
+                                        style = CashBuddyTypography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = selectedCat?.name ?: stringResource(Res.string.add_tx_choose_category),
+                                        style = CashBuddyTypography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
                             }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
 
@@ -483,37 +519,50 @@ fun AddTransactionScreen(
                     }
                 }
 
-                // Account Selection
+                // Account Selection (T19 compact summary row -> ModalBottomSheet)
                 if (state.accounts.isNotEmpty()) {
-                    Text(
-                        text = stringResource(Res.string.add_tx_account),
-                        style = CashBuddyTypography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Row(
+                    val selectedAcc = state.accounts.find { it.id == (selectedAccountId ?: state.accounts.firstOrNull()?.id) }
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .clip(RadiusMedium)
+                            .clickable { showAccountSheet = true },
+                        shape = RadiusMedium,
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     ) {
-                        state.accounts.forEach { acc ->
-                            val isSelected = acc.id == selectedAccountId
-                            Box(
-                                modifier = Modifier
-                                    .clip(RadiusMedium)
-                                    .background(
-                                        if (isSelected) PrimaryIndigo else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                    )
-                                    .clickable { selectedAccountId = acc.id }
-                                    .padding(horizontal = 14.dp, vertical = 8.dp)
-                            ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
                                 Text(
-                                    text = acc.name,
-                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
-                                    style = CashBuddyTypography.labelMedium,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    text = stringResource(Res.string.add_tx_account),
+                                    style = CashBuddyTypography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                Text(
+                                    text = selectedAcc?.name ?: stringResource(Res.string.add_tx_choose_account),
+                                    style = CashBuddyTypography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                if (selectedAcc != null) {
+                                    Text(
+                                        text = formatCurrency(selectedAcc.balance, selectedAcc.currency, includeSymbol = true),
+                                        style = CashBuddyTypography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -572,12 +621,37 @@ fun AddTransactionScreen(
                         .fillMaxWidth()
                         .height(52.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = PrimaryIndigo,
+                        containerColor = if (showSavedCheck) AccentEmerald else PrimaryIndigo,
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
                     ),
                     shape = RadiusMedium
                 ) {
-                    if (state.isSaving) {
+                    if (showSavedCheck) {
+                        val catLabel = if (selectedType == TransactionType.CREDIT) {
+                            stringResource(Res.string.tx_type_income)
+                        } else {
+                            state.categories.find { it.id == selectedCategoryId }?.name
+                                ?: stringResource(Res.string.add_tx_saved)
+                        }
+                        val successText = stringResource(
+                            Res.string.add_tx_success_banner,
+                            formatCurrency(parsedAmount, includeSymbol = true),
+                            catLabel
+                        )
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = successText,
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = successText,
+                            style = CashBuddyTypography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    } else if (state.isSaving) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
                             color = Color.White,
@@ -591,6 +665,17 @@ fun AddTransactionScreen(
                             color = if (isSaveEnabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                }
+
+                if (!isSaveEnabled && !state.isSaving && !showSavedCheck) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(
+                            if (parsedAmount <= 0.0) Res.string.add_tx_helper_enter_amount else Res.string.add_tx_helper_add_account
+                        ),
+                        style = CashBuddyTypography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -619,6 +704,136 @@ fun AddTransactionScreen(
                     }
                 }
             )
+        }
+        if (showCategorySheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showCategorySheet = false },
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(Res.string.add_tx_choose_category),
+                        style = CashBuddyTypography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    state.categories.forEach { cat ->
+                        val isSelected = cat.id == selectedCategoryId
+                        val catColor = getCategoryColor(cat.name)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RadiusMedium)
+                                .background(
+                                    if (isSelected) catColor.copy(alpha = 0.16f)
+                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                )
+                                .clickable {
+                                    selectedCategoryId = cat.id
+                                    showCategorySheet = false
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(catColor)
+                                )
+                                Text(
+                                    text = cat.name,
+                                    style = CashBuddyTypography.bodyMedium,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) catColor else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = catColor,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
+        }
+
+        if (showAccountSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showAccountSheet = false },
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(Res.string.add_tx_choose_account),
+                        style = CashBuddyTypography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    state.accounts.forEach { acc ->
+                        val isSelected = acc.id == (selectedAccountId ?: state.accounts.firstOrNull()?.id)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RadiusMedium)
+                                .background(
+                                    if (isSelected) PrimaryIndigo.copy(alpha = 0.16f)
+                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                )
+                                .clickable {
+                                    selectedAccountId = acc.id
+                                    showAccountSheet = false
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
+                                Text(
+                                    text = acc.name,
+                                    style = CashBuddyTypography.bodyMedium,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) PrimaryIndigo else MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = formatCurrency(acc.balance, acc.currency, includeSymbol = true),
+                                    style = CashBuddyTypography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = PrimaryIndigo,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
         }
     }
 }

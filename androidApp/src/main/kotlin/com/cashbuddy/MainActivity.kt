@@ -22,10 +22,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -60,6 +63,7 @@ class MainActivity : FragmentActivity() {
 
     private enum class AuthState { LOADING, AUTHENTICATED, LOCKED }
     private var authState by mutableStateOf(AuthState.LOADING)
+    private var showNotificationAccessDialog by mutableStateOf(false)
     private var currentNavigationRoute by mutableStateOf<String?>(null)
     private var pendingClipboardUtr by mutableStateOf<String?>(null)
     private var isBiometricRequired = false
@@ -156,8 +160,36 @@ class MainActivity : FragmentActivity() {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.background)
-                        )
+                                .background(MaterialTheme.colorScheme.background),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Lock,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(44.dp)
+                                )
+                                Text(
+                                    text = getString(R.string.app_name),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                                Text(
+                                    text = getString(R.string.unlocking_locally),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.dp
+                                )
+                            }
+                        }
                     }
                     AuthState.AUTHENTICATED -> {
                         CashBuddyApp(
@@ -179,8 +211,34 @@ class MainActivity : FragmentActivity() {
                         // Debug-only E2E harness (docs/E2E_NOTIFICATION_TEST_PLAN.md).
                         // Variant source sets provide: debug = full harness, release = no-op stub.
                         com.cashbuddy.debug.E2eDebugHarness()
+
+                        if (showNotificationAccessDialog) {
+                            AlertDialog(
+                                onDismissRequest = { showNotificationAccessDialog = false },
+                                title = { Text(getString(R.string.notif_prompt_title)) },
+                                text = { Text(getString(R.string.notif_prompt_message)) },
+                                confirmButton = {
+                                    Button(onClick = {
+                                        showNotificationAccessDialog = false
+                                        try {
+                                            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                        } catch (e: Throwable) {
+                                            android.util.Log.e("MainActivity", "Could not open notification settings", e)
+                                        }
+                                    }) {
+                                        Text(getString(R.string.notif_prompt_enable))
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showNotificationAccessDialog = false }) {
+                                        Text(getString(R.string.notif_prompt_later))
+                                    }
+                                }
+                            )
+                        }
                     }
                     AuthState.LOCKED -> {
+                        var showWhyBiometrics by androidx.compose.runtime.remember { mutableStateOf(false) }
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -194,25 +252,39 @@ class MainActivity : FragmentActivity() {
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Lock,
-                                    contentDescription = "Locked",
+                                    contentDescription = getString(R.string.lock_screen_cd_locked),
                                     modifier = Modifier.size(56.dp),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = "CashBuddy is Locked",
+                                    text = getString(R.string.lock_screen_title),
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Biometric authentication is required to access your financial records.",
+                                    text = getString(R.string.lock_screen_reassurance),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(24.dp))
                                 Button(onClick = { promptBiometricUnlock() }) {
-                                    Text("Unlock with Biometrics")
+                                    Text(getString(R.string.lock_screen_unlock))
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                androidx.compose.material3.TextButton(onClick = { showWhyBiometrics = !showWhyBiometrics }) {
+                                    Text(getString(R.string.lock_screen_why_biometrics))
+                                }
+                                if (showWhyBiometrics) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = getString(R.string.lock_screen_why_explanation),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    )
                                 }
                             }
                         }
@@ -269,63 +341,34 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val outcome = pipeline.ingest(raw)
-                withContext(Dispatchers.Main) {
-                    when (outcome) {
-                        is PipelineOutcome.Logged -> {
-                            val formattedAmt = if (outcome.amount == outcome.amount.toLong().toDouble()) {
-                                outcome.amount.toLong().toString()
-                            } else {
-                                outcome.amount.toString()
-                            }
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Payment of ₹$formattedAmt at ${outcome.merchant} auto-logged!",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
-                        is PipelineOutcome.PendingReview -> {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Receipt received! Added to Review Inbox.",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
-                        is PipelineOutcome.Merged -> {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Receipt matched with transaction and merged.",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        is PipelineOutcome.DuplicateSkipped -> {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Transaction already recorded (duplicate skipped).",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        is PipelineOutcome.Ignored -> {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Could not recognize transaction in shared text.",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
+                when (outcome) {
+                    is PipelineOutcome.Logged,
+                    is PipelineOutcome.PendingReview,
+                    is PipelineOutcome.Merged,
+                    is PipelineOutcome.DuplicateSkipped -> {
+                        com.cashbuddy.presentation.review.OcrProgressStore.clear()
+                    }
+                    is PipelineOutcome.Ignored -> {
+                        com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                            message = "Could not recognize transaction in shared text."
+                        )
                     }
                 }
             } catch (e: Throwable) {
                 android.util.Log.e("MainActivity", "Failed to ingest shared text receipt", e)
+                com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                    message = "Failed to process shared receipt."
+                )
             }
         }
     }
 
     private fun handleSharedImages(intent: Intent) {
         if (!ocrEngine.isAvailable) {
-            android.widget.Toast.makeText(
-                this,
-                "Screenshot OCR is not available on this device.",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
+            currentNavigationRoute = "review_inbox"
+            com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                message = "Screenshot OCR is not available on this device."
+            )
             return
         }
 
@@ -353,35 +396,52 @@ class MainActivity : FragmentActivity() {
         }
 
         if (urisToProcess.isNotEmpty()) {
+            // T9: Navigate to Review immediately with persistent inline progress
+            com.cashbuddy.presentation.review.OcrProgressStore.setReading(1, urisToProcess.size)
             currentNavigationRoute = "review_inbox"
             lifecycleScope.launch(Dispatchers.IO) {
                 val cachedScreenshotFiles = mutableListOf<java.io.File>()
                 for (uri in urisToProcess) {
                     screenshotHandler.copyUriToCache(uri)?.let { cachedScreenshotFiles.add(it) }
                 }
-                if (cachedScreenshotFiles.isEmpty()) return@launch
-                try {
-                    val createdIds = screenshotHandler.processScreenshots(cachedScreenshotFiles)
-                    withContext(Dispatchers.Main) {
-                        if (createdIds.isNotEmpty()) {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "${createdIds.size} transaction(s) parsed — Added to Review Inbox",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        } else {
-                            android.widget.Toast.makeText(
-                                this@MainActivity,
-                                "Could not recognize transaction in screenshot",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                } finally {
-                    cachedScreenshotFiles.forEach { file ->
-                        runCatching { file.delete() }
-                    }
+                if (cachedScreenshotFiles.isEmpty()) {
+                    com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                        message = "Could not open shared screenshot."
+                    )
+                    return@launch
                 }
+                runOcrBatch(screenshotHandler, cachedScreenshotFiles)
+            }
+        }
+    }
+
+    private fun runOcrBatch(
+        screenshotHandler: com.cashbuddy.screenshot.ScreenshotHandler,
+        cachedScreenshotFiles: List<java.io.File>
+    ) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val createdIds = mutableListOf<Long>()
+            var hadError = false
+            try {
+                cachedScreenshotFiles.forEachIndexed { index, file ->
+                    com.cashbuddy.presentation.review.OcrProgressStore.setReading(
+                        currentIndex = index + 1,
+                        totalCount = cachedScreenshotFiles.size
+                    )
+                    createdIds.addAll(screenshotHandler.processScreenshots(listOf(file)))
+                }
+            } catch (_: Throwable) {
+                hadError = true
+            }
+
+            if (createdIds.isNotEmpty()) {
+                com.cashbuddy.presentation.review.OcrProgressStore.clear()
+                cachedScreenshotFiles.forEach { file -> runCatching { file.delete() } }
+            } else {
+                com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
+                    message = if (hadError) "OCR failed while reading screenshot." else "Could not recognize a transaction in screenshot.",
+                    retryAction = { runOcrBatch(screenshotHandler, cachedScreenshotFiles) }
+                )
             }
         }
     }
@@ -482,27 +542,16 @@ class MainActivity : FragmentActivity() {
             }
         }
 
-        // 2. NotificationListenerService Access check
+        // 2. NotificationListenerService Access check (prompt once; recoverable from Home)
         val isListenerGranted = NotificationManagerCompat.getEnabledListenerPackages(this)
             .contains(packageName)
         if (!isListenerGranted) {
-            showNotificationListenerDialog()
-        }
-    }
-
-    private fun showNotificationListenerDialog() {
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Enable Automatic Expense Tracking")
-            .setMessage("CashBuddy operates 100% offline and captures transactions passively from bank and UPI notifications. Please enable Notification Access for CashBuddy in Android settings.")
-            .setPositiveButton("Open Settings") { _, _ ->
-                try {
-                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                } catch (e: Throwable) {
-                    android.util.Log.e("MainActivity", "Could not open notification settings", e)
-                }
+            val prefs = getSharedPreferences("cashbuddy_prefs", MODE_PRIVATE)
+            if (!prefs.getBoolean("has_prompted_notification_access", false)) {
+                prefs.edit().putBoolean("has_prompted_notification_access", true).apply()
+                showNotificationAccessDialog = true
             }
-            .setNegativeButton("Later", null)
-            .show()
+        }
     }
 }
 

@@ -68,10 +68,12 @@ class TransactionPagerTest {
             maxAmount: Double?,
             cursorTimestamp: Long?,
             cursorId: Long?,
-            limit: Long
+            limit: Long,
+            accountId: Long?
         ): List<Transaction> {
             return allTxs
                 .filter { tx ->
+                    if (accountId != null && tx.accountId != accountId) return@filter false
                     if (searchQuery != null && !tx.merchant.contains(searchQuery, ignoreCase = true)) return@filter false
                     if (cursorTimestamp != null && cursorId != null) {
                         if (tx.timestamp > cursorTimestamp) return@filter false

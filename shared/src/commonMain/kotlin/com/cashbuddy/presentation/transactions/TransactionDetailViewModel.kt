@@ -3,9 +3,11 @@ package com.cashbuddy.presentation.transactions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cashbuddy.core.prob.Tokenizer
+import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.Category
 import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionType
+import com.cashbuddy.domain.repository.AccountRepository
 import com.cashbuddy.domain.repository.CategoryRepository
 import com.cashbuddy.domain.repository.LearnedTokenRepository
 import com.cashbuddy.domain.repository.MerchantRuleRepository
@@ -20,12 +22,15 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @Immutable
 data class TransactionDetailUiState(
     val transaction: Transaction? = null,
     val categories: List<Category> = emptyList(),
+    val accounts: List<Account> = emptyList(),
     val isRecurringHabit: Boolean = false,
     val isLoading: Boolean = true
 )
@@ -37,7 +42,8 @@ class TransactionDetailViewModel(
     private val trainingDataRepository: TrainingDataRepository,
     private val merchantRuleRepository: MerchantRuleRepository,
     private val learnedTokenRepository: LearnedTokenRepository? = null,
-    private val recurringPatternRepository: com.cashbuddy.domain.repository.RecurringPatternRepository? = null
+    private val recurringPatternRepository: com.cashbuddy.domain.repository.RecurringPatternRepository? = null,
+    private val accountRepository: AccountRepository? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TransactionDetailUiState())
@@ -56,10 +62,13 @@ class TransactionDetailViewModel(
 
     init {
         viewModelScope.launch {
+            val accountsFlow = (accountRepository?.getAll() ?: flowOf(emptyList<Account>()))
+                .map { list -> list.filter { it.isActive } }
             combine(
                 transactionRepository.getById(transactionId),
-                categoryRepository.getAll()
-            ) { tx, cats ->
+                categoryRepository.getAll(),
+                accountsFlow
+            ) { tx, cats, accs ->
                 val isRecurring = if (tx != null && recurringPatternRepository != null) {
                     val patterns = recurringPatternRepository.findByMerchant(tx.merchant)
                     patterns.any { p ->
@@ -77,6 +86,7 @@ class TransactionDetailViewModel(
                 TransactionDetailUiState(
                     transaction = tx,
                     categories = cats,
+                    accounts = accs,
                     isRecurringHabit = isRecurring,
                     isLoading = false
                 )
@@ -120,23 +130,42 @@ class TransactionDetailViewModel(
         }
     }
 
+    fun onAccountChanged(newAccountId: Long) {
+        viewModelScope.launch {
+            val tx = _uiState.value.transaction ?: return@launch
+            val acc = _uiState.value.accounts.find { it.id == newAccountId }
+            val updated = tx.copy(
+                accountId = newAccountId,
+                accountName = acc?.name ?: tx.accountName
+            )
+            transactionRepository.update(updated)
+            com.cashbuddy.platform.notifyTransactionsUpdated()
+            _uiState.value = _uiState.value.copy(transaction = updated)
+        }
+    }
+
     fun onUpdateTransaction(
         amount: Double,
         type: TransactionType,
         merchant: String,
-        categoryId: Long
+        categoryId: Long,
+        accountId: Long? = null
     ) {
         viewModelScope.launch {
             val tx = _uiState.value.transaction ?: return@launch
             val oldCategoryName = tx.categoryName
             val newCategory = _uiState.value.categories.find { it.id == categoryId }
+            val resolvedAccountId = accountId ?: tx.accountId
+            val resolvedAccount = resolvedAccountId?.let { aid -> _uiState.value.accounts.find { it.id == aid } }
             val updated = tx.copy(
                 amount = amount,
                 type = type,
                 merchant = merchant.trim().ifBlank { "Unknown Merchant" },
                 categoryId = categoryId,
                 categoryName = newCategory?.name,
-                categoryColor = newCategory?.color
+                categoryColor = newCategory?.color,
+                accountId = resolvedAccountId,
+                accountName = resolvedAccount?.name ?: tx.accountName
             )
             transactionRepository.update(updated)
             com.cashbuddy.platform.notifyTransactionsUpdated()

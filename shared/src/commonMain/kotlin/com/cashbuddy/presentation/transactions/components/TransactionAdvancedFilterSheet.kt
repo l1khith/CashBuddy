@@ -38,7 +38,10 @@ import cashbuddy.shared.generated.resources.tx_filter_apply
 import cashbuddy.shared.generated.resources.tx_filter_max_amount
 import cashbuddy.shared.generated.resources.tx_filter_min_amount
 import cashbuddy.shared.generated.resources.tx_filter_title
+import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.Category
+import com.cashbuddy.domain.model.TimePeriod
+import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusMedium
 import kotlinx.coroutines.launch
@@ -52,9 +55,16 @@ fun TransactionAdvancedFilterSheet(
     initialMaxAmount: Double?,
     selectedCategoryId: Long?,
     categories: List<Category>,
+    selectedAccountId: Long? = null,
+    accounts: List<Account> = emptyList(),
+    selectedPeriod: TimePeriod = TimePeriod.THIS_MONTH,
+    selectedType: TransactionType? = null,
+    onPeriodSelect: (TimePeriod) -> Unit = {},
+    onTypeSelect: (TransactionType?) -> Unit = {},
     onDismissRequest: () -> Unit,
     onApply: (min: Double?, max: Double?) -> Unit,
     onCategorySelect: (Long?) -> Unit,
+    onAccountSelect: (Long?) -> Unit = {},
     onResetAll: () -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -92,6 +102,13 @@ fun TransactionAdvancedFilterSheet(
                     Text(stringResource(Res.string.action_reset_all))
                 }
             }
+
+            TransactionFiltersSection(
+                selectedPeriod = selectedPeriod,
+                selectedType = selectedType,
+                onPeriodClick = onPeriodSelect,
+                onTypeClick = onTypeSelect
+            )
 
             Text(
                 text = stringResource(Res.string.tx_filter_amount_range),
@@ -150,6 +167,37 @@ fun TransactionAdvancedFilterSheet(
                         },
                         label = { Text(cat.name) }
                     )
+                }
+            }
+
+            if (accounts.isNotEmpty()) {
+                Text(
+                    text = "Bank / Account",
+                    style = CashBuddyTypography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = selectedAccountId == null,
+                        onClick = { onAccountSelect(null) },
+                        label = { Text("All Accounts") }
+                    )
+                    accounts.forEach { acc ->
+                        FilterChip(
+                            selected = selectedAccountId == acc.id,
+                            onClick = {
+                                onAccountSelect(if (selectedAccountId == acc.id) null else acc.id)
+                            },
+                            label = { Text(acc.name) }
+                        )
+                    }
                 }
             }
 

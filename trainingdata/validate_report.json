@@ -9,22 +9,22 @@
     {
       "check": "combined_count",
       "ok": true,
-      "detail": "40000 vs 40000"
+      "detail": "50000 vs 50000"
     },
     {
       "check": "positive_count",
       "ok": true,
-      "detail": "20000 vs 20000"
+      "detail": "25000 vs 25000"
     },
     {
       "check": "negative_count",
       "ok": true,
-      "detail": "20000 vs 20000"
+      "detail": "25000 vs 25000"
     },
     {
       "check": "split_count_sum",
       "ok": true,
-      "detail": "40000 vs 40000"
+      "detail": "50000 vs 50000"
     },
     {
       "check": "ids_unique",
@@ -59,7 +59,7 @@
     {
       "check": "positive_category_valid",
       "ok": true,
-      "detail": "Counter({'Entertainment': 1334, 'Bills & Utilities': 1334, 'Food & Dining': 1334, 'Education': 1334, 'Gift': 1334, 'Healthcare': 1333, 'Uncategorized': 1333, 'Insurance': 1333, 'Investments': 1333, 'Shopping': 1333, 'Refund': 1333, 'Housing': 1333, 'Investment Returns': 1333, 'Salary': 1333, 'Transportation': 1333})"
+      "detail": "Counter({'Education': 1667, 'Bills & Utilities': 1667, 'Investment Returns': 1667, 'Entertainment': 1667, 'Healthcare': 1667, 'Food & Dining': 1667, 'Gift': 1667, 'Insurance': 1667, 'Housing': 1667, 'Investments': 1667, 'Transportation': 1666, 'Refund': 1666, 'Shopping': 1666, 'Salary': 1666, 'Uncategorized': 1666})"
     },
     {
       "check": "income_category_credit",
@@ -84,7 +84,7 @@
     {
       "check": "negative_type_valid",
       "ok": true,
-      "detail": "Counter({'CHAT_SUMMARY': 2800, 'PROMO': 2700, 'OTP': 2000, 'SOCIAL': 2000, 'FAILED_TXN': 1400, 'BALANCE_ONLY': 1400, 'BANK_PROMO': 1200, 'NEWS_JOB': 1200, 'GENERIC': 1100, 'ORDER_STATUS': 900, 'PENDING_TXN': 700, 'STATEMENT': 600, 'COLLECT_REQUEST': 500, 'REVERSED': 400, 'MANDATE': 400, 'CREDIT_SCORE': 400, 'REWARD': 300})"
+      "detail": "Counter({'CHAT_SUMMARY': 3500, 'PROMO': 3374, 'SOCIAL': 2500, 'OTP': 2500, 'FAILED_TXN': 1751, 'BALANCE_ONLY': 1751, 'BANK_PROMO': 1500, 'NEWS_JOB': 1500, 'GENERIC': 1375, 'ORDER_STATUS': 1126, 'PENDING_TXN': 874, 'STATEMENT': 749, 'COLLECT_REQUEST': 626, 'REVERSED': 500, 'CREDIT_SCORE': 500, 'MANDATE': 500, 'REWARD': 374})"
     },
     {
       "check": "negative_financial_present",
@@ -154,7 +154,7 @@
     {
       "check": "source_type_valid",
       "ok": true,
-      "detail": "Counter({'BANK_SMS': 17309, 'UPI_APP': 7260, 'APP_NOTIFICATION': 6654, 'MESSAGING': 2800, 'BANK_APP': 1657, 'SCREENSHOT': 1359, 'CARD_ALERT': 1137, 'MESSAGING_FORWARD': 763, 'EMAIL': 576, 'WALLET': 244, 'ATM': 241})"
+      "detail": "Counter({'BANK_SMS': 20021, 'UPI_APP': 12900, 'APP_NOTIFICATION': 7587, 'MESSAGING': 3500, 'CARD_ALERT': 1767, 'BANK_APP': 1312, 'SCREENSHOT': 1035, 'EMAIL': 825, 'MESSAGING_FORWARD': 549, 'WALLET': 262, 'ATM': 242})"
     },
     {
       "check": "currency_inr",
@@ -164,27 +164,27 @@
     {
       "check": "reference_free_positives",
       "ok": true,
-      "detail": "3974 positives with neither account nor UTR; {'APP_NOTIFICATION': 1630, 'UPI_APP': 2344}"
+      "detail": "7699 positives with neither account nor UTR; {'APP_NOTIFICATION': 1411, 'UPI_APP': 6288}"
     },
     {
       "check": "app_notification_positives",
       "ok": true,
-      "detail": "Counter({'BANK_SMS': 8132, 'UPI_APP': 5042, 'APP_NOTIFICATION': 1630, 'BANK_APP': 1452, 'SCREENSHOT': 1359, 'CARD_ALERT': 1137, 'MESSAGING_FORWARD': 763, 'WALLET': 244, 'ATM': 241})"
+      "detail": "Counter({'UPI_APP': 10093, 'BANK_SMS': 8583, 'CARD_ALERT': 1767, 'APP_NOTIFICATION': 1411, 'BANK_APP': 1058, 'SCREENSHOT': 1035, 'MESSAGING_FORWARD': 549, 'WALLET': 262, 'ATM': 242})"
     },
     {
       "check": "reference_free_positives_train",
       "ok": true,
-      "detail": "2970 reference-free positives"
+      "detail": "5535 reference-free positives"
     },
     {
       "check": "reference_free_positives_val",
       "ok": true,
-      "detail": "470 reference-free positives"
+      "detail": "992 reference-free positives"
     },
     {
       "check": "reference_free_positives_test",
       "ok": true,
-      "detail": "534 reference-free positives"
+      "detail": "1172 reference-free positives"
     },
     {
       "check": "duplicate_links_valid",
@@ -199,12 +199,12 @@
     {
       "check": "amount_bucket_coverage",
       "ok": true,
-      "detail": "Counter({'100-999': 7486, '1k-9.9k': 6715, '10k-99.9k': 3824, '<100': 1667, '100k+': 308})"
+      "detail": "Counter({'100-999': 9339, '1k-9.9k': 8306, '10k-99.9k': 4766, '<100': 2216, '100k+': 373})"
     },
     {
       "check": "credit_share",
       "ok": true,
-      "detail": "Counter({'DEBIT': 14667, 'CREDIT': 5333})"
+      "detail": "Counter({'DEBIT': 18334, 'CREDIT': 6666})"
     },
     {
       "check": "file_hashes",
@@ -213,70 +213,70 @@
     }
   ],
   "stats": {
-    "rows": 40000,
-    "positives": 20000,
-    "negatives": 20000,
-    "unique_texts": 40000,
+    "rows": 50000,
+    "positives": 25000,
+    "negatives": 25000,
+    "unique_texts": 50000,
     "by_split": {
-      "train": 28000,
-      "val": 6000,
-      "test": 6000
+      "train": 35000,
+      "val": 7500,
+      "test": 7500
     },
     "amount_buckets": {
-      "100-999": 7486,
-      "1k-9.9k": 6715,
-      "<100": 1667,
-      "10k-99.9k": 3824,
-      "100k+": 308
+      "100-999": 9339,
+      "10k-99.9k": 4766,
+      "1k-9.9k": 8306,
+      "<100": 2216,
+      "100k+": 373
     },
     "categories": {
-      "Bills & Utilities": 1334,
-      "Education": 1334,
-      "Entertainment": 1334,
-      "Food & Dining": 1334,
-      "Gift": 1334,
-      "Healthcare": 1333,
-      "Housing": 1333,
-      "Insurance": 1333,
-      "Investment Returns": 1333,
-      "Investments": 1333,
-      "Refund": 1333,
-      "Salary": 1333,
-      "Shopping": 1333,
-      "Transportation": 1333,
-      "Uncategorized": 1333
+      "Bills & Utilities": 1667,
+      "Education": 1667,
+      "Entertainment": 1667,
+      "Food & Dining": 1667,
+      "Gift": 1667,
+      "Healthcare": 1667,
+      "Housing": 1667,
+      "Insurance": 1667,
+      "Investment Returns": 1667,
+      "Investments": 1667,
+      "Refund": 1666,
+      "Salary": 1666,
+      "Shopping": 1666,
+      "Transportation": 1666,
+      "Uncategorized": 1666
     },
     "negative_types": {
-      "BALANCE_ONLY": 1400,
-      "BANK_PROMO": 1200,
-      "CHAT_SUMMARY": 2800,
-      "COLLECT_REQUEST": 500,
-      "CREDIT_SCORE": 400,
-      "FAILED_TXN": 1400,
-      "GENERIC": 1100,
-      "MANDATE": 400,
-      "NEWS_JOB": 1200,
-      "ORDER_STATUS": 900,
-      "OTP": 2000,
-      "PENDING_TXN": 700,
-      "PROMO": 2700,
-      "REVERSED": 400,
-      "REWARD": 300,
-      "SOCIAL": 2000,
-      "STATEMENT": 600
+      "BALANCE_ONLY": 1751,
+      "BANK_PROMO": 1500,
+      "CHAT_SUMMARY": 3500,
+      "COLLECT_REQUEST": 626,
+      "CREDIT_SCORE": 500,
+      "FAILED_TXN": 1751,
+      "GENERIC": 1375,
+      "MANDATE": 500,
+      "NEWS_JOB": 1500,
+      "ORDER_STATUS": 1126,
+      "OTP": 2500,
+      "PENDING_TXN": 874,
+      "PROMO": 3374,
+      "REVERSED": 500,
+      "REWARD": 374,
+      "SOCIAL": 2500,
+      "STATEMENT": 749
     },
     "sources": {
-      "APP_NOTIFICATION": 6654,
-      "ATM": 241,
-      "BANK_APP": 1657,
-      "BANK_SMS": 17309,
-      "CARD_ALERT": 1137,
-      "EMAIL": 576,
-      "MESSAGING": 2800,
-      "MESSAGING_FORWARD": 763,
-      "SCREENSHOT": 1359,
-      "UPI_APP": 7260,
-      "WALLET": 244
+      "APP_NOTIFICATION": 7587,
+      "ATM": 242,
+      "BANK_APP": 1312,
+      "BANK_SMS": 20021,
+      "CARD_ALERT": 1767,
+      "EMAIL": 825,
+      "MESSAGING": 3500,
+      "MESSAGING_FORWARD": 549,
+      "SCREENSHOT": 1035,
+      "UPI_APP": 12900,
+      "WALLET": 262
     }
   }
 }

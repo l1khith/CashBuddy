@@ -1,11 +1,16 @@
 package com.cashbuddy.presentation.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,11 +27,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -34,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cashbuddy.shared.generated.resources.Res
@@ -45,6 +54,8 @@ import cashbuddy.shared.generated.resources.nav_history
 import cashbuddy.shared.generated.resources.nav_home
 import cashbuddy.shared.generated.resources.nav_stats
 import com.cashbuddy.domain.model.UserSettings
+import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.presentation.theme.AlertAmber
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -65,6 +76,7 @@ fun floatingBottomBarBottomPadding(extraPadding: Dp = 16.dp): Dp {
 fun CashBuddyBottomBar(
     currentRoute: String,
     navOrder: String = UserSettings.DEFAULT_NAV_ORDER,
+    pendingReviewCount: Int = 0,
     onNavigateToHome: () -> Unit,
     onNavigateToStats: () -> Unit,
     onNavigateToTransactions: () -> Unit,
@@ -107,19 +119,20 @@ fun CashBuddyBottomBar(
                     when (key) {
                         "home" -> FloatingNavPillItem(
                             icon = Res.drawable.ic_home,
-                            contentDescription = stringResource(Res.string.nav_home),
+                            label = stringResource(Res.string.nav_home),
                             selected = currentRoute.equals("Home", ignoreCase = true),
+                            badgeCount = pendingReviewCount,
                             onClick = onNavigateToHome
                         )
                         "stats" -> FloatingNavPillItem(
                             icon = Res.drawable.ic_monitoring,
-                            contentDescription = stringResource(Res.string.nav_stats),
+                            label = stringResource(Res.string.nav_stats),
                             selected = currentRoute.equals("Stats", ignoreCase = true),
                             onClick = onNavigateToStats
                         )
                         "history" -> FloatingNavPillItem(
                             icon = Res.drawable.ic_receipt_long,
-                            contentDescription = stringResource(Res.string.nav_history),
+                            label = stringResource(Res.string.nav_history),
                             selected = currentRoute.equals("Transactions", ignoreCase = true),
                             onClick = onNavigateToTransactions
                         )
@@ -153,13 +166,15 @@ fun CashBuddyBottomBar(
 @Composable
 private fun FloatingNavPillItem(
     icon: DrawableResource,
-    contentDescription: String,
+    label: String,
     selected: Boolean,
+    badgeCount: Int = 0,
     onClick: () -> Unit
 ) {
+    val feedback = LocalFeedbackController.current
     val backgroundColor by animateColorAsState(
         targetValue = if (selected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+            MaterialTheme.colorScheme.surfaceVariant
         } else {
             Color.Transparent
         },
@@ -168,7 +183,7 @@ private fun FloatingNavPillItem(
     )
     val tint by animateColorAsState(
         targetValue = if (selected) {
-            MaterialTheme.colorScheme.primary
+            MaterialTheme.colorScheme.onSurface
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
@@ -176,19 +191,58 @@ private fun FloatingNavPillItem(
         label = "navItemTint"
     )
 
-    Box(
+    Row(
         modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
+            .height(48.dp)
+            .animateContentSize(animationSpec = tween(durationMillis = 200))
+            .clip(RoundedCornerShape(50))
             .background(backgroundColor)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+            .clickable {
+                feedback.tap()
+                onClick()
+            }
+            .padding(horizontal = if (selected) 16.dp else 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = contentDescription,
-            tint = tint,
-            modifier = Modifier.size(24.dp)
-        )
+        BadgedBox(
+            badge = {
+                if (badgeCount > 0) {
+                    Badge(
+                        containerColor = AlertAmber,
+                        contentColor = Color.Black
+                    ) {
+                        Text(
+                            text = if (badgeCount > 99) "99+" else badgeCount.toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        ) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = label,
+                tint = tint,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        AnimatedVisibility(
+            visible = selected,
+            enter = fadeIn(tween(150)) + expandHorizontally(tween(200)),
+            exit = fadeOut(tween(120)) + shrinkHorizontally(tween(180))
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tint,
+                    maxLines = 1
+                )
+            }
+        }
     }
 }

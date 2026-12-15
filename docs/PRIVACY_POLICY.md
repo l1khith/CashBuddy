@@ -7,6 +7,7 @@ description: Privacy Policy for CashBuddy — 100% offline, zero-network, zero-S
 
 **Effective Date:** September 3, 2026  
 **Product:** CashBuddy — Offline UPI & Bank Expense Tracker  
+**Canonical Policy:** [https://l1khith.github.io/CashBuddy/#privacy](https://l1khith.github.io/CashBuddy/#privacy)
 
 ---
 

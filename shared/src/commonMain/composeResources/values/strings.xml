@@ -27,6 +27,13 @@
     <string name="action_reset_all">Reset All</string>
     <string name="action_keep_editing">Keep Editing</string>
     <string name="action_log_it">Log it</string>
+    <string name="tx_actions_cd">Transaction actions</string>
+    <string name="add_tx_saved">Saved</string>
+    <string name="add_tx_helper_enter_amount">Enter an amount to save</string>
+    <string name="add_tx_helper_add_account">Add an account to save</string>
+    <string name="review_details_summary">Details: %1$s</string>
+    <string name="review_expand_details">Expand details</string>
+    <string name="review_collapse_details">Collapse details</string>
 
     <!-- Notification / Detection Prompts -->
     <string name="upi_ref_detected">UPI Ref %1$s detected.</string>
@@ -294,6 +301,7 @@
     <string name="settings_privacy_policy_btn">Privacy Policy</string>
     <string name="settings_terms_btn">Terms of Service</string>
     <string name="settings_about_website_btn">About CashBuddy (Official Website)</string>
+    <string name="settings_rate_app_btn">Rate CashBuddy</string>
     <string name="settings_github_repo_btn">GitHub Repository</string>
     <string name="settings_debug_active_badge">Debug Logging Active</string>
     <string name="settings_clear_all_dialog_title">Delete All Transactions?</string>
@@ -394,4 +402,85 @@
     <string name="personalization_reset_dialog_desc">This will delete all learned merchant rules, user correction history, and raw training logs. Auto-categorization will revert to default built-in heuristics.</string>
     <string name="personalization_reset_dialog_confirm">Reset Everything</string>
     <string name="personalization_btn_cancel">Cancel</string>
+
+    <!-- P0 UX Polish (T8, T9, T19, T20, T22, T31, T32) -->
+    <string name="add_tx_save_failed">Could not save transaction — rolled back</string>
+    <string name="add_tx_choose_category">Choose Category</string>
+    <string name="add_tx_choose_account">Choose Account</string>
+    <string name="tx_list_filters_chip">Filters: %1$s · %2$s</string>
+    <string name="settings_advanced_title">Advanced</string>
+    <string name="settings_advanced_subtitle">Diagnostics, developer tools &amp; reset</string>
+    <string name="settings_danger_zone_title">Danger Zone</string>
+    <string name="personalization_danger_zone_title">Danger Zone</string>
+    <string name="review_ocr_reading">Reading screenshot %1$d of %2$d…</string>
+    <string name="review_ocr_failed_title">Couldn\'t read screenshot</string>
+    <string name="review_ocr_retry">Retry</string>
+    <string name="review_ocr_dismiss">Dismiss</string>
+    <string name="home_autocapture_logged">%1$s %2$s logged to %3$s</string>
+    <string name="home_autocapture_wrong_fix">Wrong? Fix</string>
+
+    <!-- P1 Batch A — Review Inbox (T36, T41, T42, T45, T48, T49, T50, T59, T68) -->
+    <string name="review_progress_summary">%1$d of %2$d reviewed — %3$d left</string>
+    <string name="review_almost_there">%1$d left — almost there</string>
+    <string name="review_priority_high_first">Priority: High confidence first</string>
+    <string name="review_session_summary_title">Session Complete</string>
+    <string name="review_session_summary_body">%1$d logged this session — %2$s tracked — all on-device</string>
+    <string name="review_more_count">+%1$d More</string>
+    <string name="review_optional_tag">Optional</string>
+    <string name="review_discarded_undo">Discarded %1$s</string>
+    <string name="review_action_undo">Undo</string>
+    <string name="review_duplicate_skipped_summary">Duplicate detected — skipped</string>
+    <string name="review_duplicate_skipped_detail">Duplicate alerts were automatically skipped on-device so your balance stays accurate.</string>
+
+    <!-- P1 Batch B — Budgets, Stats Provenance & Biometric/Add Endings -->
+    <string name="budget_pace_on_pace">On pace — %1$d days left</string>
+    <string name="budget_pace_ahead">Ahead by %1$s · %2$d days left</string>
+    <string name="budget_pace_over">%1$s over pace · %2$d days left</string>
+    <string name="budget_goal_steady">Steady pace</string>
+    <string name="budget_goal_left_days">%1$s left for %2$d days</string>
+    <string name="budget_goal_over_by">Over by %1$s</string>
+    <string name="budget_suggested_amount">Suggested: %1$s — based on recent spending</string>
+    <string name="budget_delete_confirm_title">Delete Budget?</string>
+    <string name="budget_delete_confirm_msg">This budget limit will be removed. Your transactions are not affected.</string>
+    <string name="budget_edit_action">Edit budget</string>
+    <string name="stats_on_device_provenance">Calculated locally from %1$d transactions</string>
+    <string name="add_tx_success_banner">Added %1$s — %2$s</string>
+
+    <!-- P1 Batch C — Settings Hierarchy, Data Safety & Labor Illusion -->
+    <string name="settings_group_essentials">Essentials</string>
+    <string name="settings_group_personalisation">Personalisation</string>
+    <string name="settings_group_data_about">Data &amp; About</string>
+    <string name="settings_privacy_pipeline_title">How CashBuddy processes alerts</string>
+    <string name="settings_privacy_pipeline_body">Notification → On-device parser → Categorised &amp; encrypted locally → Nothing ever uploaded.</string>
+    <string name="settings_auto_confirm_consequence">Up to ₹%1$s → auto-logged · Above ₹%1$s → Review Inbox</string>
+    <string name="settings_clear_all_export_first">Export backup (CSV) first</string>
+    <string name="settings_clear_all_type_hint">Type DELETE to confirm</string>
+    <string name="personalization_training_phases">%1$d analysed · %2$d rules learned · %3$d corrections reinforced</string>
+
+    <!-- P1 Batch D — Onboarding Tour & First-Week Tip (O1-O11, T75) -->
+    <string name="onboarding_skip_to_home">Skip tour → Home</string>
+    <string name="onboarding_step_progress">Step %1$d of %2$d</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_finish">Go to Home</string>
+    <string name="onboarding_welcome_title">Your money logs itself — on this phone.</string>
+    <string name="onboarding_welcome_subtitle">Notification → On-device parser → Categorised &amp; encrypted locally → Nothing ever uploaded.</string>
+    <string name="onboarding_features_title">Everything CashBuddy can do</string>
+    <string name="onboarding_demo_title">See auto-capture in action</string>
+    <string name="onboarding_demo_sample">Swiggy ₹240 → Food &amp; Dining</string>
+    <string name="onboarding_demo_try_btn">Simulate Capture</string>
+    <string name="onboarding_demo_done_btn">Captured on-device ✓</string>
+    <string name="onboarding_previews_title">Review, Add &amp; Track</string>
+    <string name="onboarding_personalise_title">Make CashBuddy yours</string>
+    <string name="onboarding_workspace_label">Workspace name</string>
+    <string name="onboarding_endowed_ready">You\'re set up with 14 categories &amp; 1 primary account.</string>
+    <string name="onboarding_perm_title">Enable notification access?</string>
+    <string name="onboarding_perm_body">Without access you\'d add expenses manually and might miss some. You can always add by hand or enable this later.</string>
+    <string name="onboarding_perm_enable">Enable now</string>
+    <string name="onboarding_perm_manual">I\'ll add manually</string>
+    <string name="onboarding_done_title">You\'re all set.</string>
+    <string name="onboarding_done_subtitle">All processing stays 100% offline on your phone.</string>
+    <string name="settings_replay_tour_btn">Finish setup / Replay tour</string>
+    <string name="home_nav_reorder_tip">Make CashBuddy yours — reorder the tabs in Settings</string>
+    <string name="home_nav_reorder_action">Customize</string>
 </resources>

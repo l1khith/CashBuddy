@@ -47,7 +47,7 @@ fun LearningSection(
     userCorrectionsCount: Long,
     onNavigateToPersonalization: () -> Unit,
     onExportTrainingDataset: () -> Unit,
-    onResetTrainingData: () -> Unit,
+    onResetTrainingData: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -157,20 +157,22 @@ fun LearningSection(
                     Text(stringResource(Res.string.settings_export_dataset_btn))
                 }
 
-                OutlinedButton(
-                    onClick = onResetTrainingData,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RadiusMedium,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed)
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_delete_forever),
-                        contentDescription = stringResource(Res.string.settings_reset_dataset_btn),
-                        tint = DangerRed,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(Res.string.settings_reset_dataset_btn))
+                if (onResetTrainingData != null) {
+                    OutlinedButton(
+                        onClick = onResetTrainingData,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RadiusMedium,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed)
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_delete_forever),
+                            contentDescription = stringResource(Res.string.settings_reset_dataset_btn),
+                            tint = DangerRed,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(Res.string.settings_reset_dataset_btn))
+                    }
                 }
             }
         }

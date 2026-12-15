@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +18,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.action_edit
+import cashbuddy.shared.generated.resources.tx_actions_cd
 import cashbuddy.shared.generated.resources.time_days_ago
 import cashbuddy.shared.generated.resources.time_hours_ago
 import cashbuddy.shared.generated.resources.time_just_now
@@ -42,12 +45,21 @@ import cashbuddy.shared.generated.resources.ic_trending_up
 import cashbuddy.shared.generated.resources.ic_two_wheeler
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -81,6 +93,7 @@ fun TransactionCard(
     categoryName: String = transaction.categoryName ?: "General",
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    onEditClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val categoryColor = getCategoryColor(categoryName)
@@ -100,7 +113,7 @@ fun TransactionCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .defaultMinSize(minHeight = 72.dp)
             .then(borderModifier)
             .clip(RadiusLarge)
             .let {
@@ -121,8 +134,9 @@ fun TransactionCard(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 72.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Category Icon Circle
@@ -157,6 +171,10 @@ fun TransactionCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 val loanTag = stringResource(Res.string.tx_tag_loan)
                 val extraTag = buildString {
+                    val accName = transaction.accountName
+                    if (!accName.isNullOrBlank() && !accName.equals("Primary Account", ignoreCase = true)) {
+                        append(" • $accName")
+                    }
                     if (transaction.paymentMethod.isNotBlank() && !transaction.paymentMethod.equals("UPI", ignoreCase = true)) {
                         append(" • ${transaction.paymentMethod}")
                     }
@@ -196,6 +214,30 @@ fun TransactionCard(
                 if (isPending) {
                     Spacer(modifier = Modifier.height(4.dp))
                     StatusBadge(status = transaction.status)
+                }
+            }
+            if (onEditClick != null) {
+                var menuExpanded by remember { mutableStateOf(false) }
+                Box {
+                    IconButton(onClick = { menuExpanded = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(Res.string.tx_actions_cd),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.action_edit)) },
+                            onClick = {
+                                menuExpanded = false
+                                onEditClick()
+                            }
+                        )
+                    }
                 }
             }
         }

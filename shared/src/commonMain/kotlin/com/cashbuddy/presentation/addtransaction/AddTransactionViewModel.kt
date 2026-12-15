@@ -225,6 +225,9 @@ class AddTransactionViewModel(
     }
 
     private var isSaving = false
+    private val persistScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.Dispatchers.Default + kotlinx.coroutines.SupervisorJob()
+    )
 
     fun saveTransaction(
         amount: Double,
@@ -240,53 +243,60 @@ class AddTransactionViewModel(
         isSaving = true
         _uiState.value = _uiState.value.copy(isSaving = true)
         viewModelScope.launch {
-            try {
-                val now = com.cashbuddy.platform.currentTimeMillis()
-                val cleanMerchant = merchant.ifBlank { "Manual Entry" }
-                val utr = _prefilledUtr.value
-                val effectiveNotes = when {
-                    !utr.isNullOrBlank() && (notes.isNullOrBlank() || !notes.contains(utr)) ->
-                        if (notes.isNullOrBlank()) "UPI Ref: $utr" else "$notes (UPI Ref: $utr)"
-                    else -> notes
-                }
-                val effectiveRaw = when {
-                    !utr.isNullOrBlank() -> "Manual transaction entry (UTR: $utr)"
-                    !effectiveNotes.isNullOrBlank() -> "Manual transaction entry ($effectiveNotes)"
-                    else -> "Manual transaction entry"
-                }
+            val now = com.cashbuddy.platform.currentTimeMillis()
+            val cleanMerchant = merchant.ifBlank { "Manual Entry" }
+            val utr = _prefilledUtr.value
+            val effectiveNotes = when {
+                !utr.isNullOrBlank() && (notes.isNullOrBlank() || !notes.contains(utr)) ->
+                    if (notes.isNullOrBlank()) "UPI Ref: $utr" else "$notes (UPI Ref: $utr)"
+                else -> notes
+            }
+            val effectiveRaw = when {
+                !utr.isNullOrBlank() -> "Manual transaction entry (UTR: $utr)"
+                !effectiveNotes.isNullOrBlank() -> "Manual transaction entry ($effectiveNotes)"
+                else -> "Manual transaction entry"
+            }
 
-                val tx = Transaction(
-                    id = 0L,
-                    amount = amount,
-                    type = type,
-                    currency = "INR",
-                    merchant = cleanMerchant,
-                    categoryId = categoryId,
-                    accountId = accountId,
-                    sourceApp = "manual",
-                    rawText = effectiveRaw,
-                    confidence = 1.0f,
-                    status = TransactionStatus.CONFIRMED,
-                    notes = effectiveNotes,
-                    timestamp = now,
-                    createdAt = now,
-                    updatedAt = now,
-                    utr = utr,
-                    paymentMethod = paymentMethod,
-                    isLoanGiven = isLoanGiven
-                )
+            val tempId = -now.coerceAtLeast(1L)
+            val tx = Transaction(
+                id = tempId,
+                amount = amount,
+                type = type,
+                currency = "INR",
+                merchant = cleanMerchant,
+                categoryId = categoryId,
+                accountId = accountId,
+                sourceApp = "manual",
+                rawText = effectiveRaw,
+                confidence = 1.0f,
+                status = TransactionStatus.CONFIRMED,
+                notes = effectiveNotes,
+                timestamp = now,
+                createdAt = now,
+                updatedAt = now,
+                utr = utr,
+                paymentMethod = paymentMethod,
+                isLoanGiven = isLoanGiven
+            )
 
-                // Learn rule for future auto-categorization
-                if (cleanMerchant != "Manual Entry") {
-                    merchantRuleRepository.learnRule(cleanMerchant, categoryId)
+            // T8: Optimistically insert into Home before DB round-trip
+            com.cashbuddy.presentation.home.OptimisticTransactionStore.addPending(tx)
+            _savedEffect.emit(Unit)
+            isSaving = false
+            _uiState.value = _uiState.value.copy(isSaving = false)
+
+            persistScope.launch {
+                try {
+                    if (cleanMerchant != "Manual Entry") {
+                        merchantRuleRepository.learnRule(cleanMerchant, categoryId)
+                    }
+                    manualAddTransactionUseCase(tx.copy(id = 0L))
+                    com.cashbuddy.platform.notifyTransactionsUpdated()
+                } catch (_: Throwable) {
+                    com.cashbuddy.presentation.home.OptimisticTransactionStore.emitRollbackError()
+                } finally {
+                    com.cashbuddy.presentation.home.OptimisticTransactionStore.removePending(tempId)
                 }
-
-                manualAddTransactionUseCase(tx)
-                com.cashbuddy.platform.notifyTransactionsUpdated()
-                _savedEffect.emit(Unit)
-            } finally {
-                isSaving = false
-                _uiState.value = _uiState.value.copy(isSaving = false)
             }
         }
     }

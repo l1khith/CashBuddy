@@ -18,10 +18,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.budget_edit_action
+import cashbuddy.shared.generated.resources.budget_goal_left_days
+import cashbuddy.shared.generated.resources.budget_goal_over_by
+import cashbuddy.shared.generated.resources.budget_goal_steady
+import cashbuddy.shared.generated.resources.budget_pace_ahead
+import cashbuddy.shared.generated.resources.budget_pace_on_pace
+import cashbuddy.shared.generated.resources.budget_pace_over
 import cashbuddy.shared.generated.resources.ic_warning
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -97,29 +107,70 @@ fun BudgetCard(
         budget.category
     }
 
-    val daysRemaining = if (isGlobal) {
-        val now = androidx.compose.runtime.remember { com.cashbuddy.platform.currentTimeMillis() }
+    val (daysRemaining, totalPeriodDays) = androidx.compose.runtime.remember(budget.period) {
+        val now = com.cashbuddy.platform.currentTimeMillis()
         val instant = Instant.fromEpochMilliseconds(now)
         val timeZone = TimeZone.currentSystemDefault()
         val localDate = instant.toLocalDateTime(timeZone).date
         when (budget.period) {
             BudgetPeriod.MONTHLY -> {
+                val startOfMonth = LocalDate(localDate.year, localDate.monthNumber, 1)
                 val nextMonth = if (localDate.monthNumber == 12) {
                     LocalDate(localDate.year + 1, 1, 1)
                 } else {
                     LocalDate(localDate.year, localDate.monthNumber + 1, 1)
                 }
-                (nextMonth.toEpochDays() - localDate.toEpochDays()).coerceAtLeast(0)
+                val rem = (nextMonth.toEpochDays() - localDate.toEpochDays()).coerceAtLeast(0)
+                val total = (nextMonth.toEpochDays() - startOfMonth.toEpochDays()).coerceAtLeast(1)
+                rem to total
             }
             BudgetPeriod.WEEKLY -> {
-                (7 - localDate.dayOfWeek.isoDayNumber).coerceAtLeast(0)
+                val rem = (7 - localDate.dayOfWeek.isoDayNumber).coerceAtLeast(0)
+                rem to 7
             }
             BudgetPeriod.YEARLY -> {
+                val startOfYear = LocalDate(localDate.year, 1, 1)
                 val endOfYear = LocalDate(localDate.year, 12, 31)
-                (endOfYear.toEpochDays() - localDate.toEpochDays()).coerceAtLeast(0)
+                val rem = (endOfYear.toEpochDays() - localDate.toEpochDays()).coerceAtLeast(0)
+                val total = (endOfYear.toEpochDays() - startOfYear.toEpochDays() + 1).coerceAtLeast(1)
+                rem to total
             }
         }
-    } else null
+    }
+
+    // T43: Pace calculation
+    val elapsedDays = (totalPeriodDays - daysRemaining).coerceAtLeast(1)
+    val expectedSpend = budget.amount * (elapsedDays.toDouble() / totalPeriodDays.toDouble())
+    val paceDelta = status.spent - expectedSpend
+    val paceTolerance = budget.amount * 0.05
+    val (paceText, paceColor) = when {
+        paceDelta > paceTolerance -> stringResource(
+            Res.string.budget_pace_over,
+            formatCurrency(paceDelta, includeSymbol = true),
+            daysRemaining
+        ) to DangerRed
+        paceDelta < -paceTolerance -> stringResource(
+            Res.string.budget_pace_ahead,
+            formatCurrency(-paceDelta, includeSymbol = true),
+            daysRemaining
+        ) to AccentEmerald
+        else -> stringResource(Res.string.budget_pace_on_pace, daysRemaining) to AccentEmerald
+    }
+
+    // T44: Goal-gradient caption
+    val gradientCaption = when {
+        status.percentUsed >= 100f -> stringResource(
+            Res.string.budget_goal_over_by,
+            formatCurrency(abs(status.remaining), includeSymbol = true)
+        )
+        status.percentUsed >= 80f -> stringResource(
+            Res.string.budget_goal_left_days,
+            formatCurrency(status.remaining, includeSymbol = true),
+            daysRemaining
+        )
+        status.percentUsed >= 50f -> "${formatCurrency(status.remaining, includeSymbol = true)} left"
+        else -> stringResource(Res.string.budget_goal_steady)
+    }
 
     Card(
         modifier = modifier
@@ -166,12 +217,25 @@ fun BudgetCard(
                     )
                 }
 
-                Text(
-                    text = "${formatCurrency(status.spent, includeSymbol = true)} / ${formatCurrency(budget.amount, includeSymbol = true)}",
-                    style = if (isGlobal) CashBuddyTypography.titleLarge else CashBuddyTypography.titleMedium,
-                    fontWeight = if (isGlobal) FontWeight.Bold else FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${formatCurrency(status.spent, includeSymbol = true)} / ${formatCurrency(budget.amount, includeSymbol = true)}",
+                        style = if (isGlobal) CashBuddyTypography.titleLarge else CashBuddyTypography.titleMedium,
+                        fontWeight = if (isGlobal) FontWeight.Bold else FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    IconButton(
+                        onClick = onLongClick,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(Res.string.budget_edit_action),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -209,15 +273,20 @@ fun BudgetCard(
                     )
                 }
 
-                if (daysRemaining != null) {
-                    Text(
-                        text = "$daysRemaining days left",
-                        style = CashBuddyTypography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                Text(
+                    text = paceText,
+                    style = CashBuddyTypography.bodySmall,
+                    color = paceColor,
+                    fontWeight = FontWeight.Medium
+                )
             }
+
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "$gradientCaption · $daysRemaining days left",
+                style = CashBuddyTypography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarDuration
@@ -42,6 +44,8 @@ import cashbuddy.shared.generated.resources.upi_ref_detected
 import org.jetbrains.compose.resources.getString
 import com.cashbuddy.domain.model.UserSettings
 import com.cashbuddy.domain.repository.SettingsRepository
+import com.cashbuddy.presentation.accounts.AccountsScreen
+import com.cashbuddy.presentation.accounts.AccountsViewModel
 import com.cashbuddy.presentation.addtransaction.AddTransactionScreen
 import com.cashbuddy.presentation.addtransaction.AddTransactionViewModel
 import com.cashbuddy.presentation.budget.BudgetDrilldownScreen
@@ -68,6 +72,8 @@ import com.cashbuddy.presentation.transactions.TransactionDetailScreen
 import com.cashbuddy.presentation.transactions.TransactionDetailViewModel
 import com.cashbuddy.presentation.transactions.TransactionListScreen
 import com.cashbuddy.presentation.transactions.TransactionListViewModel
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -88,7 +94,11 @@ fun CashBuddyApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val settingsRepository: SettingsRepository = koinInject()
+    val transactionRepository: com.cashbuddy.domain.repository.TransactionRepository = koinInject()
     val userSettings by settingsRepository.getSettings().collectAsStateWithLifecycle(initialValue = UserSettings())
+    val pendingReviewCount by remember(transactionRepository) {
+        transactionRepository.getPending().map { it.size }
+    }.collectAsStateWithLifecycle(initialValue = 0)
     val diagnosticsProvider: com.cashbuddy.platform.PlatformDiagnosticsProvider = koinInject()
     var showDiagnosticSheet by remember { mutableStateOf(false) }
     val diagnosticSheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -147,9 +157,13 @@ fun CashBuddyApp(
         }
     }
 
+    val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
     Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .let { if (isTopLevelDestination) it.nestedScroll(topBarScrollBehavior.nestedScrollConnection) else it },
             contentWindowInsets = if (isTopLevelDestination) {
                 WindowInsets.statusBars
             } else {
@@ -184,7 +198,8 @@ fun CashBuddyApp(
                             navController.navigate(ScreenRoute.Settings) {
                                 launchSingleTop = true
                             }
-                        }
+                        },
+                        scrollBehavior = topBarScrollBehavior
                     )
                 }
             }
@@ -219,6 +234,30 @@ fun CashBuddyApp(
                     },
                     onNavigateToBudgets = {
                         navController.navigate(ScreenRoute.Budgets) { launchSingleTop = true }
+                    },
+                    onNavigateToAccounts = {
+                        navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
+                    },
+                    onNavigateToAccountTransactions = { accountId ->
+                        navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateToSettings = {
+                        navController.navigate(ScreenRoute.Settings) { launchSingleTop = true }
+                    }
+                )
+            }
+
+            composable<ScreenRoute.Accounts> {
+                val accountsViewModel: AccountsViewModel = koinViewModel()
+                AccountsScreen(
+                    viewModel = accountsViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToAccountTransactions = { accountId ->
+                        navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
@@ -239,14 +278,16 @@ fun CashBuddyApp(
                         route.initialType != null ||
                         route.initialPeriod != null ||
                         route.initialStartMillis != null ||
-                        route.initialEndMillis != null
+                        route.initialEndMillis != null ||
+                        route.initialAccountId != null
                     ) {
                         listViewModel.applyInitialFilters(
                             categoryId = route.initialCategoryId,
                             typeName = route.initialType,
                             periodName = route.initialPeriod,
                             startMillis = route.initialStartMillis,
-                            endMillis = route.initialEndMillis
+                            endMillis = route.initialEndMillis,
+                            accountId = route.initialAccountId
                         )
                     }
                 }
@@ -289,6 +330,14 @@ fun CashBuddyApp(
                     },
                     onNavigateToBudgets = {
                         navController.navigate(ScreenRoute.Budgets) { launchSingleTop = true }
+                    },
+                    onNavigateToAccounts = {
+                        navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
+                    },
+                    onNavigateToAccountHistory = { accountId ->
+                        navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
@@ -336,10 +385,32 @@ fun CashBuddyApp(
                     onNavigateToManageCategories = {
                         navController.navigate(ScreenRoute.ManageCategories) { launchSingleTop = true }
                     },
+                    onNavigateToAccounts = {
+                        navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
+                    },
                     onNavigateToDebugLog = {
                         navController.navigate(ScreenRoute.DebugLog) { launchSingleTop = true }
                     },
+                    onReplayOnboarding = {
+                        navController.navigate(ScreenRoute.Onboarding) { launchSingleTop = true }
+                    },
                     onOpenNotificationSettings = onOpenNotificationSettings
+                )
+            }
+
+            composable<ScreenRoute.Onboarding> {
+                val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+                com.cashbuddy.presentation.onboarding.OnboardingTourScreen(
+                    initialWorkspaceName = userSettings.customAppName,
+                    onWorkspaceNameSave = { newName ->
+                        coroutineScope.launch {
+                            settingsRepository.setCustomAppName(newName)
+                        }
+                    },
+                    onEnableNotifications = onOpenNotificationSettings,
+                    onFinishToHome = {
+                        navController.popBackStack(ScreenRoute.Home, inclusive = false)
+                    }
                 )
             }
 
@@ -415,6 +486,7 @@ fun CashBuddyApp(
             CashBuddyBottomBar(
                 currentRoute = currentRouteStr,
                 navOrder = userSettings.navOrder,
+                pendingReviewCount = pendingReviewCount,
                 onNavigateToHome = { navigateTopLevel(ScreenRoute.Home) },
                 onNavigateToStats = { navigateTopLevel(ScreenRoute.Stats) },
                 onNavigateToTransactions = { navigateTopLevel(ScreenRoute.Transactions()) },

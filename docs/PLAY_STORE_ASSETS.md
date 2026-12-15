@@ -1,43 +1,38 @@
-# PaisaPal — Google Play Store Metadata & Compliance Assets
+# CashBuddy — Google Play Store Metadata & Compliance Assets
 
 ## 1. Store Listing Information
 
 ### 1.1 App Title & Tagline
-- **Title (30 chars)**: `PaisaPal: Offline Money Track`
-- **Short Description (80 chars)**: `Auto-track expenses from payment notifications. 100% offline, zero SMS, no ads.`
+- **Title (30 chars)**: `CashBuddy: Offline UPI Tracker`
+- **Short Description (80 chars)**: `Offline UPI & bank expense tracker. Auto-log alerts, zero SMS, no internet.`
 
 ### 1.2 Full Description (up to 4000 chars)
 ```text
-Take complete control of your personal finances with PaisaPal — the privacy-first money manager that automatically tracks your expenses and bank balances without sacrificing your personal data.
+CashBuddy is a 100% offline UPI and bank expense tracker for Android. Automatically log debits, credits, and card spends from payment notifications with zero internet permission, zero SMS access, and AES-256 SQLCipher encryption on your device.
 
-🔒 100% OFFLINE & ZERO INTERNET PERMISSION
-Unlike other finance apps that upload your sensitive bank data to cloud servers, PaisaPal works completely offline. The app does not request or possess the Android INTERNET permission. Your financial records never leave your phone.
+100% OFFLINE & ZERO INTERNET PERMISSION
+Unlike cloud finance apps that upload your banking history, CashBuddy works completely offline. The app never requests the Android INTERNET permission—your financial records stay strictly on your phone.
 
-🚫 ZERO SMS ACCESS
-PaisaPal does NOT read your SMS inbox. Instead, it securely listens to incoming payment and banking notification alerts via Android's official Notification Access Service. Personal texts and private messages remain completely untouched.
+ZERO SMS ACCESS
+CashBuddy never reads your SMS inbox. It listens only to incoming payment and bank notifications via Android's Notification Access Service, leaving personal texts and OTPs untouched.
 
-⚡ AUTOMATIC EXPENSE TRACKING
-PaisaPal instantly recognizes transactions from your favorite Indian UPI and banking apps:
-• Google Pay, PhonePe, Paytm, CRED, BHIM UPI
-• HDFC, ICICI, SBI, Axis, Kotak, IDFC First, and 40+ banks
-• Detects debits, credits, merchants, and categories automatically
+AUTOMATIC UPI & BANK EXPENSE TRACKING
+• Supports Indian UPI apps and bank/card alerts (Google Pay, PhonePe, Paytm, CRED, BHIM, HDFC, SBI, ICICI, Axis, Kotak, and more)
+• Extracts amounts, merchants, account digits, and transaction references locally
+• Flags low-confidence or high-value alerts in a Smart Review Inbox before posting
+• Includes offline screenshot OCR (Tesseract4Android) and fast manual entry
 
-🛡️ HARDWARE-GRADE SECURITY
-Your entire financial database is encrypted at rest using AES-256 GCM encryption via SQLCipher, protected by keys stored in your device's hardware-backed Keystore (TEE/StrongBox). Lock your app with fingerprint or biometric face unlock.
+HARDWARE-BACKED SECURITY & BIOMETRIC LOCK
+• Local SQLDelight database encrypted at rest with AES-256 GCM via SQLCipher
+• Encryption keys protected by Android Keystore (TEE/StrongBox)
+• Biometric lock (fingerprint/face) on launch and idle timeout
 
-📥 SMART REVIEW INBOX
-Unsure about a transaction? PaisaPal features an intelligent Review Inbox with confidence scoring. Review, categorize, or modify any payment with a single swipe. High-value transactions always prompt for your approval.
+BUDGETS, ANALYTICS & LOCAL EXPORT
+• Monthly spending trends, category breakdowns, and recurring bill tracking
+• Multi-account and wallet balance management
+• Export your ledger anytime to CSV or Excel with zero cloud lock-in
 
-📊 BEAUTIFUL INSIGHTS & BUDGETS
-• Visual monthly spending graphs and category breakdowns
-• Set monthly category budgets with timely threshold warnings
-• Track savings goals with progress meters
-• Manage multiple bank accounts and digital wallets in one place
-
-📁 LOCAL EXPORT & BACKUP
-Export your complete ledger anytime into CSV or Excel files, or create encrypted local backups with zero cloud lock-in.
-
-PaisaPal is proudly ad-free, subscription-free, and dedicated to your financial sovereignty.
+Ad-free, subscription-free, and built for complete financial privacy.
 ```
 
 ---
@@ -72,9 +67,9 @@ PaisaPal is proudly ad-free, subscription-free, and dedicated to your financial 
 - **Justification**: Trader status declared in accordance with EU/UK Digital Services Act (DSA) requirements. Verified trader contact details are displayed on the Google Play Store listing for users in the EEA and UK.
 
 ### 4.2 Legal URLs & Links
-- **Terms of Service URL**: `https://l1khith.github.io/CashBuddy/#3-terms-of-service`
-- **Privacy Policy URL**: `https://l1khith.github.io/CashBuddy/#2-privacy-policy`
-- **Official App Website**: `https://l1khith.github.io/CashBuddy`
+- **Terms of Service URL**: `https://l1khith.github.io/CashBuddy/#terms`
+- **Privacy Policy URL**: `https://l1khith.github.io/CashBuddy/#privacy`
+- **Official App Website**: `https://l1khith.github.io/CashBuddy/`
 - **Support & Developer Contact**: `likid2d21@gmail.com`
 
 ### 4.3 Production Release Details

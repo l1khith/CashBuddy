@@ -29,7 +29,8 @@ class TransactionPager(
         endTime: Long? = null,
         minAmount: Double? = null,
         maxAmount: Double? = null,
-        limit: Long = pageSize
+        limit: Long = pageSize,
+        accountId: Long? = null
     ): List<Transaction> {
         if (isEndReached) return emptyList()
 
@@ -43,7 +44,8 @@ class TransactionPager(
             maxAmount = maxAmount,
             cursorTimestamp = cursorTimestamp,
             cursorId = cursorId,
-            limit = limit
+            limit = limit,
+            accountId = accountId
         )
         return applyPageResult(results, limit)
     }
@@ -60,7 +62,8 @@ class TransactionPager(
         endTime: Long? = null,
         minAmount: Double? = null,
         maxAmount: Double? = null,
-        currentCount: Int = pageSize.toInt()
+        currentCount: Int = pageSize.toInt(),
+        accountId: Long? = null
     ): List<Transaction> {
         reset()
         val limit = maxOf(pageSize, currentCount.toLong())
@@ -74,7 +77,8 @@ class TransactionPager(
             maxAmount = maxAmount,
             cursorTimestamp = null,
             cursorId = null,
-            limit = limit
+            limit = limit,
+            accountId = accountId
         )
         return applyPageResult(results, limit)
     }
