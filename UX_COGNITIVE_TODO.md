@@ -127,7 +127,7 @@ All 16 principles (Pass I: Cross-Modal, Habituation, Predictive, Occupied Time, 
 | T65 | First captures | 400–600 ms staged parse sequence ("Reading notification → Found ₹240 at Swiggy → Matched HDFC → Categorised Food & Dining → Done on-device"), expandable, once per source | Makes invisible labour visible = trust/competence | |
 | [x] T66 | Personalization | Show three training phases with counts + completion summary ("760 analysed, 9 rules learned, 14 corrections reinforced") | Wait communicates competence, not just duration | |
 | [x] T67 | Stats / Budget alerts | Small "on-device provenance" line ("Calculated locally from 128 transactions") | Proves privacy value at moment of delivery | |
-| [x] T68 | Review / Log | Subtle collapsed inline "Duplicate detected — skipped" entry | Shows duplicate-check labour; users know app is working | |
+| T68 | Review / Log | Subtle collapsed inline "Duplicate detected — skipped" entry | Shows duplicate-check labour; users know app is working | **Removed per user request** |
 | [x] T69 | Settings → Security | Promote "Processing & privacy" pipeline explainer (plain-language) from Debug Log; keep raw logs under Developer | Turns buried diagnostics into a trust feature | |
 
 ---

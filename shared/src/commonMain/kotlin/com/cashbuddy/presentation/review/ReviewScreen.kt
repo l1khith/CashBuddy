@@ -45,8 +45,6 @@ import cashbuddy.shared.generated.resources.cd_back
 import cashbuddy.shared.generated.resources.review_action_undo
 import cashbuddy.shared.generated.resources.review_almost_there
 import cashbuddy.shared.generated.resources.review_discarded_undo
-import cashbuddy.shared.generated.resources.review_duplicate_skipped_detail
-import cashbuddy.shared.generated.resources.review_duplicate_skipped_summary
 import cashbuddy.shared.generated.resources.review_more_count
 import cashbuddy.shared.generated.resources.review_ocr_dismiss
 import cashbuddy.shared.generated.resources.review_ocr_failed_title
@@ -611,48 +609,6 @@ fun ReviewScreen(
                             onPaymentMethodChange = { method -> onPaymentMethodChangeTx(tx.id, method) },
                             onLoanStatusChange = { isLoan -> onLoanStatusChangeTx(tx.id, isLoan) }
                         )
-                    }
-                }
-
-                // T68: Subtle collapsed inline duplicate-check provenance entry
-                item(key = "duplicate_check_provenance") {
-                    var duplicateExpanded by remember { mutableStateOf(false) }
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { duplicateExpanded = !duplicateExpanded },
-                        shape = RadiusMedium,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                        )
-                    ) {
-                        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.review_duplicate_skipped_summary),
-                                    style = CashBuddyTypography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Icon(
-                                    imageVector = if (duplicateExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                            if (duplicateExpanded) {
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = stringResource(Res.string.review_duplicate_skipped_detail),
-                                    style = CashBuddyTypography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
                     }
                 }
             }
