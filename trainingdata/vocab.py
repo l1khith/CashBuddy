@@ -25,31 +25,47 @@ class Merchant(NamedTuple):
     type: str
 
 
+# --- Shared notification packages ------------------------------------------------
+# Real bank SMS / card / ATM alerts arrive through the default SMS app, not through
+# the bank's own package. Gmail groups every alert email under com.google.android.gm.
+SMS_PACKAGE = "com.google.android.apps.messaging"
+GMAIL_PACKAGE = "com.google.android.gm"
+WHATSAPP_PACKAGE = "com.whatsapp"
+
+# Fictional account addresses used only to reproduce Gmail's
+# "<account> · <subject>" notification title shape without real user data.
+GMAIL_ACCOUNTS = [
+    "cashbuddy.demo@gmail.com",
+    "paisapal.user@gmail.com",
+    "demo.tracker@gmail.com",
+    "offline.budget@gmail.com",
+]
+
 BANKS = [
-    Bank("HDFC Bank", "HDFC", "com.snapwork.hdfc", "VK-HDFCBK"),
-    Bank("State Bank of India", "SBI", "com.sbi.lotusintouch", "AD-SBIINB"),
-    Bank("ICICI Bank", "ICICI", "com.icicibank.mobilebanking", "VM-ICICICB"),
+    Bank("HDFC Bank", "HDFC", "com.snapwork.hdfc", "AD-HDFCBK"),
+    Bank("State Bank of India", "SBI", "com.sbi.lotusintouch", "VK-SBIINB"),
+    Bank("ICICI Bank", "ICICI", "com.icicibank.mobilebanking", "JM-ICICICB"),
     Bank("Axis Bank", "AXIS", "com.axis.mobile", "AD-AXISBK"),
-    Bank("Kotak Mahindra Bank", "KOTAK", "com.kotak.mobilebanking", "VK-KOTAKBK"),
-    Bank("Union Bank of India", "UNION", "com.unionbankofindia.unionmobile", "AD-UNIONBK"),
-    Bank("Punjab National Bank", "PNB", "com.pnb.mobilebanking", "VM-PNBBK"),
-    Bank("Bank of Baroda", "BOB", "com.bankofbaroda.mconnect", "AD-BARODABK"),
-    Bank("Canara Bank", "CANARA", "com.canarabank.mobility", "VK-CANBK"),
-    Bank("IDFC FIRST Bank", "IDFC", "com.idfcfirstbank.retail", "AD-IDFCBK"),
-    Bank("Yes Bank", "YES", "com.yesbank.mobile", "VM-YESBK"),
-    Bank("IndusInd Bank", "INDUSIND", "com.indusind.mobilebanking", "AD-INDUSBK"),
-    Bank("Federal Bank", "FEDERAL", "com.fedmobile", "VK-FEDBK"),
-    Bank("AU Small Finance Bank", "AU", "com.aubank.in", "AD-AUBK"),
-    Bank("RBL Bank", "RBL", "com.rbl.mobilebanking", "VM-RBLBK"),
-    Bank("Indian Bank", "INDIAN", "com.indianbank.mobilebanking", "AD-INDNBK"),
-    Bank("Bank of India", "BOI", "com.bankofindia.mobile", "VK-BOIBK"),
-    Bank("Central Bank of India", "CENTRAL", "com.centralbank.mobilebanking", "AD-CENBK"),
-    Bank("South Indian Bank", "SIB", "com.sib.mobile", "VM-SIBBK"),
-    Bank("Karur Vysya Bank", "KVB", "com.kvb.mobilebanking", "AD-KVBBK"),
-    Bank("Bandhan Bank", "BANDHAN", "com.bandhan.mobilebanking", "VK-BANDBK"),
-    Bank("DBS Bank India", "DBS", "com.dbs.in.mobilebanking", "AD-DBSBK"),
-    Bank("HSBC India", "HSBC", "com.hsbc.mobilebanking", "VM-HSBCBK"),
-    Bank("Standard Chartered", "SC", "com.sc.mobilebanking", "AD-SCBANK"),
+    Bank("Kotak Mahindra Bank", "KOTAK", "com.kotak.mobilebanking", "VK-KOTAKB"),
+    Bank("Union Bank of India", "UNION", "com.unionbankofindia.unionmobile", "JK-UNIONB-S"),
+    Bank("Punjab National Bank", "PNB", "com.pnb.mobilebanking", "AD-PNBBK"),
+    Bank("Bank of Baroda", "BOB", "com.bankofbaroda.mconnect", "VK-BARODABK"),
+    Bank("Canara Bank", "CANARA", "com.canarabank.mobility", "AD-CANBK"),
+    Bank("IDFC FIRST Bank", "IDFC", "com.idfcfirstbank.retail", "VK-IDFCBK"),
+    Bank("Yes Bank", "YES", "com.yesbank.mobile", "AD-YESBK"),
+    Bank("IndusInd Bank", "INDUSIND", "com.indusind.mobilebanking", "VM-INDUSBK"),
+    Bank("Federal Bank", "FEDERAL", "com.fedmobile", "AD-FEDBK"),
+    Bank("AU Small Finance Bank", "AU", "com.aubank.in", "VK-AUBK"),
+    Bank("RBL Bank", "RBL", "com.rbl.mobilebanking", "AD-RBLBK"),
+    Bank("Indian Bank", "INDIAN", "com.indianbank.mobilebanking", "VM-INDNBK"),
+    Bank("Bank of India", "BOI", "com.bankofindia.mobile", "AD-BOIBK"),
+    Bank("Central Bank of India", "CENTRAL", "com.centralbank.mobilebanking", "VK-CENBK"),
+    Bank("South Indian Bank", "SIB", "com.sib.mobile", "AD-SIBBK"),
+    Bank("Karur Vysya Bank", "KVB", "com.kvb.mobilebanking", "VM-KVBBK"),
+    Bank("Bandhan Bank", "BANDHAN", "com.bandhan.mobilebanking", "AD-BANDBK"),
+    Bank("DBS Bank India", "DBS", "com.dbs.in.mobilebanking", "VK-DBSBK"),
+    Bank("HSBC India", "HSBC", "com.hsbc.mobilebanking", "AD-HSBCBK"),
+    Bank("Standard Chartered", "SC", "com.sc.mobilebanking", "VM-SCBK"),
 ]
 
 UPI_APPS = [
@@ -112,6 +128,14 @@ MERCHANT_APPS = [
     App("Ola", "com.olacabs.customer", "travel"),
     App("Flipkart", "com.flipkart.android", "shopping"),
     App("Myntra", "com.myntra.android", "shopping"),
+]
+
+RIDE_APPS = [
+    App("Rapido", "com.rapido.passenger", "travel"),
+]
+
+TELECOM_APPS = [
+    App("MyJio", "com.jio.myjio", "telecom"),
 ]
 
 MERCHANT_TABLE: dict[str, list[tuple[str, str]]] = {
@@ -292,6 +316,10 @@ CHAT_PREVIEWS_PLAIN = [
     "Changed the group name", "See you tomorrow", "Thanks!", "Good morning",
     "Where are you?", "Call me when free", "This is hilarious", "Did you see the match?",
     "Lunch at 1?", "On my way",
+    # WhatsApp media placeholders (real notification text, not transaction previews)
+    "📷 Sent a photo", "📷 Sent 2 photos", "📷 Sent 3 photos", "📷 Sent 4 photos",
+    "🎥 Sent a video", "🎥 Sent a video (0:28)", "👾 Sent a GIF",
+    "📎 Sent a document", "🎤 Sent a voice message",
 ]
 
 CHAT_SENDERS = [

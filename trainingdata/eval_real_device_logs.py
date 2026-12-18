@@ -25,7 +25,14 @@ def load_gate_model(weights_path: Path, ngrams_path: Path):
     with weights_path.open("r", encoding="utf-8") as f:
         weights = json.load(f)
 
-    base_logit = weights["intercept"] + weights["bias_adjust"]
+    # Kotlin GateModel parity: baseLogit = priorLogit + biasAdjust == intercept.
+    # `bias_adjust` is already folded into `intercept` by the trainer; adding both
+    # double-counts the trained intercept and shifts every score upward.
+    prior_logit = math.log(weights["prior"] / (1.0 - weights["prior"]))
+    assert abs(prior_logit + weights["bias_adjust"] - weights["intercept"]) < 1e-4, (
+        "prior/bias/intercept are inconsistent"
+    )
+    base_logit = weights["intercept"]
     scale = weights["ngrams"]["scale"]
     buckets = weights["ngrams"]["buckets"]
     mask = buckets - 1

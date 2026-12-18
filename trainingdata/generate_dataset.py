@@ -34,10 +34,10 @@ from templates_pos import POSITIVE_TEMPLATES, TEMPLATE_VERSION as POS_VERSION  #
 from vocab import (  # noqa: E402
     ALL_CATEGORIES, BANKS, CHAT_PEOPLE, CHAT_PREVIEWS_FINANCIAL,
     CHAT_PREVIEWS_PLAIN, CHAT_SENDERS, CITIES, EXPENSE_CATEGORIES,
-    GENERIC_APPS, HEADLINES, INCOME_CATEGORIES, INSTAGRAM_USERS, MERCHANT_TABLE,
-    PEOPLE, SOCIAL_APPS, SONGS, ARTISTS, SUBJECTS, UPI_APPS, WALLET_APPS,
-    MERCHANT_APPS,
-    build_merchants,
+    GMAIL_ACCOUNTS, GMAIL_PACKAGE, GENERIC_APPS, HEADLINES, INCOME_CATEGORIES,
+    INSTAGRAM_USERS, MERCHANT_TABLE, SMS_PACKAGE, SOCIAL_APPS,
+    SONGS, ARTISTS, SUBJECTS, UPI_APPS, WALLET_APPS, WHATSAPP_PACKAGE,
+    MERCHANT_APPS, PEOPLE, build_merchants,
 )
 
 DATASET_VERSION = "1.0.0"
@@ -65,6 +65,95 @@ NEG_WEIGHTS = {
     "MANDATE": 400,
     "REWARD": 300,
 }
+
+# Real transaction streams are not category-uniform: food/transport/shopping dominate,
+# while investment returns and gifts are occasional. Weights sum to 100.
+CATEGORY_WEIGHTS = {
+    "Food & Dining": 18,
+    "Transportation": 12,
+    "Shopping": 14,
+    "Bills & Utilities": 10,
+    "Entertainment": 6,
+    "Healthcare": 5,
+    "Education": 4,
+    "Housing": 7,
+    "Insurance": 3,
+    "Investments": 5,
+    "Salary": 4,
+    "Refund": 2,
+    "Gift": 2,
+    "Investment Returns": 2,
+    "Uncategorized": 6,
+}
+
+# Group-level holdout: every template variant of a family / negative type lives in
+# exactly one split. This is deliberately stronger than the old row-by-row split,
+# which let sibling wording variants leak between train and test.
+POSITIVE_FAMILY_SPLIT = {
+    # train: keep broad real-world SMS / UPI / app / merchant coverage in the fit split.
+    "atm": "train",
+    "autopay": "train",
+    "bank_app": "train",
+    "bank_debit": "train",
+    "bill": "train",
+    "charges": "train",
+    "email_alert": "train",
+    "gift": "train",
+    "merchant_app": "train",
+    "messaging": "train",
+    "refund": "train",
+    "ride_receipt": "train",
+    "salary": "train",
+    "transfer": "train",
+    "upi_in": "train",
+    "upi_notif": "train",
+    "upi_p2p": "train",
+    # val: whole unseen families, including a Gmail receipt family.
+    "bank_credit": "val",
+    "email_receipt": "val",
+    "upi_p2m": "val",
+    "wallet": "val",
+    # test: whole unseen families, including Gmail credit alerts and Hinglish.
+    "card": "test",
+    "chat_receipt": "test",
+    "email_credit": "test",
+    "hinglish": "test",
+    "invret": "test",
+    "ocr": "test",
+}
+
+NEGATIVE_TYPE_SPLIT = {
+    # train: real high-volume failure modes, including delivery/order noise that
+    # otherwise collides with merchant-app payment receipts.
+    "PROMO": "train",
+    "BANK_PROMO": "train",
+    "OTP": "train",
+    "BALANCE_ONLY": "train",
+    "CHAT_SUMMARY": "train",
+    "SOCIAL": "train",
+    "NEWS_JOB": "train",
+    "FAILED_TXN": "train",
+    "ORDER_STATUS": "train",
+    "REWARD": "train",
+    # val: STATEMENT carries the held-out Gmail statement-noise negatives.
+    "STATEMENT": "val",
+    "COLLECT_REQUEST": "val",
+    "MANDATE": "val",
+    # test
+    "CREDIT_SCORE": "test",
+    "GENERIC": "test",
+    "PENDING_TXN": "test",
+    "REVERSED": "test",
+}
+
+# Broadcast-style noise naturally repeats verbatim in real inboxes / promo streams.
+BROADCAST_NEG_TYPES = {
+    "PROMO", "BANK_PROMO", "SOCIAL", "NEWS_JOB", "GENERIC", "REWARD",
+}
+BROADCAST_DUP_PROB = 0.08
+
+MIN_TEMPLATES_PER_SLICE = 3
+MIN_ROWS_PER_SLICE = 100
 
 BUREAUS = ["CIBIL", "Experian", "Equifax", "CRIF"]
 ROLES = [
@@ -109,29 +198,27 @@ def allocate(total: int, weights: dict[str, float]) -> dict[str, int]:
 
 def split_templates(templates: list[dict], group_key: str,
                     rng: random.Random) -> dict[str, list[dict]]:
+    """Assign each template family / negative type wholly to one split."""
     groups: dict[str, list[dict]] = defaultdict(list)
     for t in templates:
         groups[t[group_key]].append(t)
+    mapping = POSITIVE_FAMILY_SPLIT if group_key == "family" else NEGATIVE_TYPE_SPLIT
+    unknown = sorted(set(groups) - set(mapping))
+    missing = sorted(set(mapping) - set(groups))
+    if unknown or missing:
+        raise ValueError(
+            f"incomplete {group_key} split map: unknown={unknown} missing={missing}")
     out: dict[str, list[dict]] = {s: [] for s in SPLITS}
     for group in sorted(groups):
         items = groups[group][:]
-        rng.shuffle(items)
-        n = len(items)
-        if n < 3:
-            raise ValueError(f"template group {group!r} needs >=3 variants, got {n}")
-        n_val = max(1, int(n * 0.15 + 0.5))
-        n_test = max(1, int(n * 0.15 + 0.5))
-        while n_val + n_test >= n:
-            if n_val >= n_test and n_val > 1:
-                n_val -= 1
-            elif n_test > 1:
-                n_test -= 1
-            else:
-                raise ValueError(f"cannot split group {group!r} with n={n}")
-        n_train = n - n_val - n_test
-        out["train"].extend(items[:n_train])
-        out["val"].extend(items[n_train:n_train + n_val])
-        out["test"].extend(items[n_train + n_val:])
+        if len(items) < MIN_TEMPLATES_PER_SLICE:
+            raise ValueError(
+                f"template slice {group!r} has {len(items)} templates; "
+                f"need >= {MIN_TEMPLATES_PER_SLICE}")
+        split = mapping[group]
+        out[split].extend(items)
+    for split in SPLITS:
+        rng.shuffle(out[split])
     return out
 
 
@@ -243,44 +330,57 @@ class Builder:
             raw = "".join(chars)
         return raw
 
-    def _source(self, source: str, bank, app) -> dict:
+    def _source(self, source: str, bank, app, template: dict | None = None,
+                slots: dict | None = None) -> dict:
         rng = self.rng
-        if source == "bank_sms":
-            return dict(source_type="BANK_SMS", package_name=bank.package,
-                        sender_id=bank.sender, title=None, bank=bank.name)
+        slots = slots or {}
+        tpl_title = (template or {}).get("title")
+
+        def rendered_title(default=None):
+            if tpl_title:
+                return tpl_title.format(**slots)
+            if isinstance(default, str) and "{" in default:
+                return default.format(**slots)
+            return default
+
+        if source in ("bank_sms", "bank_promo"):
+            # SMS arrives through the default SMS app; the flattened notification
+            # title is the DLT sender ID, exactly like the device listener output.
+            return dict(source_type="BANK_SMS", package_name=SMS_PACKAGE,
+                        sender_id=bank.sender, title=bank.sender, bank=bank.name)
         if source == "bank_app":
             return dict(source_type="BANK_APP", package_name=bank.package,
                         sender_id=None, bank=bank.name,
-                        title=rng.choice(["Transaction Alert", "Payment Alert",
-                                          "Account Alert", "Card Alert"]))
-        if source == "bank_promo":
-            return dict(source_type="BANK_SMS", package_name=bank.package,
-                        sender_id=bank.sender, title=None, bank=bank.name)
+                        title=rendered_title(rng.choice([
+                            "Transaction Alert", "Payment Alert",
+                            "Account Alert", "Card Alert"])))
         if source == "card":
-            return dict(source_type="CARD_ALERT", package_name=bank.package,
-                        sender_id=bank.sender, title="Card Alert", bank=bank.name)
+            return dict(source_type="CARD_ALERT", package_name=SMS_PACKAGE,
+                        sender_id=bank.sender, title=bank.sender, bank=bank.name)
         if source == "atm":
-            return dict(source_type="ATM", package_name=bank.package,
-                        sender_id=bank.sender, title=None, bank=bank.name)
+            return dict(source_type="ATM", package_name=SMS_PACKAGE,
+                        sender_id=bank.sender, title=bank.sender, bank=bank.name)
         if source == "upi":
             return dict(source_type="UPI_APP", package_name=app.package,
-                        sender_id=None, title=app.name, bank=bank.name)
+                        sender_id=None, title=rendered_title(app.name), bank=bank.name)
         if source == "merchant_app":
             return dict(source_type="APP_NOTIFICATION", package_name=app.package,
-                        sender_id=None, title=app.name, bank=None)
+                        sender_id=None, title=rendered_title(app.name), bank=None)
         if source == "wallet":
             return dict(source_type="WALLET", package_name=app.package,
-                        sender_id=None, title=app.name, bank=bank.name)
+                        sender_id=None, title=rendered_title(app.name), bank=bank.name)
         if source == "screenshot":
             return dict(source_type="SCREENSHOT", package_name=app.package,
                         sender_id=None, title=None, bank=bank.name)
         if source == "messaging":
             return dict(source_type="MESSAGING_FORWARD",
-                        package_name="com.whatsapp", sender_id=None,
-                        title="WhatsApp", bank=bank.name)
+                        package_name=WHATSAPP_PACKAGE, sender_id=None,
+                        title=rendered_title(slots.get("sender")),
+                        bank=bank.name)
         if source == "chat":
-            return dict(source_type="MESSAGING", package_name="com.whatsapp",
-                        sender_id=None, title="WhatsApp", bank=None)
+            return dict(source_type="MESSAGING", package_name=WHATSAPP_PACKAGE,
+                        sender_id=None, title=rendered_title(slots.get("sender")),
+                        bank=None)
         if source == "social":
             return dict(source_type="APP_NOTIFICATION", package_name=app.package,
                         sender_id=None, title=app.name, bank=None)
@@ -289,8 +389,11 @@ class Builder:
                         package_name="com.linkedin.android", sender_id=None,
                         title="LinkedIn", bank=None)
         if source == "email":
-            return dict(source_type="EMAIL", package_name="com.google.android.gm",
-                        sender_id=None, title="Gmail", bank=None)
+            # Gmail flattening: "<account> · <subject>" as title, body as text.
+            return dict(source_type="EMAIL", package_name=GMAIL_PACKAGE,
+                        sender_id=None,
+                        title=rendered_title(f"{slots.get('gmail', '')} · {slots.get('subject', 'Notification')}"),
+                        bank=None)
         if source == "generic":
             return dict(source_type="APP_NOTIFICATION", package_name=app.package,
                         sender_id=None, title=app.name, bank=None)
@@ -320,10 +423,13 @@ class Builder:
                   else rng.choice(self.people))
         city = rng.choice(CITIES)
         fmt = template["fmt"]
+        title_fmt = template.get("title") or ""
+        combined_fmt = fmt + " " + title_fmt
         slots = dict(
             bank=bank.name, bank_short=bank.short, bank_sender=bank.sender,
             acct=acct, amt=amt_text, bal=bal_text, limit=limit_text,
             min=min_text, utr=utr, ref=utr, otp=make_otp(rng),
+            gmail=rng.choice(GMAIL_ACCOUNTS),
             phone6=make_safe_phone(rng), date=date_text(rng, dt),
             date2=long_datetime_text(rng, dt), time=time_text(rng, dt),
             month=month_text(rng, dt), city=city, atm=f"ATM {city}",
@@ -352,7 +458,7 @@ class Builder:
         )
         if template["tid"].startswith("gen_"):
             slots["count"] = rng.randint(1, 99)
-        if "{merchant" not in fmt and "{vpa}" not in fmt and "{person}" not in fmt:
+        if not any(x in combined_fmt for x in ("{merchant", "{vpa}", "{person}")):
             slots["merchant"] = ""
         return dict(slots=slots, acct=acct, balance=bal_num,
                     limit=limit_num, minimum=min_num, city=city)
@@ -363,6 +469,7 @@ class Builder:
                    balance, limit, negative_type: str | None,
                    timestamp: int, is_transaction: bool,
                    distractor=None) -> dict:
+        row_fmt = template["fmt"] + " " + (template.get("title") or "")
         row = {
             "id": self.next_id(),
             "schema_version": SCHEMA_VERSION,
@@ -389,10 +496,10 @@ class Builder:
             "merchant_id": merchant["id"] if merchant else None,
             "merchant_type": merchant["type"] if merchant else None,
             "category": category,
-            "account_last4": acct if ("{acct}" in template["fmt"]) else None,
-            "balance": balance if "{bal}" in template["fmt"] else None,
-            "available_limit": limit if "{limit}" in template["fmt"] else None,
-            "utr": slots["utr"] if ("{utr}" in template["fmt"] or "{ref}" in template["fmt"]) else None,
+            "account_last4": acct if "{acct}" in row_fmt else None,
+            "balance": balance if "{bal}" in row_fmt else None,
+            "available_limit": limit if "{limit}" in row_fmt else None,
+            "utr": slots["utr"] if ("{utr}" in row_fmt or "{ref}" in row_fmt) else None,
             "payment_method": template.get("method"),
             "is_promo": bool(template.get("is_promo", False)),
             "difficulty": template.get("difficulty", "medium"),
@@ -404,7 +511,7 @@ class Builder:
         return row
 
     def _row_merchant(self, template: dict, merchant):
-        fmt = template["fmt"]
+        fmt = template["fmt"] + " " + (template.get("title") or "")
         if any(x in fmt for x in ("{merchant", "{vpa}", "{person}")):
             return merchant
         return None
@@ -413,10 +520,10 @@ class Builder:
         rng = self.rng
         for _ in range(60):
             bank = rng.choice(BANKS)
-            app = rng.choice(UPI_APPS)
-            if template["source"] == "wallet":
+            app = rng.choice(template["apps"]) if template.get("apps") else rng.choice(UPI_APPS)
+            if template["source"] == "wallet" and not template.get("apps"):
                 app = rng.choice(WALLET_APPS)
-            elif template["source"] == "merchant_app":
+            elif template["source"] == "merchant_app" and not template.get("apps"):
                 app = rng.choice(MERCHANT_APPS)
             dt = make_datetime(rng)
             amount, amt_text = make_amount(rng, category, template.get("bounds"))
@@ -429,7 +536,8 @@ class Builder:
             if text in self.used_texts:
                 continue
             self.used_texts.add(text)
-            source = self._source(template["source"], bank, app)
+            source = self._source(template["source"], bank, app,
+                                  template, built["slots"])
             row = self._write_row(
                 text, label="TRANSACTION", template=template,
                 category=category, source_fields=source,
@@ -468,7 +576,9 @@ class Builder:
             app = ctx["app"]
             dt = ctx["dt"]
             amt_text = ctx["amt_text"]
-            if t["source"] == "upi":
+            if t.get("apps"):
+                app = rng.choice(t["apps"])
+            elif t["source"] == "upi":
                 app = rng.choice(UPI_APPS)
             elif t["source"] == "wallet":
                 app = rng.choice(WALLET_APPS)
@@ -481,7 +591,8 @@ class Builder:
             if text in self.used_texts:
                 continue
             self.used_texts.add(text)
-            source = self._source(t["source"], bank, app)
+            source = self._source(t["source"], bank, app,
+                                  t, built["slots"])
             row = self._write_row(
                 text, label="TRANSACTION", template=t, category=category,
                 source_fields=source,
@@ -512,7 +623,9 @@ class Builder:
         for _ in range(80):
             bank = rng.choice(BANKS)
             source = template["source"]
-            if source == "upi":
+            if template.get("apps"):
+                app = rng.choice(template["apps"])
+            elif source == "upi":
                 app = rng.choice(UPI_APPS)
             elif source == "wallet":
                 app = rng.choice(WALLET_APPS)
@@ -538,7 +651,9 @@ class Builder:
             self.used_texts.add(text)
             row = self._write_row(
                 text, label="NOT_TRANSACTION", template=template,
-                category=None, source_fields=self._source(source, bank, app),
+                category=None,
+                source_fields=self._source(source, bank, app,
+                                           template, built["slots"]),
                 merchant=self._row_merchant(template, merchant),
                 amount=None, amt_text=None, slots=built["slots"],
                 acct=built["acct"], balance=built["balance"],
@@ -560,6 +675,30 @@ def summarise(rows: list[dict]) -> dict:
         "by_negative_type": counter("negative_type"),
         "by_difficulty": counter("difficulty"),
     }
+
+
+def verify_slice_minimums(by_split: dict[str, list[dict]]) -> None:
+    for split, rows in by_split.items():
+        pos_slices: dict[str, list[dict]] = defaultdict(list)
+        neg_slices: dict[str, list[dict]] = defaultdict(list)
+        for row in rows:
+            prefix = row["template_id"].rsplit("_", 1)[0]
+            if row["is_transaction"]:
+                pos_slices[prefix].append(row)
+            else:
+                neg_slices[row["negative_type"]].append(row)
+        for prefix, items in pos_slices.items():
+            templates = {r["template_id"] for r in items}
+            if len(templates) < MIN_TEMPLATES_PER_SLICE or len(items) < MIN_ROWS_PER_SLICE:
+                raise RuntimeError(
+                    f"{split} positive slice {prefix}: {len(items)} rows / "
+                    f"{len(templates)} templates below minimum")
+        for ntype, items in neg_slices.items():
+            templates = {r["template_id"] for r in items}
+            if len(templates) < MIN_TEMPLATES_PER_SLICE or len(items) < MIN_ROWS_PER_SLICE:
+                raise RuntimeError(
+                    f"{split} negative slice {ntype}: {len(items)} rows / "
+                    f"{len(templates)} templates below minimum")
 
 
 def write_jsonl(path: Path, rows: list[dict]) -> dict:
@@ -605,24 +744,35 @@ def generate(args) -> dict:
             neg_templates=neg_split[split],
             used_texts=used_texts,
         )
-        cat_counts = allocate(
-            pos_split_counts[split], {c: 1 for c in ALL_CATEGORIES})
-        for category in ALL_CATEGORIES:
-            expected = "CREDIT" if category in INCOME_CATEGORIES else "DEBIT"
-            candidates = [
-                t for t in pos_split[split]
-                if category in t["cats"] and t["txn"] == expected
-            ]
-            if not candidates:
-                raise RuntimeError(
-                    f"no positive template for split={split} category={category}")
-            target = cat_counts[category]
+        slice_groups: dict[str, list[dict]] = defaultdict(list)
+        for template in pos_split[split]:
+            slice_groups[template["tid"].rsplit("_", 1)[0]].append(template)
+        if not slice_groups:
+            raise RuntimeError(f"no positive templates for split={split}")
+        floor = 200
+        if pos_split_counts[split] < floor * len(slice_groups):
+            raise RuntimeError(
+                f"split={split} has {pos_split_counts[split]} positives for "
+                f"{len(slice_groups)} slices; need >= {floor * len(slice_groups)}")
+        slice_weights = {}
+        for prefix, templates in slice_groups.items():
+            cats = {c for t in templates for c in t["cats"]}
+            slice_weights[prefix] = sum(CATEGORY_WEIGHTS.get(c, 1) for c in cats)
+        remaining = pos_split_counts[split] - floor * len(slice_groups)
+        extra = allocate(remaining, slice_weights)
+        for prefix, templates in sorted(slice_groups.items()):
+            target = floor + extra[prefix]
             made = 0
             guard = 0
-            limit = target * 60 + 500
+            limit = target * 80 + 500
             while made < target and guard < limit:
                 guard += 1
-                template = rng.choice(candidates)
+                template = rng.choice(templates)
+                cat_pool = template["cats"]
+                category = rng.choices(
+                    cat_pool,
+                    weights=[CATEGORY_WEIGHTS.get(c, 1) for c in cat_pool],
+                    k=1)[0]
                 row, ctx = b.make_positive(template, category)
                 if row is None:
                     continue
@@ -638,10 +788,12 @@ def generate(args) -> dict:
                         b.rows.append(comp)
                         made += 1
             if made < target:
-                print(f"  ! {split}/{category}: {made}/{target} positives "
+                print(f"  ! {split}/{prefix}: {made}/{target} positives "
                       f"(text collisions)")
 
-        type_counts = allocate(neg_split_counts[split], NEG_WEIGHTS)
+        available_types = sorted(neg_split[split])
+        type_weights = {k: NEG_WEIGHTS[k] for k in available_types}
+        type_counts = allocate(neg_split_counts[split], type_weights)
         for negative_type, target in type_counts.items():
             candidates = neg_split[split].get(negative_type, [])
             if not candidates:
@@ -658,12 +810,27 @@ def generate(args) -> dict:
                     continue
                 b.rows.append(row)
                 made += 1
+                # Promo/broadcast notifications repeat verbatim; keep both copies
+                # linked with an event_group_id inside the same split.
+                if (made < target
+                        and negative_type in BROADCAST_NEG_TYPES
+                        and rng.random() < BROADCAST_DUP_PROB):
+                    clone = dict(row)
+                    clone["id"] = b.next_id()
+                    group = b.next_group()
+                    row["event_group_id"] = group
+                    clone["event_group_id"] = group
+                    clone["duplicate_of"] = row["id"]
+                    b.rows.append(clone)
+                    made += 1
             if made < target:
                 print(f"  ! {split}/{negative_type}: {made}/{target} negatives "
                       f"(text collisions)")
 
         rng.shuffle(b.rows)
         by_split[split] = b.rows
+
+    verify_slice_minimums(by_split)
 
     rows = by_split["train"] + by_split["val"] + by_split["test"]
     positives = [r for r in rows if r["is_transaction"]]
@@ -716,9 +883,14 @@ def generate(args) -> dict:
                 Counter(r["difficulty"] for r in rows).items())),
         },
         "quality": {
-            "unique_texts": len(used_texts),
+            "unique_texts": len(set(r["text"] for r in rows)),
             "duplicate_groups": len({r["event_group_id"] for r in rows if r["event_group_id"]}),
             "duplicate_companions": sum(1 for r in rows if r["duplicate_of"]),
+            "repeated_text_groups": sum(
+                1 for n in Counter(r["text"] for r in rows).values() if n > 1),
+            "broadcast_duplicate_rows": sum(
+                1 for r in rows
+                if r["duplicate_of"] and not r["is_transaction"]),
         },
         "files": files,
     }

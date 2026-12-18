@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from vocab import EXPENSE_CATEGORIES
+from vocab import EXPENSE_CATEGORIES, TELECOM_APPS
 
 TEMPLATE_VERSION = "neg-v1"
 
@@ -14,12 +14,14 @@ def N(tid: str, source: str, fmt: str, *, negative_type: str,
       cats: tuple[str, ...] = EXPENSE_CATEGORIES,
       merchant_kind: str = "merchant", difficulty: str = "hard",
       txn: str | None = None, promo: bool = False,
-      bounds: tuple[float, float] | None = None) -> None:
+      bounds: tuple[float, float] | None = None,
+      title: str | None = None, style: str = "upper", apps: tuple = ()) -> None:
     NEGATIVE_TEMPLATES.append(dict(
         tid=tid, source=source, fmt=fmt, negative_type=negative_type,
         status=status, is_financial_event=fin, cats=tuple(cats),
         merchant_kind=merchant_kind, difficulty=difficulty, txn=txn,
-        is_promo=promo, bounds=bounds,
+        is_promo=promo, bounds=bounds, title=title, style=style,
+        apps=tuple(apps),
     ))
 
 
@@ -196,8 +198,11 @@ N("stmt_06", "bank_sms",
 
 # --- Credit score alerts ------------------------------------------------------
 N("score_01", "email",
-  "{bureau}: Your credit score is {score}. Check your report for details. "
-  "No impact on score.", negative_type="CREDIT_SCORE", difficulty="easy")
+  "Hi,\nYour {bureau} credit score is {score} as of {month}.\n"
+  "Check your report to see the factors affecting your score.\n"
+  "This alert does not impact your score.",
+  negative_type="CREDIT_SCORE", difficulty="easy",
+  title="{gmail} · {bureau}: Your credit score is {score}")
 N("score_02", "generic",
   "{bureau}: Your score changed to {score} this month. "
   "View report in app.", negative_type="CREDIT_SCORE", difficulty="easy")
@@ -205,8 +210,10 @@ N("score_03", "generic",
   "Your credit score is {score}, better than {pct}% of users. "
   "Check {bureau} report.", negative_type="CREDIT_SCORE", difficulty="easy")
 N("score_04", "email",
-  "{bureau}: Score alert - your credit score is now {score}. "
-  "Log in to view factors.", negative_type="CREDIT_SCORE", difficulty="easy")
+  "Your credit score is now {score}.\nLog in to view your updated report, "
+  "factors and monthly trend for {month}.\nNo payment is needed for this alert.",
+  negative_type="CREDIT_SCORE", difficulty="easy",
+  title="{gmail} · {bureau}: Score alert - your credit score is now {score}")
 
 # --- Chat summaries and forwarded chat noise ---------------------------------
 N("chat_01", "chat",
@@ -256,8 +263,16 @@ N("social_10", "social", "Snapchat: {username} sent you a snap.",
   negative_type="SOCIAL", difficulty="easy")
 
 # --- Email and job alerts -----------------------------------------------------
-N("news_01", "email", "Gmail: {sender_name} - {subject}",
-  negative_type="NEWS_JOB", difficulty="easy")
+# Gmail titles use the real notification shape: "<account> · <subject>", with the
+# email body in the text. This is a negative sample, sharing the exact same
+# package and title shape as the positive bank-alert emails.
+N("news_01", "email",
+  "Hi,\n{company} is hiring for {role} and your profile matches the requirements.\n"
+  "Stipend up to ₹{amt}/month. Apply for free before {date}.\n"
+  "You received this job alert because your profile is active.",
+  negative_type="NEWS_JOB", difficulty="easy",
+  title="{gmail} · {company} is hiring {role} | Apply Now",
+  bounds=(5000, 90000))
 N("news_02", "linkedin",
   "LinkedIn: {count} new jobs match your profile. {role} at {company}.",
   negative_type="NEWS_JOB", difficulty="easy")
@@ -269,8 +284,25 @@ N("news_04", "generic", "Google News: {headline} | {month}",
 N("news_05", "linkedin",
   "Naukri: {count} recruiters from {company} viewed your profile.",
   negative_type="NEWS_JOB", difficulty="easy")
-N("news_06", "email", "Gmail: {subject} - {preview}",
-  negative_type="NEWS_JOB", difficulty="easy")
+N("news_06", "email",
+  "Reddit: \"{subject}\"\nr/{subreddit} · New discussion\n"
+  "LinkedIn: {role} at {company} is hiring\n"
+  "ChatGPT: Expiring soon: Your free month of Plus",
+  negative_type="NEWS_JOB", difficulty="easy",
+  title="{gmail} · 2 new messages")
+N("news_07", "email",
+  "Hi,\nYou are invited to the {company} Student Partner Program.\n"
+  "Earn rewards up to ₹{amt} in a year while studying.\n"
+  "Participate in online contests and build your profile. Register before {date}.",
+  negative_type="NEWS_JOB", difficulty="easy",
+  title="{gmail} · {company} Student Partner Program: Apply now",
+  bounds=(1000, 100000))
+N("news_08", "email",
+  "Thanks for filling out this form: Student Feedback on Placement "
+  "Preparedness & Improvement Initiatives.\nYour response has been recorded. "
+  "A copy of your receipt is attached.\nYour feedback helps us improve.",
+  negative_type="NEWS_JOB", difficulty="easy",
+  title="{gmail} · Forms Response Receipts")
 
 # --- Generic app notifications ------------------------------------------------
 N("gen_01", "generic", "{app}: Now playing {song} by {artist}.",
@@ -452,3 +484,130 @@ N("rew_03", "upi",
 N("rew_04", "bank_sms",
   "{bank}: You have {count} reward points expiring on {date}. Redeem now.",
   negative_type="REWARD", difficulty="easy")
+
+# --- Same-source / same-package hard negatives --------------------------------
+# Real Gmail inbox noise: promos, bank product emails, OTPs, statements and
+# digests. Sharing com.google.android.gm with positive bank alerts means the
+# package cannot be mapped to either class.
+N("promo_15", "email",
+  "Wear a fragrance that defines you.\nPremium scents starting at ₹{amt}.\n"
+  "Get a free vanity bag on orders above ₹{amt}. Shop now before {date}.\n"
+  "Unsubscribe from marketing emails.",
+  negative_type="PROMO", promo=True, difficulty="easy",
+  title="{gmail} · Premium Scents Under ₹{amt}!", bounds=(299, 799))
+N("promo_16", "email",
+  "Your Buy 1 Get 1 FREE pre-access is now ACTIVE!\n"
+  "Enjoy early shopping and a FREE vanity bag on orders above Rs.{amt}.\n"
+  "Avail now before the offer ends {date}. -PILGRIM",
+  negative_type="PROMO", promo=True, difficulty="easy",
+  title="{gmail} · Buy 1 Get 1 FREE is live!", bounds=(499, 1299))
+N("promo_17", "messaging",
+  "Fwd: {bank}: Get {pct}% cashback up to Rs.{amt} on {merchant}. "
+  "Offer valid till {date}. T&C apply.",
+  negative_type="PROMO", promo=True, difficulty="hard",
+  bounds=(49, 3000))
+N("promo_18", "messaging",
+  "Fwd many times: Flat ₹{amt} off on your next order at {merchant}! "
+  "Use code SAVE{pct}. Limited period offer.",
+  negative_type="PROMO", promo=True, difficulty="hard",
+  bounds=(49, 2000))
+N("promo_19", "wallet",
+  "{app}: Load money into your wallet and get up to ₹{amt} cashback. "
+  "Offer valid till {date}. T&C apply.",
+  negative_type="PROMO", promo=True, difficulty="hard",
+  bounds=(49, 2000))
+N("promo_20", "card",
+  "{bank}: Get Rs.{amt} cashback on your Credit Card XX{acct} spends at "
+  "{merchant}. Offer valid till {date}. T&C apply.",
+  negative_type="PROMO", promo=True, difficulty="hard",
+  bounds=(49, 3000))
+N("promo_21", "merchant_app",
+  "Special recharge pack with {pct}% extra benefits. Limited numbers available "
+  "on selected plans. Book now before {date}. T&C apply.",
+  title="Limited Numbers Available", negative_type="PROMO", promo=True,
+  merchant_kind="none", difficulty="medium", apps=TELECOM_APPS,
+  bounds=(149, 999))
+N("bpromo_09", "email",
+  "Dear Customer,\nGrow your savings with a {bank} Fixed Deposit at {pct}% p.a.\n"
+  "Start investing from Rs.{amt}. No account charges. Invest now before {date}.",
+  negative_type="BANK_PROMO", promo=True, difficulty="medium",
+  title="{gmail} · {bank}: Grow your savings with a Fixed Deposit",
+  bounds=(999, 25000))
+N("otp_12", "email",
+  "Dear Customer,\n{otp} is your One Time Password for {bank} net banking login "
+  "for a transaction of Rs.{amt} at {merchant}.\nValid for {mins} minutes. "
+  "Do not share this code with anyone.",
+  negative_type="OTP", txn="DEBIT", difficulty="medium",
+  title="{gmail} · {bank}: One Time Password (OTP)", bounds=(10, 20000))
+N("stmt_07", "email",
+  "Dear Customer,\nYour {bank} account statement for {month} is attached.\n"
+  "Total debits: Rs.{amt}. Closing balance: Rs.{bal}.\n"
+  "The statement is password protected.",
+  negative_type="STATEMENT", difficulty="medium",
+  title="{gmail} · {bank}: Your e-statement for {month} is ready")
+N("stmt_08", "email",
+  "Please find your monthly credit card summary for {month}.\n"
+  "Total spends Rs.{amt}, minimum due Rs.{min}, due date {date}.\n"
+  "Pay now to avoid late fee.",
+  negative_type="STATEMENT", difficulty="medium",
+  title="{gmail} · Your {bank} Credit Card statement is ready")
+N("social_11", "email",
+  "Top posts in r/{subreddit} this week:\n{headline}\n"
+  "Join the conversation and see more posts in the app.",
+  negative_type="SOCIAL", difficulty="easy",
+  title="{gmail} · Reddit Digest: Top posts in r/{subreddit}")
+N("chat_09", "chat",
+  "Fwd: {bank} alert - Rs.{amt} debited? Check before paying. "
+  "Forwarded many times in {sender}.",
+  negative_type="CHAT_SUMMARY", difficulty="hard",
+  merchant_kind="none")
+N("chat_10", "chat",
+  "{person}: Hey, saw a message saying ₹{amt} was debited from your account. "
+  "Is it really you?",
+  negative_type="CHAT_SUMMARY", difficulty="hard",
+  merchant_kind="none", bounds=(100, 5000))
+
+# Non-SMS sources also exist in the noise class: failed/declined card and ATM
+# alerts, wallet promos/balance, failed payment screenshots and forwarded promos.
+N("fail_09", "card",
+  "{bank}: Your Credit Card XX{acct} txn of Rs.{amt} at {merchant} was declined. "
+  "Avl limit Rs.{limit}. Ref {utr}.",
+  negative_type="FAILED_TXN", status="FAILED", fin=True, txn="DEBIT")
+N("fail_10", "atm",
+  "{bank}: ATM withdrawal of Rs.{amt} at {atm} failed. Amount not debited. "
+  "Ref {utr}.",
+  negative_type="FAILED_TXN", status="FAILED", fin=True, txn="DEBIT",
+  merchant_kind="none")
+N("fail_11", "wallet",
+  "{app}: Wallet load of ₹{amt} failed. No amount deducted. Ref {utr}.",
+  negative_type="FAILED_TXN", status="FAILED", fin=True, txn="DEBIT")
+N("fail_12", "screenshot",
+  "{app}\nPayment Failed\n₹{amt}\nTo {merchant}\nUPI Ref {utr}\nTry again",
+  negative_type="FAILED_TXN", status="FAILED", fin=True, txn="DEBIT",
+  style="upper", difficulty="ocr")
+N("pend_06", "atm",
+  "{bank}: Cash deposit of Rs.{amt} at {atm} is pending confirmation. "
+  "Ref {utr}.",
+  negative_type="PENDING_TXN", status="PENDING", fin=True, txn="DEBIT",
+  merchant_kind="none")
+N("bal_10", "wallet",
+  "{app}: Your wallet balance is ₹{bal}. Add money to continue.",
+  negative_type="BALANCE_ONLY", difficulty="medium")
+N("bal_11", "screenshot",
+  "{app}\nAvailable Balance\n₹{bal}\n{date2}",
+  negative_type="BALANCE_ONLY", style="upper", difficulty="ocr")
+N("ost_09", "screenshot",
+  "{app}\nOrder Summary\nTotal: ₹{amt}\nPay on delivery\n{merchant}\n{date2}",
+  negative_type="ORDER_STATUS", status="PENDING", style="upper",
+  difficulty="ocr", merchant_kind="none", bounds=(99, 5000))
+N("ost_10", "email",
+  "Hi,\nYour {merchant} order of ₹{amt} has been delivered.\n"
+  "We hope you love it. Rate your experience in the app.\n"
+  "Payment for this order is already complete. No action needed.",
+  negative_type="ORDER_STATUS", difficulty="hard",
+  title="{gmail} · Your {merchant} order has been delivered",
+  bounds=(99, 5000))
+N("news_09", "messaging",
+  "Fwd: Hello everyone, {company} is hiring {role} in {city}. "
+  "Stipend up to ₹{amt}/month. Share with your friends.",
+  negative_type="NEWS_JOB", difficulty="hard", bounds=(5000, 80000))
