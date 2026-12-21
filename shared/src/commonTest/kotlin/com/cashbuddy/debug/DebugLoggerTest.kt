@@ -453,13 +453,13 @@ class DebugLoggerTest {
     }
 
     @Test
-    fun testPrivacyRedactionForNonFinancialMessages() {
+    fun testNonFinancialMessagesCaptureFullRawText() {
         runBlocking {
             val repo = TestDebugLogRepository()
             val config = DebugConfig(isDebugBuild = true)
             val logger = DebugLogger(repo, config)
 
-            // 1. Recording is OFF: Non-financial personal notification
+            // 1. Recording is OFF: Full raw text is still captured (no redaction)
             config.stopRecording()
             val personalMsg = RawMessage(
                 id = "chat-1",
@@ -473,9 +473,9 @@ class DebugLoggerTest {
 
             logger.captureRaw(personalMsg)
             val entry1 = repo.entries.last()
-            assertTrue(entry1.rawText.contains("[REDACTED"))
+            assertEquals("Hey are we still meeting tonight?", entry1.rawText)
 
-            // 2. Recording is turned ON: Non-financial message is captured un-redacted
+            // 2. Recording is turned ON: Full raw text is captured as well
             config.startRecording()
             val personalMsg2 = RawMessage(
                 id = "chat-2",

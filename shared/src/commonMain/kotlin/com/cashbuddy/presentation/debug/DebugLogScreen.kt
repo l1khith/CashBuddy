@@ -406,7 +406,7 @@ private fun RecordingModeBanner(
                                 "Capturing raw bodies: ${mins}m ${secs}s remaining"
                             }
                         } else {
-                            "Non-financial message bodies redacted when OFF"
+                            "Full message bodies captured automatically"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -155,17 +155,10 @@ class MessagePipeline(
 
             val outcome: PipelineOutcome = when (action) {
                 PolicyEngine.Action.IGNORE -> {
-                    // Auto-label: the message was classified as a non-transaction and
-                    // dropped without user review → true negatives for present signals.
+                    // Auto-label calibrator only (never poison learnedTokenRepository with
+                    // unreviewed automatic drops — explicit user rejects in Review Inbox
+                    // record negative tokens with real ground truth).
                     observeSignals(classification.contributions, wasCorrect = true, wasPositive = false)
-
-                    // Learn ignored/promo tokens into non_transaction_count using fullText
-                    if (fullText.isNotBlank()) {
-                        val ignoredTokens = Tokenizer.tokenize(fullText)
-                        if (ignoredTokens.isNotEmpty()) {
-                            learnedTokenRepository?.record(isTransaction = false, tokens = ignoredTokens, rawId = raw.id)
-                        }
-                    }
 
                     PipelineOutcome.Ignored(raw.id, classification.pTransaction)
                 }
@@ -396,14 +389,13 @@ class MessagePipeline(
                 }
             }
 
-            val textToPreserve = if (outcome !is PipelineOutcome.Ignored) raw.text else null
             debugLogger?.recordOutcome(
                 logId = logId,
                 outcome = outcome.outcomeName,
                 txId = outcome.resultingTxId,
                 mergeTarget = outcome.mergeTargetId,
                 error = if (outcome is PipelineOutcome.Ignored) outcome.reason else null,
-                rawText = textToPreserve
+                rawText = raw.text
             )
             return outcome
         } catch (t: Throwable) {

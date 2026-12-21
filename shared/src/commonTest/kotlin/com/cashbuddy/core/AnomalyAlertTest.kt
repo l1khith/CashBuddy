@@ -248,7 +248,7 @@ class AnomalyAlertTest {
     }
 
     @Test
-    fun testPolicyIgnoreRecordsNegativeTokens() = runBlocking {
+    fun testPolicyIgnoreDoesNotRecordUnreviewedNegativeTokens() = runBlocking {
         val txRepo = TestTxRepo(emptyList())
         val tokenRepo = TestLearnedTokenRepo()
         val pipeline = MessagePipeline(
@@ -279,9 +279,9 @@ class AnomalyAlertTest {
 
         val outcome = pipeline.ingest(rawPromo)
         assertTrue(outcome is PipelineOutcome.Ignored)
-        assertTrue(tokenRepo.recordedObservations.isNotEmpty(), "Must record ignored tokens")
-        val (isTx, tokens) = tokenRepo.recordedObservations.first()
-        assertEquals(false, isTx, "Must record as non-transaction (negative log-odds)")
-        assertTrue(tokens.contains("congratulations") || tokens.contains("vouchers") || tokens.contains("cash"))
+        assertTrue(
+            tokenRepo.recordedObservations.isEmpty(),
+            "Unreviewed automatic IGNORE must not poison learnedTokenRepository"
+        )
     }
 }

@@ -57,7 +57,8 @@ class GateNgrams private constructor(
          * Parses the artifact. Returns null for any structural problem so the caller can
          * degrade to feature-only scoring instead of scoring garbage.
          */
-        fun parse(bytes: ByteArray, expectedBuckets: Int): GateNgrams? {
+        fun parse(bytes: ByteArray, expectedBuckets: Int, scale: Int = NGRAM_SCALE): GateNgrams? {
+            if (scale <= 0) return null
             if (bytes.size < HEADER_BYTES) return null
             if (bytes[0] != 0x43.toByte() || bytes[1] != 0x42.toByte() ||
                 bytes[2] != 0x47.toByte() || bytes[3] != 0x31.toByte()
@@ -79,7 +80,7 @@ class GateNgrams private constructor(
                 weightArray[index] = readInt16(bytes, offset + 4)
                 offset += ENTRY_BYTES
             }
-            return GateNgrams(bucketArray, weightArray, NGRAM_SCALE)
+            return GateNgrams(bucketArray, weightArray, scale)
         }
 
         /** Fixed-point divisor used by the trainer (`NGRAM_SCALE`). */
