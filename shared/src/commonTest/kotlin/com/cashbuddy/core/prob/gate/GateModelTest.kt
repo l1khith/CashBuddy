@@ -305,4 +305,24 @@ class GateModelTest {
         assertEquals(intercept, score.logit, 1e-4)
         assertTrue(score.pTransaction > 0.0 && score.pTransaction < 1.0)
     }
+
+    @Test
+    fun testGateNgramsRespectsCustomScaleAndRejectsNonPositiveScale() {
+        val bytes = ByteArray(8 + 6)
+        // Magic "CBG1"
+        bytes[0] = 0x43; bytes[1] = 0x42; bytes[2] = 0x47; bytes[3] = 0x31
+        // Entry count = 1 (little-endian)
+        bytes[4] = 1; bytes[5] = 0; bytes[6] = 0; bytes[7] = 0
+        // Entry 0: bucket = 42, weight = 1024
+        bytes[8] = 42; bytes[9] = 0; bytes[10] = 0; bytes[11] = 0
+        bytes[12] = 0x00; bytes[13] = 0x04
+
+        val custom = GateNgrams.parse(bytes, expectedBuckets = 100, scale = 2048)
+        assertNotNull(custom)
+        assertEquals(2048, custom.scale)
+        assertEquals(0.5, custom.score(setOf(42)), 1e-6)
+
+        assertNull(GateNgrams.parse(bytes, expectedBuckets = 100, scale = 0))
+        assertNull(GateNgrams.parse(bytes, expectedBuckets = 100, scale = -10))
+    }
 }

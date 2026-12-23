@@ -26,26 +26,30 @@ per-user adaptation; do not batch-train the base model on the phone.
 
 | Option | Pros | Cons |
 |---|---|---|
-| **Linear LR + hashed n-grams (chosen)** | Kilobytes; microseconds; calibrated; per-signal contributions already surfaced; pure Kotlin; easy parity tests; robust with 40k rows | No token order or long context; limited feature interactions; manual feature engineering; hash collisions; can underfit unusual phrasing |
+| **Smoothed NB log-odds + hashed n-grams (chosen)** | ~120 KB; microseconds; pure Kotlin; easy parity tests; rare decisive words keep their weight; generalises better than LR on unseen templates | No token order or long context; limited feature interactions; hash collisions; temperature fit needed for calibration; weaker on very unusual phrasing |
+| Linear LR + hashed n-grams | Comparable size/latency; calibrated inside training distribution | Shrinks rare tokens; lost to NB on held-out template families in experiments |
 | Gradient-boosted trees | Learns interactions; strong on tabular features | More code to run in Kotlin; larger artifact; harder calibration; overkill for 18 signals |
 | Small transformer | Less feature engineering; strong text accuracy | 20–60 MB; 10–50 ms inference; needs ONNX/TFLite/JNI, breaking the pure-Kotlin rule; battery and cold-start cost; hard to explain; 40k synthetic rows do not justify it |
 | Rules only | Transparent; no training; trivial to patch | Brittle and combinatorial; no evidence weighting; no calibrated probability; maintenance grows with every new format |
 
-**Decision:** linear model first. Rules stay for hard guards and the amount-role
-selector. A transformer is reconsidered only if real data shows the linear model
-is the bottleneck *and* the no-JNI constraint changes.
+**Decision:** smoothed NB over hashed n-grams (`train_text_gate.py --estimator nb`)
+is the default. Rules stay only for hard policy guards and the amount-role
+selector; the 21 signal keys are exported neutral (`1.0`). A transformer is
+reconsidered only if real data shows the shallow model is the bottleneck *and*
+the no-JNI constraint changes.
 
 ---
 
-## 3. 18 signals vs adding n-grams
+## 3. 21 signals vs adding n-grams
 
 | Option | Pros | Cons |
 |---|---|---|
-| 18 signals only | < 1 KB; < 10 µs; every contribution explainable; no tokenizer parity risk; simplest fallback | Limited vocabulary coverage; weaker on unseen merchant and promo wording; depends on handcrafted cues |
-| **+ pruned hashed n-grams (conditional)** | Learns vocabulary and verbs; generalizes to unseen templates; still 60–120 KB and sub-millisecond | Hash collisions; two tokenizers to keep in parity; can overfit synthetic phrasing; less explainable; one more file that can fail to load |
+| 21 handcrafted signals only | < 1 KB; < 10 µs; every contribution explainable; no tokenizer parity risk; simplest fallback | Limited vocabulary coverage; weaker on unseen merchant and promo wording; regex wording bugs |
+| **+ pruned hashed n-grams (chosen)** | Learns vocabulary and verbs directly from text; generalizes to unseen templates; ~118 KB and sub-millisecond; regex-free | Hash collisions; two tokenizers to keep in parity; can overfit synthetic phrasing; less explainable; one more file that can fail to load |
 
-**Decision:** ship the 18-signal model first and measure. Add n-grams only if the
-test split (and later a real holdout) shows a gain worth the parity burden.
+**Decision:** ship the regex-free hashed n-gram text gate with neutral 21 signal
+keys. The old regex-signal model (`train_gate.py`) is kept only for diagnostics and
+fixture parity, not for production weights.
 
 ---
 
@@ -66,10 +70,11 @@ Codegen only if the JSON loader proves annoying for 18 values.
 
 | Option | Pros | Cons |
 |---|---|---|
-| Dense 2^18 table | Simple indexing; no sorted search | 250 KB–1 MB; most weights are near zero; larger download for no accuracy gain |
-| **Pruned sparse (chosen)** | 60–120 KB; better cache behavior; same accuracy | Needs sorted keys or a map; slightly more loader code |
+| Dense 2^18 table | Simple indexing; no sorted search | 256 KB+ (1 MB at float32); most weights are near zero; larger download for no accuracy gain |
+| **Pruned sparse (chosen)** | 117,752 B for 19,624 entries (262,144 bucket space); better cache behavior; same accuracy | Needs sorted keys or a map; slightly more loader code |
 
-**Decision:** prune to nonzero buckets, sort by bucket, int16 fixed-point.
+**Decision:** prune to nonzero buckets, sort by bucket, int16 fixed-point
+(`scale = 4096`).
 
 ---
 
@@ -90,13 +95,14 @@ uncompressed, otherwise read into a buffer.
 
 | Option | Pros | Cons |
 |---|---|---|
-| None | Simplest; no extra parameters | Probabilities are not real probabilities; threshold is arbitrary; ECE is poor |
-| **Platt (chosen)** | Two parameters; stable on 6k validation rows; monotonic | Assumes a sigmoid shape; can mis-calibrate at the extremes |
-| Isotonic | Flexible; better ECE with enough data | Overfits small validation sets; step function; more storage |
+| None | Simplest; no extra parameters | Raw NB log-odds are not calibrated probabilities; threshold is arbitrary |
+| **Scalar logit temperature (chosen)** | One parameter; stable on 6k validation rows; monotonic; trivial to deploy | Single global scale cannot correct family-specific miscalibration |
+| Platt / isotonic | More flexible; better ECE with enough data | Platt adds shape assumptions; isotonic overfits small validation sets and is a step function |
 | Online blending (existing) | Adapts per user; already implemented | Noisy early; needs the 50-observation gate; can drift if feedback is biased |
 
-**Decision:** Platt on validation after the prior offset; keep the existing online
-blending on top with its significance and clamp rules.
+**Decision:** fit a scalar logit temperature on validation after the prior offset
+(current: 0.078288); keep the existing online blending on top with its
+significance and clamp rules.
 
 ---
 
@@ -117,11 +123,14 @@ the final threshold and release decision.
 
 | Option | Pros | Cons |
 |---|---|---|
-| **By template (chosen)** | No template leakage; honest generalization; measures format transfer | Test formats are unseen, so scores look lower; small per-template counts in val/test; families still share style across splits |
-| Random rows | More data per split; simplest | Duplicate templates leak; metrics inflate; false confidence in production |
+| **By template family / negative type + merchant (chosen)** | No template-family or negative-type leakage; honest generalization; measures format transfer; every slice still has >=3 templates / >=100 rows | Test formats are unseen, so scores look lower; small per-family counts in val/test; families still share some surface wording |
+| By individual template + merchant | More rows per slice; simpler | Near-identical variants of the same family can leak wording across splits; metrics inflate |
+| Random rows | More data per split; simplest | Duplicate templates and broadcasts leak; metrics inflate; false confidence in production |
 
-**Decision:** split by template and merchant, accept conservative numbers. The
-validator proves no template or merchant crosses train and test.
+**Decision:** split by positive template family, negative type, and merchant; accept
+conservative numbers. The validator proves no text, template, family, negative type,
+or merchant crosses train/test, and that Gmail/SMS packages have both classes in
+every split.
 
 ---
 
@@ -155,10 +164,10 @@ Never let online feedback rewrite the base model.
 | Choice | Benefit | Price paid |
 |---|---|---|
 | Laptop training | Privacy, speed, reproducibility | Manual env; no GPU experiments |
-| Linear model | Size, latency, explainability | Feature engineering; weaker on complex text |
-| Pruned n-grams | Vocabulary generalization | Tokenizer parity maintenance |
+| Smoothed NB text model | Size, latency, regex-free generalization | No feature interactions; temperature fit; weaker on complex text |
+| Pruned n-grams (262k space) | Vocabulary generalization in ~118 KB | Tokenizer parity maintenance; hash collisions |
 | JSON + binary split | Auditability where it matters | Two formats and two loaders |
-| Template split | Honest metrics | Lower headline numbers |
+| Family/negative-type split | Honest metrics | Lower headline numbers; harder held-out test slices |
 | Synthetic cold start | Fast, safe bootstrap | Optimistic metrics; real holdout still required |
 
 The recurring theme: every accuracy upgrade costs either size, latency, or

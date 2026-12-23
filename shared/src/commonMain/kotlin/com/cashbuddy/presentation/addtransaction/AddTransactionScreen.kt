@@ -58,6 +58,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.cashbuddy.presentation.testing.TestTags
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -375,7 +377,7 @@ fun AddTransactionScreen(
                         }
                     },
                     label = { Text(stringResource(Res.string.add_tx_merchant_hint)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag(TestTags.ADD_TX_MERCHANT_INPUT),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     shape = RadiusMedium
@@ -619,7 +621,8 @@ fun AddTransactionScreen(
                     enabled = isSaveEnabled && !state.isSaving,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
+                        .height(52.dp)
+                        .testTag(TestTags.ADD_TX_SAVE_BUTTON),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (showSavedCheck) AccentEmerald else PrimaryIndigo,
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant

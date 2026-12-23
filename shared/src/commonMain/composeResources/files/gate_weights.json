@@ -1,12 +1,12 @@
 {
-  "model_version": "gate-text-2026.12.07",
+  "model_version": "gate-text-2026.12.17",
   "schema_version": 1,
-  "trained_at_utc": "2026-12-07T17:29:23.480198+00:00",
-  "dataset_manifest_sha256": "7c2879f8d3a34b87119a672a53b154b4fd46a1bfff326588894b5ad836df9038",
+  "trained_at_utc": "2026-12-17T17:03:45.201337+00:00",
+  "dataset_manifest_sha256": "fa0ec3c2c6ca9e94f37caedbcdd206328e9c67b27acbc3ffbeae6b0d6828f345",
   "prior": 0.2,
-  "intercept": -1.36371208,
-  "bias_adjust": 0.02258228,
-  "threshold": 0.97878326,
+  "intercept": -0.80776159,
+  "bias_adjust": 0.57853277,
+  "threshold": 0.9808176,
   "calibration": {
     "kind": "none"
   },
@@ -35,12 +35,12 @@
   },
   "ngrams": {
     "enabled": true,
-    "buckets": 65536,
+    "buckets": 262144,
     "hash": "fnv1a32",
     "scale": 4096,
     "file": "gate_ngrams.bin",
-    "entries": 17946,
-    "bytes": 107684,
-    "sha256": "3591a87d43aab2d4d025906dda578281dffd72f20b09c113f5fdd69ffff2364f"
+    "entries": 19624,
+    "bytes": 117752,
+    "sha256": "c890b192536e5cf4688b86d2f7389816737d5c65e5d1c0ef8434eda795762982"
   }
 }

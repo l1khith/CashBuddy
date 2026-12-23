@@ -29,17 +29,19 @@ Generated deterministically from `generate_dataset.py` with `seed=42`. No real p
 | `manifest.json` | — | Seed, counts, hashes, template versions |
 | `validate_report.json` | — | Result of the last validation run |
 
-All splits contain **all 15 app categories** and **all 16 negative types**. There are **40,000 unique texts**; no text is shared between splits.
+All splits contain **all 15 app categories**. Splits hold **disjoint template families** (positives) and **disjoint negative types**, and their union covers all 17 negative types; each split still has at least 3 negative types and every slice has at least 3 templates / 100 rows. There are **39,437 unique texts**; no text is shared between splits.
 
-Split is by **template and merchant**, not by row:
+Split is by **template family / negative type and merchant**, not by row or individual template variant:
 
-- 82 positive templates and 108 negative templates, assigned to one split each.
+- 196 positive templates across 27 families: train 17 families / 132 templates, val 4 families / 31 templates, test 6 families / 33 templates.
+- 149 negative templates across 17 types: train 10 types / 109 templates, val 3 types / 18 templates, test 4 types / 22 templates.
 - 7 merchants per category in train, 2 in val, 3 in test.
 - People used for P2P transfers are split the same way.
-- Train and test share **no merchant ID** and **no template ID**.
-- About 7% of positives have a duplicate companion (same amount/merchant/time, different source) linked by `event_group_id` / `duplicate_of`.
+- Train and test share **no merchant ID**, **no template ID**, and **no template family or negative type**.
+- About 7.3% of positives (1,467 rows) have a duplicate companion (same amount/merchant/time, different source) linked by `event_group_id` / `duplicate_of`.
+- Broadcast-style negative types (`PROMO`, `BANK_PROMO`, `SOCIAL`, `NEWS_JOB`, `GENERIC`, `REWARD`) repeat verbatim (~563 duplicate companions; 1,126 rows share a repeated text) and are linked by `event_group_id` / `duplicate_of`.
 
-This prevents the usual fake-accuracy result from duplicate templates leaking across train and test.
+This prevents the usual fake-accuracy result from duplicate wording or near-identical template variants leaking across train and test.
 
 ---
 
@@ -80,24 +82,25 @@ Income categories (`Salary`, `Refund`, `Gift`, `Investment Returns`) are always 
 
 | Type | Count | Examples |
 |---|---:|---|
-| `PROMO` | 3,000 | cashback, discount, “up to ₹500” |
-| `BANK_PROMO` | 1,200 | FD/loan offers, KYC reminders, UPI Lite |
-| `OTP` | 2,000 | OTP with a transaction amount in the same message |
-| `BALANCE_ONLY` | 1,400 | “Avl Bal ₹18,420”, credit-card limit |
-| `STATEMENT` | 600 | statement ready, total due, minimum due |
-| `CREDIT_SCORE` | 400 | score alerts from bureaus |
-| `CHAT_SUMMARY` | 2,800 | “4 messages from 3 chats bigbasket: ₹20 added” |
-| `SOCIAL` | 2,300 | Instagram/Reddit/YouTube/X notifications |
-| `NEWS_JOB` | 1,200 | Gmail digests, LinkedIn/Naukri job alerts |
-| `GENERIC` | 1,400 | music, alarm, game, update notifications |
-| `FAILED_TXN` | 1,400 | failed payment with amount and reference |
-| `PENDING_TXN` | 700 | processing / on-hold payment |
-| `REVERSED` | 400 | reversal / refund-to-source messages |
-| `COLLECT_REQUEST` | 500 | “X requested ₹500, approve to pay” |
-| `MANDATE` | 400 | autopay/e-mandate registration |
-| `REWARD` | 300 | points/coins, no money movement |
+| `PROMO` | 2,377 | cashback, discount, “up to ₹500”, short “Limited Numbers Available” alerts |
+| `BANK_PROMO` | 1,057 | FD/loan offers, KYC reminders, UPI Lite |
+| `OTP` | 1,761 | OTP with a transaction amount in the same message |
+| `BALANCE_ONLY` | 1,233 | “Avl Bal ₹18,420”, credit-card limit |
+| `STATEMENT` | 1,200 | statement-ready emails and summary alerts |
+| `CREDIT_SCORE` | 462 | score alerts from bureaus |
+| `CHAT_SUMMARY` | 2,465 | “4 messages from 3 chats bigbasket: ₹20 added”, WhatsApp media placeholders |
+| `SOCIAL` | 1,761 | Instagram/Reddit/YouTube/X notifications |
+| `NEWS_JOB` | 1,057 | Gmail digests, LinkedIn/Naukri job alerts, placement mails |
+| `GENERIC` | 1,269 | music, alarm, game, update notifications |
+| `FAILED_TXN` | 1,233 | failed payment with amount and reference |
+| `PENDING_TXN` | 808 | processing / on-hold payment |
+| `REVERSED` | 461 | reversal / refund-to-source messages |
+| `COLLECT_REQUEST` | 1,000 | “X requested ₹500, approve to pay” |
+| `MANDATE` | 800 | autopay/e-mandate registration |
+| `REWARD` | 264 | points/coins, no money movement |
+| `ORDER_STATUS` | 792 | placed/out-for-delivery/cancelled/rate-your-order noise |
 
-The negative class deliberately reuses the **same banks, UPI apps, and senders** as the positive class. The model cannot learn “HDFC = transaction” or “WhatsApp = noise”. WhatsApp-forwarded bank alerts are included as positives. Chat summaries that contain financial-looking text are included as negatives.
+The negative class deliberately reuses the **same banks, UPI apps, senders, and notification packages** as the positive class, including Gmail (`com.google.android.gm`) and the default SMS app (`com.google.android.apps.messaging`). Both Gmail and SMS package rows appear in both classes in every split, and every source type is mixed-class. The model cannot learn “HDFC = transaction”, “WhatsApp = noise”, or “Gmail = noise”. WhatsApp-forwarded bank alerts are included as positives. Chat summaries that contain financial-looking text, Gmail promos/jobs/statements, realistic positive Gmail receipts/credits, and direct bank/Gpay app notices from the SMS package are all represented.
 
 ---
 
@@ -117,9 +120,9 @@ Every row is one JSON object per line:
   "negative_type": null,
   "source_type": "BANK_SMS",
   "bank": "HDFC Bank",
-  "package_name": "com.snapwork.hdfc",
-  "sender_id": "HDFCBK",
-  "title": null,
+  "package_name": "com.google.android.apps.messaging",
+  "sender_id": "AD-HDFCBK",
+  "title": "AD-HDFCBK",
   "text": "HDFC Bank: Rs.1,250 debited from A/c XX4821 on 18-10-26 at 14:32 to SWIGGY. Avl Bal Rs.18,420. Ref 668812345678.",
   "amount": 1250.0,
   "amount_text": "1,250",
@@ -158,6 +161,7 @@ Negative example:
   "source_type": "MESSAGING",
   "package_name": "com.whatsapp",
   "bank": null,
+  "title": "Meera",
   "text": "4 messages from 3 chats Apartment Association: Your payment is pending",
   "amount": null,
   "amount_text": null,
@@ -177,29 +181,36 @@ Amounts are always stored in rupees (not paise). `amount_text` is the exact stri
 ## Regenerate
 
 ```powershell
-python trainingdata/generate_dataset.py --positives 20000 --negatives 20000 --seed 42
-python trainingdata/validate_dataset.py --data trainingdata
+python -X utf8 trainingdata/generate_dataset.py --positives 20000 --negatives 20000 --seed 42 --out trainingdata
+python -X utf8 trainingdata/validate_dataset.py --data trainingdata
+python -X utf8 trainingdata/train_text_gate.py --data trainingdata --out trainingdata/model --name default --buckets 262144
+# copy model/gate_weights.json and model/gate_ngrams.bin to shared/src/commonMain/composeResources/files/
+python -X utf8 trainingdata/eval_real_device_logs.py --out trainingdata/model/replay_evaluation_report.csv
 ```
 
 The generator is deterministic for a given seed. Scale up without changing the code:
 
 ```powershell
-python trainingdata/generate_dataset.py --positives 50000 --negatives 50000 --seed 7 --out trainingdata
+python -X utf8 trainingdata/generate_dataset.py --positives 50000 --negatives 50000 --seed 7 --out trainingdata
 ```
 
 The validator exits non-zero on failure and writes `validate_report.json`.
 
 ### What validation covers
 
-- exact counts and file hashes
-- positive amount is present verbatim and parses to the numeric label
+- exact counts, split minimums (≥3 templates and ≥100 rows per slice), and file hashes
+- positive amount is present verbatim and parses to the numeric label; realistic amount formats with no favourite-value spikes
 - negative rows have no transaction amount or category
 - every positive is `SUCCESS`; income categories are `CREDIT`
-- all categories and negative types are present in every split
-- no text, template, or merchant leaks between train and test
+- all 15 categories present in every split; disjoint template families and negative types across splits; all 17 negative types covered
+- no text, template, family, negative type, or merchant leaks between splits
+- source types are from the allowed set and **every source type and major package (including Gmail, SMS, WhatsApp, UPI apps, merchant apps, wallets) has both classes**; multiple classes exist within each split for Gmail and SMS packages
+- notification shape matches the real listener flattening: DLT sender IDs for bank SMS, `account · subject\nbody` for Gmail titles (no artificial `title="Gmail"`), sender/name titles for chat/messaging
+- repeated broadcast noise with linked `event_group_id` duplicates; duplicate links point to a real main row with the same group/merchant/text
+- timestamp distribution weighted to daytime and month edges
 - duplicate links point to a real main row with the same group/merchant
 - amount buckets cover `<₹100` through `≥₹1 lakh`
-- source types are from the allowed set
+- reference-free positives exist in every split (app/UPI receipts without account/UTR)
 
 ---
 
@@ -216,19 +227,21 @@ The validator exits non-zero on failure and writes `validate_report.json`.
    - English vs Hinglish vs OCR
 6. **Do not evaluate on synthetic only.** Fine-tune on the real corrections/ledger you export, and keep a real holdout. The number that matters is real-message precision at the review-inbox threshold.
 
-### Recommended model shape
+### Shipped model shape
 
-A pure-Kotlin logistic regression over structural features plus hashed token/char n-grams is enough for a first calibrated gate:
+The shipped gate is a pure-Kotlin smoothed Naive Bayes log-odds model over hashed
+word/char n-grams (`GateTokenizer` + `GateModel`), trained by
+`train_text_gate.py --estimator nb` (default). It needs no regex feature layer at
+runtime: the 21 signal keys in `gate_weights.json` are exported neutral (`1.0`) so
+they contribute zero logit. The model is ~118 KB on disk (19,624 pruned n-gram
+buckets, `scale = 4096`), runs in microseconds, and is calibrated with a scalar
+logit temperature fitted on validation.
 
-- group-summary detector (`N messages from M chats`)
-- chat-preview detector (`Sent a sticker`, `Sent you a reel`, `~Name:`)
-- amount-in-sentence-with-payment-verb feature
-- OTP/promo/balance/statement cues
-- UTR/account/phone/date shape features
-- merchant validity features
-- `source_type` only as a weak prior, never as a hard allowlist
-
-Keep the existing Naive Bayes log-odds model and fit its weights on this data first. That is cheaper and more explainable than a neural model.
+Earlier design notes suggested structural-feature detectors (group summaries,
+chat previews, amount/verb context, OTP/promo cues, source-type prior). Those
+patterns remain useful to understand the dataset's hard cases, but the current
+runtime model derives them from learned n-grams rather than hand-written rules.
+`source_type` is never a hard allowlist; Gmail and SMS packages carry both classes.
 
 ---
 

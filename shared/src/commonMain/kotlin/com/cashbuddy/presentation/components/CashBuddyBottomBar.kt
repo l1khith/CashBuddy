@@ -40,6 +40,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.cashbuddy.presentation.testing.TestTags
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -122,18 +124,21 @@ fun CashBuddyBottomBar(
                             label = stringResource(Res.string.nav_home),
                             selected = currentRoute.equals("Home", ignoreCase = true),
                             badgeCount = pendingReviewCount,
+                            testTag = TestTags.NAV_HOME,
                             onClick = onNavigateToHome
                         )
                         "stats" -> FloatingNavPillItem(
                             icon = Res.drawable.ic_monitoring,
                             label = stringResource(Res.string.nav_stats),
                             selected = currentRoute.equals("Stats", ignoreCase = true),
+                            testTag = TestTags.NAV_STATS,
                             onClick = onNavigateToStats
                         )
                         "history" -> FloatingNavPillItem(
                             icon = Res.drawable.ic_receipt_long,
                             label = stringResource(Res.string.nav_history),
                             selected = currentRoute.equals("Transactions", ignoreCase = true),
+                            testTag = TestTags.NAV_HISTORY,
                             onClick = onNavigateToTransactions
                         )
                     }
@@ -146,7 +151,7 @@ fun CashBuddyBottomBar(
         // Right Side: Detached Circular FAB
         FloatingActionButton(
             onClick = onAddClick,
-            modifier = Modifier.size(64.dp),
+            modifier = Modifier.size(64.dp).testTag(TestTags.FAB_ADD_TX),
             shape = CircleShape,
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -169,6 +174,7 @@ private fun FloatingNavPillItem(
     label: String,
     selected: Boolean,
     badgeCount: Int = 0,
+    testTag: String? = null,
     onClick: () -> Unit
 ) {
     val feedback = LocalFeedbackController.current
@@ -193,6 +199,7 @@ private fun FloatingNavPillItem(
 
     Row(
         modifier = Modifier
+            .let { if (testTag != null) it.testTag(testTag) else it }
             .height(48.dp)
             .animateContentSize(animationSpec = tween(durationMillis = 200))
             .clip(RoundedCornerShape(50))

@@ -25,14 +25,6 @@ class DebugLogger(
         if (!config.enabled || !config.isEnabled()) return ""
 
         val logId = "dbg_${raw.id}_${currentTimeMillis()}"
-        val isRecording = config.isRecordingActive()
-
-        // Privacy rule: redact body of non-financial messages unless recording mode is active
-        val rawTextToStore = if (isRecording || isLikelyFinancial(raw.title, raw.text)) {
-            raw.text
-        } else {
-            "[REDACTED - Non-financial message (Enable Recording in Debug Log to capture)]"
-        }
 
         val entry = DebugLogEntry(
             id = logId,
@@ -41,7 +33,7 @@ class DebugLogger(
             packageName = packageName,
             senderId = senderId,
             rawTitle = raw.title,
-            rawText = rawTextToStore,
+            rawText = raw.text,
             rawTextHash = raw.text.hashCode().toString(),
             detectedSource = null,
             evidenceJson = null,
@@ -114,16 +106,5 @@ class DebugLogger(
                 rawText = rawText
             )
         } catch (_: Throwable) { }
-    }
-
-    private fun isLikelyFinancial(title: String, text: String): Boolean {
-        val lower = "$title $text".lowercase()
-        return lower.contains("₹") || lower.contains("rs.") || lower.contains("rs ") ||
-               lower.contains("inr") || lower.contains("debited") || lower.contains("credited") ||
-               lower.contains("spent") || lower.contains("paid") || lower.contains("a/c") ||
-               lower.contains("acct") || lower.contains("upi") || lower.contains("bank") ||
-               lower.contains("vpa") || lower.contains("sent") || lower.contains("received") ||
-               lower.contains("payment") || lower.contains("txn") || lower.contains("transferred") ||
-               lower.contains("refund") || lower.contains("cashback")
     }
 }

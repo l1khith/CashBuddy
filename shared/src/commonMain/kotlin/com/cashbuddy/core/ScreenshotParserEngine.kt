@@ -29,7 +29,7 @@ class ScreenshotParserEngine(
 
 
     private val amountRegex = Regex(
-        """(?i)(?:₹|Rs\.?|INR)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)"""
+        """(?i)(?:₹|Rs[.:]?|INR:?|\brupees?[:\s]*|\brupess?[:\s]*)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)"""
     )
 
     private val paymentOfAmountRegex = Regex(

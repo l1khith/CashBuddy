@@ -24,6 +24,8 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.cashbuddy.presentation.testing.TestTags
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -104,7 +106,10 @@ fun CashBuddyTopBar(
         },
         actions = {
             if (showHealthShield) {
-                IconButton(onClick = onHealthShieldClick) {
+                IconButton(
+                    onClick = onHealthShieldClick,
+                    modifier = Modifier.testTag(TestTags.TOP_BAR_HEALTH_SHIELD)
+                ) {
                     Icon(
                         painter = painterResource(
                             if (isHealthShieldHealthy) Res.drawable.ic_shield else Res.drawable.ic_warning
@@ -118,7 +123,10 @@ fun CashBuddyTopBar(
                     )
                 }
             }
-            IconButton(onClick = onSettingsClick) {
+            IconButton(
+                onClick = onSettingsClick,
+                modifier = Modifier.testTag(TestTags.NAV_SETTINGS)
+            ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_settings),
                     contentDescription = stringResource(Res.string.cd_settings),

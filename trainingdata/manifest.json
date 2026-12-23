@@ -2,7 +2,7 @@
   "dataset": "cashbuddy_gate_synthetic",
   "dataset_version": "1.0.0",
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-07T17:28:45.585128+00:00",
+  "generated_at_utc": "2026-12-17T16:59:40.590228+00:00",
   "seed": 42,
   "generator": "trainingdata/generate_dataset.py",
   "template_versions": {
@@ -10,126 +10,128 @@
     "negative": "neg-v1"
   },
   "counts": {
-    "total": 50000,
-    "positives": 25000,
-    "negatives": 25000,
+    "total": 40000,
+    "positives": 20000,
+    "negatives": 20000,
     "by_split": {
       "train": {
-        "total": 35000,
-        "positives": 17500,
-        "negatives": 17500,
-        "templates": 196,
+        "total": 28000,
+        "positives": 14000,
+        "negatives": 14000,
+        "templates": 241,
         "merchants": 161,
-        "unique_texts": 35000
+        "unique_texts": 27528
       },
       "val": {
-        "total": 7500,
-        "positives": 3750,
-        "negatives": 3750,
-        "templates": 51,
+        "total": 6000,
+        "positives": 3000,
+        "negatives": 3000,
+        "templates": 49,
         "merchants": 43,
-        "unique_texts": 7500
+        "unique_texts": 6000
       },
       "test": {
-        "total": 7500,
-        "positives": 3750,
-        "negatives": 3750,
-        "templates": 51,
+        "total": 6000,
+        "positives": 3000,
+        "negatives": 3000,
+        "templates": 55,
         "merchants": 62,
-        "unique_texts": 7500
+        "unique_texts": 5909
       }
     },
     "positives_by_category": {
-      "Bills & Utilities": 1667,
-      "Education": 1667,
-      "Entertainment": 1667,
-      "Food & Dining": 1667,
-      "Gift": 1667,
-      "Healthcare": 1667,
-      "Housing": 1667,
-      "Insurance": 1667,
-      "Investment Returns": 1667,
-      "Investments": 1667,
-      "Refund": 1666,
-      "Salary": 1666,
-      "Shopping": 1666,
-      "Transportation": 1666,
-      "Uncategorized": 1666
+      "Bills & Utilities": 2291,
+      "Education": 719,
+      "Entertainment": 1043,
+      "Food & Dining": 3112,
+      "Gift": 713,
+      "Healthcare": 859,
+      "Housing": 1271,
+      "Insurance": 493,
+      "Investment Returns": 523,
+      "Investments": 870,
+      "Refund": 707,
+      "Salary": 1265,
+      "Shopping": 2411,
+      "Transportation": 2439,
+      "Uncategorized": 1284
     },
     "negatives_by_type": {
-      "BALANCE_ONLY": 1751,
-      "BANK_PROMO": 1500,
-      "CHAT_SUMMARY": 3500,
-      "COLLECT_REQUEST": 626,
-      "CREDIT_SCORE": 500,
-      "FAILED_TXN": 1751,
-      "GENERIC": 1375,
-      "MANDATE": 500,
-      "NEWS_JOB": 1500,
-      "ORDER_STATUS": 1126,
-      "OTP": 2500,
-      "PENDING_TXN": 874,
-      "PROMO": 3374,
-      "REVERSED": 500,
-      "REWARD": 374,
-      "SOCIAL": 2500,
-      "STATEMENT": 749
+      "BALANCE_ONLY": 1233,
+      "BANK_PROMO": 1057,
+      "CHAT_SUMMARY": 2465,
+      "COLLECT_REQUEST": 1000,
+      "CREDIT_SCORE": 462,
+      "FAILED_TXN": 1233,
+      "GENERIC": 1269,
+      "MANDATE": 800,
+      "NEWS_JOB": 1057,
+      "ORDER_STATUS": 792,
+      "OTP": 1761,
+      "PENDING_TXN": 808,
+      "PROMO": 2377,
+      "REVERSED": 461,
+      "REWARD": 264,
+      "SOCIAL": 1761,
+      "STATEMENT": 1200
     },
     "by_source_type": {
-      "APP_NOTIFICATION": 7587,
-      "ATM": 242,
-      "BANK_APP": 1312,
-      "BANK_SMS": 20021,
-      "CARD_ALERT": 1767,
-      "EMAIL": 825,
-      "MESSAGING": 3500,
-      "MESSAGING_FORWARD": 549,
-      "SCREENSHOT": 1035,
-      "UPI_APP": 12900,
-      "WALLET": 262
+      "APP_NOTIFICATION": 6129,
+      "ATM": 519,
+      "BANK_APP": 1675,
+      "BANK_SMS": 13087,
+      "CARD_ALERT": 867,
+      "EMAIL": 4446,
+      "MESSAGING": 3060,
+      "MESSAGING_FORWARD": 1792,
+      "SCREENSHOT": 912,
+      "UPI_APP": 6902,
+      "WALLET": 611
     },
     "by_difficulty": {
-      "easy": 15210,
-      "hard": 15131,
-      "medium": 18624,
-      "ocr": 1035
+      "easy": 9278,
+      "hard": 12526,
+      "medium": 17284,
+      "ocr": 912
     }
   },
   "quality": {
-    "unique_texts": 50000,
-    "duplicate_groups": 1624,
-    "duplicate_companions": 1624
+    "unique_texts": 39437,
+    "duplicate_groups": 2030,
+    "duplicate_companions": 2030,
+    "repeated_text_groups": 563,
+    "broadcast_duplicate_rows": 563
   },
   "files": {
     "positive_bank_transactions.jsonl": {
-      "rows": 25000,
-      "bytes": 22216520,
-      "sha256": "7a8ce3fd5dd7c6e980e393e2d1e2bacefe5786967a6db7e4693674fa0e185a27"
+      "rows": 20000,
+      "bytes": 18332986,
+      "sha256": "101c122263c1868fb2d82c17a0b278b9c7689eaf5ede09ab6bda3d1a14c85ec2"
     },
     "negative_false_flags.jsonl": {
-      "rows": 25000,
-      "bytes": 20972643,
-      "sha256": "d442f20eb55d9880bad02270e30e9620f304d0a7afc757eadd73ee0c628b4c49"
+      "rows": 20000,
+      "bytes": 17291168,
+      "sha256": "6dd4c61333e58586068239f372f4bfdcef8ee2a24f2c912c602808db1e7eaeaa"
     },
     "combined.jsonl": {
-      "rows": 50000,
-      "bytes": 43189163,
-      "sha256": "0d7396038b9b2a0d3c1f433e58106531d34df89428e40e54d6dfe6b838923194"
+      "rows": 40000,
+      "bytes": 35624154,
+      "sha256": "1a2d47602187ed34428b4d530a0a4b1bdfe7c2d02bd7471badf1b1bebc433b50"
     },
     "splits/train.jsonl": {
-      "rows": 35000,
-      "bytes": 30192133,
-      "sha256": "c7591ed4e4a20602a7af956f415f73725f4877dfd56ca7e732623fd534d8f4e7"
+      "rows": 28000,
+      "bytes": 24758690,
+      "sha256": "c6c5da342fc553d11854283c383f551dda032f6d707e70de3488e7c7b28d3de1"
     },
     "splits/val.jsonl": {
-      "rows": 7500,
-      "bytes": 6518284,
-      "sha256": "8aaeb76bf3b1715c8e8d7439dc9706d23ba9f4d991e56ce9951f0802d6cbefc0"
+      "rows": 6000,
+      "bytes": 5543598,
+      "sha256": "4e01bb44741e558a1924fea60843b4d8c3341f0ba9327299a9037e82827d31e6"
     },
     "splits/test.jsonl": {
-      "rows": 7500,
-      "bytes": 6478746,
-      "sha256": "4d5549f7130b0b9f19a5fca8c438af2273cc3813f26186eaf5a4b90f72a26cc1"
+      "rows": 6000,
+      "bytes": 5321866,
+      "sha256": "884b30441d7b465cb74d708d2d651c0fbe3fe055f3141b06735bc51112242f8b"
     }
   }
 }

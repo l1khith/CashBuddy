@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from vocab import EXPENSE_CATEGORIES, INCOME_CATEGORIES
+from vocab import EXPENSE_CATEGORIES, INCOME_CATEGORIES, RIDE_APPS
 
 TEMPLATE_VERSION = "pos-v1"
 
@@ -14,7 +14,9 @@ def P(tid: str, family: str, source: str, fmt: str, *, txn: str = "DEBIT",
       style: str = "upper", method: str = "UPI",
       difficulty: str | None = None,
       merchant_kind: str = "merchant",
-      bounds: tuple[float, float] | None = None) -> None:
+      bounds: tuple[float, float] | None = None,
+      title: str | None = None,
+      apps: tuple = ()) -> None:
     if fixed:
         cats = (fixed,)
     elif cats is None:
@@ -29,7 +31,7 @@ def P(tid: str, family: str, source: str, fmt: str, *, txn: str = "DEBIT",
         tid=tid, family=family, source=source, fmt=fmt, txn=txn,
         cats=tuple(cats), style=style, method=method,
         difficulty=difficulty, merchant_kind=merchant_kind,
-        bounds=bounds,
+        bounds=bounds, title=title, apps=tuple(apps),
     ))
 
 
@@ -587,6 +589,29 @@ P("gift_02", "gift", "upi",
 P("gift_03", "gift", "bank_sms",
   "Gift credit of Rs.{amt} from {merchant} in A/c XX{acct}. Ref {utr}.",
   txn="CREDIT", fixed="Gift")
+P("gift_04", "gift", "upi",
+  "{app} just deposited ₹{amt} in your bank account.",
+  title="You've been rewarded!", txn="CREDIT", fixed="Gift",
+  style="title", merchant_kind="none", difficulty="medium")
+P("gift_05", "gift", "upi",
+  "₹{amt} deposited to your account as a reward. Ref {utr}.",
+  title="{app}: You've been rewarded!", txn="CREDIT", fixed="Gift",
+  style="title", merchant_kind="none", difficulty="medium")
+
+# --- Ride fare receipts (ride-hailing app completion banners) ----------------
+P("ride_01", "ride_receipt", "merchant_app",
+  "Your ride fare is ₹{amt}. Have a great day!",
+  title="Auto: You've reached drop location ✅", fixed="Transportation",
+  style="title", merchant_kind="none", difficulty="medium", apps=RIDE_APPS)
+P("ride_02", "ride_receipt", "merchant_app",
+  "Your ride fare is ₹{amt}. Have a great day!",
+  title="Bike Direct: You've reached drop location ✅",
+  fixed="Transportation", style="title", merchant_kind="none",
+  difficulty="medium", apps=RIDE_APPS)
+P("ride_03", "ride_receipt", "merchant_app",
+  "Your ride fare is ₹{amt}. Thank you for riding with Rapido.",
+  title="Auto: Ride completed ✅", fixed="Transportation", style="title",
+  merchant_kind="none", difficulty="medium", apps=RIDE_APPS)
 
 # --- Investment returns -------------------------------------------------------
 P("inv_01", "invret", "bank_sms",
@@ -600,3 +625,84 @@ P("inv_02", "invret", "bank_sms",
 P("inv_03", "invret", "bank_sms",
   "Dividend of Rs.{amt} credited from {merchant} to A/c XX{acct}. Ref {utr}.",
   txn="CREDIT", fixed="Investment Returns", method="INTEREST")
+
+# --- Bank / payment transaction alert emails (Gmail notification shape) -------
+# Real Gmail notifications carry the account address and subject in the title
+# (`account · subject`) and the email body in the text. These positive templates
+# stop EMAIL / com.google.android.gm from being a negative-only shortcut.
+P("emalert_01", "email_alert", "email",
+  "Dear Customer,\nRs.{amt} has been debited from your {bank} A/c XX{acct} on "
+  "{date} at {merchant}.\nAvailable Balance: Rs.{bal}. Ref {utr}.\n"
+  "If this was not you, call 1800{phone6} immediately.",
+  title="{gmail} · {bank} Alert: Rs.{amt} debited from A/c XX{acct}",
+  difficulty="medium")
+P("emalert_02", "email_alert", "email",
+  "Your {bank} Credit Card XX{acct} was used for a purchase of Rs.{amt} at "
+  "{merchant} on {date}.\nAvailable credit limit: Rs.{limit}.\n"
+  "Transaction reference: {utr}. Thank you for using your card.",
+  title="{gmail} · {bank} Card Alert: Rs.{amt} spent at {merchant}",
+  method="CARD", difficulty="medium")
+P("emalert_03", "email_alert", "email",
+  "{bank} Transaction Alert\nA/c XX{acct} debited by Rs.{amt} on {date}.\n"
+  "Beneficiary: {merchant}\nUPI transaction ID: {utr}\nAvl Bal: Rs.{bal}.\n"
+  "Never share your OTP or PIN with anyone.",
+  title="{gmail} · {bank}: Debit alert for A/c XX{acct}",
+  difficulty="medium")
+P("emreceipt_01", "email_receipt", "email",
+  "Payment Successful!\nYour payment of Rs.{amt} to {merchant} was completed "
+  "on {date} via {app}.\nFrom {bank} A/c XX{acct}.\nUPI Ref: {utr}.",
+  title="{gmail} · Payment receipt for Rs.{amt} to {merchant}",
+  difficulty="medium")
+P("emreceipt_02", "email_receipt", "email",
+  "Thanks for your payment.\nBill payment of Rs.{amt} towards {merchant} was "
+  "successful on {date}.\nPaid from {bank} A/c XX{acct}. Ref {utr}.\n"
+  "A receipt has been attached for your records.",
+  title="{gmail} · Payment successful for Rs.{amt} to {merchant}",
+  cats=("Bills & Utilities",), method="NETBANKING", difficulty="medium")
+P("emreceipt_03", "email_receipt", "email",
+  "Your order payment is confirmed.\nAmount paid: Rs.{amt}\nMerchant: {merchant}\n"
+  "Paid via {app} on {date}.\nTransaction ID: {utr}\nStatus: Completed.",
+  title="{gmail} · {merchant} payment of Rs.{amt} successful",
+  difficulty="medium")
+P("emreceipt_04", "email_receipt", "email",
+  "Your payment of Rs.{amt} to {merchant} was successful.\n"
+  "Paid via {app} on {date}.\nThank you for your order!",
+  title="{gmail} · Payment successful for Rs.{amt} to {merchant}",
+  difficulty="medium")
+P("email_credit_01", "email_credit", "email",
+  "Dear Customer,\nYour {bank} A/c XX{acct} has been credited with Rs.{amt} on "
+  "{date} from {merchant}.\nAvailable Balance: Rs.{bal}. Ref {utr}.",
+  title="{gmail} · {bank} Credit Alert: Rs.{amt} credited to A/c XX{acct}",
+  txn="CREDIT", difficulty="medium")
+P("email_credit_02", "email_credit", "email",
+  "Payment Received\nYou have received Rs.{amt} from {merchant} in your {bank} "
+  "A/c XX{acct} on {date}.\nUPI Ref: {utr}. Available Balance: Rs.{bal}.",
+  title="{gmail} · You received Rs.{amt} from {merchant}",
+  txn="CREDIT", difficulty="medium")
+P("email_credit_03", "email_credit", "email",
+  "{bank} Alert: Rs.{amt} has been credited to A/c XX{acct} by "
+  "{merchant} on {date}.\nRef {utr}.\nAvl Bal Rs.{bal}. Thank you for banking with us.",
+  title="{gmail} · {bank}: Rs.{amt} credited to your account",
+  txn="CREDIT", difficulty="medium")
+P("email_credit_04", "email_credit", "email",
+  "Credit confirmation\nAmount: Rs.{amt}\nFrom: {merchant}\nCredited to: {bank} "
+  "A/c XX{acct}\nDate: {date}\nReference: {utr}\nStatus: Successful.",
+  title="{gmail} · Credit confirmation for Rs.{amt} from {merchant}",
+  txn="CREDIT", difficulty="medium")
+
+# --- Payment confirmations shared / received inside chat apps ----------------
+P("chatpos_01", "chat_receipt", "chat",
+  "{person}: Paid ₹{amt} to {merchant} via {app}. UPI Ref {utr}. Completed.",
+  difficulty="medium")
+P("chatpos_02", "chat_receipt", "chat",
+  "{person}: Payment of ₹{amt} to {merchant} was successful on {date}. "
+  "Ref {utr}.", difficulty="medium")
+P("chatpos_03", "chat_receipt", "chat",
+  "{person}: Sent ₹{amt} to {merchant} from {bank} A/c XX{acct}. "
+  "Txn ID {utr}.", difficulty="medium")
+P("chatpos_04", "chat_receipt", "chat",
+  "{person}: Paid ₹{amt} to {merchant} via {app}. Done.",
+  difficulty="medium")
+P("chatpos_05", "chat_receipt", "chat",
+  "{person}: Sent ₹{amt} to {merchant} on {app}. Payment successful.",
+  difficulty="medium")

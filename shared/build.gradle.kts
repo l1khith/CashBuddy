@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.sqldelight)
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -102,4 +103,22 @@ sqldelight {
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
     "androidHostTestImplementation"("app.cash.sqldelight:sqlite-driver:2.0.2")
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                packages(
+                    "cashbuddy.shared.generated.*",
+                    "com.cashbuddy.db"
+                )
+            }
+        }
+    }
+}
+
+composeCompiler {
+    reportsDestination = layout.buildDirectory.dir("compose_compiler/reports")
+    metricsDestination = layout.buildDirectory.dir("compose_compiler/metrics")
 }

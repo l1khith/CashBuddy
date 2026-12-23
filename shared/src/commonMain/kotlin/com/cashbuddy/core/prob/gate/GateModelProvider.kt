@@ -70,7 +70,8 @@ class GateModelProvider(
             if (weights.ngrams.enabled) {
                 val path = "files/" + weights.ngrams.file.ifBlank { NGRAM_FILE_NAME }
                 ngrams = try {
-                    GateNgrams.parse(readBytes(path), weights.ngrams.buckets)
+                    val scale = if (weights.ngrams.scale > 0) weights.ngrams.scale else GateNgrams.NGRAM_SCALE
+                    GateNgrams.parse(readBytes(path), weights.ngrams.buckets, scale)
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (error: Exception) {

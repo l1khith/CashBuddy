@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import calendar
 import math
 import random
 from datetime import datetime, timedelta
 
-BASE_DATE = datetime(2026, 11, 18, 21, 0, 0)
+BASE_DATE = datetime(2026, 12, 16, 21, 0, 0)
 
 AMOUNT_RANGES = {
     "Food & Dining": (49, 2500),
@@ -26,6 +27,16 @@ AMOUNT_RANGES = {
     "Uncategorized": (10, 20000),
 }
 
+# People pay mostly during the day and early evening. The thin night tail is
+# deliberate: real notification streams still contain occasional 01:00 alerts,
+# just not an equal share of the day.
+HOUR_WEIGHTS = [
+    2, 1, 1, 1, 1, 2,        # 00-05
+    5, 9, 14, 18, 20, 19,    # 06-11
+    16, 17, 18, 18, 17, 15,  # 12-17
+    20, 21, 19, 14, 9, 5,    # 18-23
+]
+
 
 def group_indian(digits: str) -> str:
     """Group an integer digit string the Indian way: 1234567 -> 12,34,567."""
@@ -42,35 +53,50 @@ def group_indian(digits: str) -> str:
 
 
 def amount_to_text(rng: random.Random, amount: float) -> tuple[float, str]:
-    """Return a normalized amount and the exact string to place in the text."""
-    if rng.random() < 0.28:
-        amount = round(float(amount), 2)
-        whole, frac = f"{amount:.2f}".split(".")
-        text = f"{group_indian(whole)}.{frac}"
+    """Return a normalized whole-rupee amount and the exact string to place in the text.
+
+    Real Indian transaction alerts overwhelmingly use whole rupees, sometimes
+    written as `Rs.70.00` or `₹180.0`. Random paise and hand-picked "spike"
+    values teach the gate amount artefacts instead of transaction structure.
+    """
+    whole = int(round(float(amount)))
+    roll = rng.random()
+    if roll < 0.44:
+        text = f"{group_indian(str(whole))}.00"
+    elif roll < 0.54:
+        text = f"{group_indian(str(whole))}.0"
     else:
-        amount = float(int(round(amount)))
-        text = group_indian(str(int(amount)))
-    if rng.random() < 0.06:
+        text = group_indian(str(whole))
+    if rng.random() < 0.04:
         text = text.replace(",", "")
-    return amount, text
+    return float(whole), text
 
 
 def make_amount(rng: random.Random, category: str | None = None,
                 bounds: tuple[float, float] | None = None) -> tuple[float, str]:
     lo, hi = bounds or AMOUNT_RANGES.get(category or "", (10, 50000))
-    r = rng.random()
-    if r < 0.07:
-        target = rng.choice([4999.0, 5000.0, 9999.0, 10000.0, 10001.0, 25000.0, 100000.0])
-        amount = min(max(target, lo), hi)
-    elif r < 0.15:
-        amount = float(rng.randint(int(lo), min(int(hi), int(lo) + 500)))
-    else:
-        amount = math.exp(rng.uniform(math.log(max(lo, 1)), math.log(max(hi, lo + 1))))
+    # Continuous log-uniform across the whole band, with no injected favourite
+    # values and no extra low-band mass.
+    amount = math.exp(rng.uniform(math.log(max(lo, 1.0)), math.log(max(hi, lo + 1.0))))
     return amount_to_text(rng, amount)
 
 
 def make_datetime(rng: random.Random, days: int = 90) -> datetime:
-    return BASE_DATE - timedelta(minutes=rng.randint(0, days * 24 * 60))
+    """Weighted timestamp: recent-ish days, month edges, daytime hours."""
+    offset = int(rng.triangular(0, days, 0))
+    dt = BASE_DATE - timedelta(days=offset)
+    # Salary/rent/EMI traffic clusters around the start and end of a month.
+    if rng.random() < 0.30:
+        last_day = calendar.monthrange(dt.year, dt.month)[1]
+        candidates = [1, 2, 3, max(1, last_day - 2), max(1, last_day - 1), last_day]
+        candidate = rng.choice(candidates)
+        if dt.year == BASE_DATE.year and dt.month == BASE_DATE.month and candidate > BASE_DATE.day:
+            candidate = max(1, dt.day - rng.randint(1, 5))
+        dt = dt.replace(day=min(candidate, last_day))
+    hour = rng.choices(range(24), weights=HOUR_WEIGHTS, k=1)[0]
+    minute = rng.randint(0, 59)
+    second = rng.randint(0, 59)
+    return dt.replace(hour=hour, minute=minute, second=second, microsecond=0)
 
 
 def date_text(rng: random.Random, dt: datetime) -> str:
@@ -97,7 +123,7 @@ def month_text(rng: random.Random, dt: datetime) -> str:
 
 
 def make_acct(rng: random.Random) -> str:
-    return f"{rng.randint(0, 9999):04d}"
+    return f"{rng.randint(1000, 9999):04d}"
 
 
 def make_utr(rng: random.Random) -> str:

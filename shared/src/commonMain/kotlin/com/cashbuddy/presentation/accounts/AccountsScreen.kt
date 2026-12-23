@@ -63,6 +63,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.cashbuddy.presentation.testing.TestTags
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -132,7 +134,8 @@ fun AccountsScreen(
                         onClick = {
                             editingAccount = null
                             isCreatingNew = true
-                        }
+                        },
+                        modifier = Modifier.testTag(TestTags.ACCOUNTS_ADD_BUTTON)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
@@ -562,7 +565,10 @@ private fun AccountEditorSheetContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onCancel) {
+            TextButton(
+                onClick = onCancel,
+                modifier = Modifier.testTag(TestTags.ACCOUNTS_ADD_DIALOG_CANCEL)
+            ) {
                 Text("Cancel")
             }
             Text(
