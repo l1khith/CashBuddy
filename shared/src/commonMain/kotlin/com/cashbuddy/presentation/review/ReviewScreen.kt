@@ -112,6 +112,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.cashbuddy.presentation.testing.TestTags
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -1022,7 +1024,7 @@ private fun PendingReviewCard(
                 ) {
                     OutlinedButton(
                         onClick = onReject,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(48.dp).testTag(TestTags.reviewCardReject(transaction.id)),
                         contentPadding = PaddingValues(0.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed),
                         shape = RadiusMedium
@@ -1037,7 +1039,7 @@ private fun PendingReviewCard(
 
                     OutlinedButton(
                         onClick = onEdit,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(48.dp).testTag(TestTags.reviewCardEdit(transaction.id)),
                         contentPadding = PaddingValues(0.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                         shape = RadiusMedium
@@ -1054,7 +1056,8 @@ private fun PendingReviewCard(
                         onClick = onConfirm,
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp),
+                            .height(48.dp)
+                            .testTag(TestTags.reviewCardConfirm(transaction.id)),
                         contentPadding = btnPadding,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (useTonalConfirm) AccentEmerald.copy(alpha = 0.16f) else AccentEmerald,
