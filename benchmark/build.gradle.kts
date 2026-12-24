@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.androidTest)
+    alias(libs.plugins.ktlint)
 }
 
 android {
@@ -53,4 +54,13 @@ dependencies {
     implementation(libs.androidx.test.ext.junit)
     implementation(libs.androidx.test.uiautomator)
     implementation(libs.androidx.benchmark.macro)
+}
+
+ktlint {
+    filter {
+        exclude { element ->
+            val path = element.file.invariantSeparatorsPath
+            path.contains("/build/") || path.contains("/generated/")
+        }
+    }
 }

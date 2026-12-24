@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.sqldelight)
     alias(libs.plugins.kover)
+    alias(libs.plugins.ktlint)
 }
 
 kotlin {
@@ -24,28 +25,28 @@ kotlin {
             isStatic = true
         }
     }
-    
+
     android {
-       namespace = "com.cashbuddy.shared"
-       compileSdk = libs.versions.android.compileSdk.get().toInt()
-       minSdk = libs.versions.android.minSdk.get().toInt()
-    
-       compilerOptions {
-           jvmTarget = JvmTarget.JVM_21
-       }
-       androidResources {
-           enable = true
-       }
-       withHostTest {
-           isIncludeAndroidResources = true
-       }
-       withDeviceTestBuilder {
-           sourceSetTreeName = "test"
-       }.configure {
-           instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-       }
+        namespace = "com.cashbuddy.shared"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_21
+        }
+        androidResources {
+            enable = true
+        }
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
+        withDeviceTestBuilder {
+            sourceSetTreeName = "test"
+        }.configure {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
     }
-    
+
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kotlin.coroutines)
@@ -88,6 +89,8 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlin.coroutines.test)
+            implementation(libs.turbine)
         }
     }
 }
@@ -103,6 +106,7 @@ sqldelight {
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
     "androidHostTestImplementation"("app.cash.sqldelight:sqlite-driver:2.0.2")
+    "androidHostTestImplementation"(libs.konsist)
 }
 
 kover {
@@ -121,4 +125,13 @@ kover {
 composeCompiler {
     reportsDestination = layout.buildDirectory.dir("compose_compiler/reports")
     metricsDestination = layout.buildDirectory.dir("compose_compiler/metrics")
+}
+
+ktlint {
+    filter {
+        exclude { element ->
+            val path = element.file.invariantSeparatorsPath
+            path.contains("/build/") || path.contains("/generated/")
+        }
+    }
 }

@@ -1,10 +1,11 @@
-import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.ktlint)
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -152,4 +153,13 @@ dependencies {
     androidTestImplementation(libs.androidx.work.testing)
     androidTestImplementation(libs.mockk.android)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+ktlint {
+    filter {
+        exclude { element ->
+            val path = element.file.invariantSeparatorsPath
+            path.contains("/build/") || path.contains("/generated/")
+        }
+    }
 }
