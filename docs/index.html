@@ -1,23 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="rNg8xMVY9C1fuRPrlIPwCIYdym6BOrwT3FyHUgDSXbo">
   <title>CashBuddy — Offline UPI &amp; Bank Expense Tracker for Android</title>
-  <meta name="description" content="CashBuddy is a 100% offline UPI and bank expense tracker for Android. Auto-tracks payment notifications with zero internet permission, zero SMS access, and AES-256 SQLCipher encryption.">
+  <meta name="description" content="100% offline UPI &amp; bank expense tracker for Android. Auto-tracks payment notifications with zero internet permission, zero SMS access, and AES-256 SQLCipher.">
+  <meta name="author" content="Likhith">
   <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#08090A">
   <link rel="canonical" href="https://l1khith.github.io/CashBuddy/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CashBuddy">
+  <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://l1khith.github.io/CashBuddy/">
   <meta property="og:title" content="CashBuddy — Offline UPI &amp; Bank Expense Tracker for Android">
-  <meta property="og:description" content="100% offline, privacy-first UPI &amp; bank expense tracker for Android. Zero internet permission, zero SMS access, and hardware-backed SQLCipher encryption.">
-  <meta property="og:image" content="https://l1khith.github.io/CashBuddy/assets/logo-512.png">
+  <meta property="og:description" content="100% offline UPI &amp; bank expense tracker for Android. Auto-tracks payment notifications with zero internet permission, zero SMS access, and AES-256 SQLCipher.">
+  <meta property="og:image" content="https://l1khith.github.io/CashBuddy/assets/og-banner.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="CashBuddy — offline UPI and bank expense tracker for Android, with ASCII money motif">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CashBuddy — Offline UPI &amp; Bank Expense Tracker for Android">
-  <meta name="twitter:description" content="100% offline, privacy-first UPI &amp; bank expense tracker for Android with zero internet permission and zero SMS access.">
-  <meta name="twitter:image" content="https://l1khith.github.io/CashBuddy/assets/logo-512.png">
+  <meta name="twitter:description" content="100% offline UPI &amp; bank expense tracker for Android with zero internet permission, zero SMS access, and AES-256 SQLCipher encryption.">
+  <meta name="twitter:image" content="https://l1khith.github.io/CashBuddy/assets/og-banner.png">
+  <meta name="twitter:image:alt" content="CashBuddy — offline UPI and bank expense tracker for Android, with ASCII money motif">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -29,7 +39,16 @@
     "downloadUrl": "https://play.google.com/store/apps/details?id=com.cashbuddy",
     "installUrl": "https://play.google.com/store/apps/details?id=com.cashbuddy",
     "image": "https://l1khith.github.io/CashBuddy/assets/logo-512.png",
+    "screenshot": [
+      "https://l1khith.github.io/CashBuddy/screenshots/1_home.jpg",
+      "https://l1khith.github.io/CashBuddy/screenshots/2_stats.jpg",
+      "https://l1khith.github.io/CashBuddy/screenshots/3_add.jpg",
+      "https://l1khith.github.io/CashBuddy/screenshots/4_settings.jpg"
+    ],
     "description": "100% offline, privacy-first UPI and bank expense tracker for Android with passive notification parsing, offline OCR, zero internet permission, zero SMS access, and AES-256 SQLCipher encryption.",
+    "softwareRequirements": "Android 8.0 or later; Notification Listener access for automatic tracking. No internet or SMS permission required.",
+    "isAccessibleForFree": true,
+    "inLanguage": "en",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -38,14 +57,15 @@
     "author": {
       "@type": "Person",
       "name": "Likhith",
-      "email": "likid2d21@gmail.com"
+      "email": "likid2d21@gmail.com",
+      "url": "https://github.com/l1khith"
     }
   }
   </script>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
 </head>
 <body>
 <style>
@@ -115,9 +135,7 @@ img {
   top: 0;
   z-index: 100;
   height: 56px;
-  background: rgba(8, 9, 10, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(8, 9, 10, 0.96);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -271,20 +289,22 @@ img {
 
 /* ── Hero ── */
 .hero {
-  position: relative;
   padding: 80px 0 48px;
-  text-align: center;
 }
 
-.hero::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  background: radial-gradient(ellipse 60% 40% at 50% -10%, rgba(94, 106, 210, 0.08), transparent);
-  pointer-events: none;
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: center;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  min-width: 0;
 }
 
 .hero h1 {
@@ -649,6 +669,17 @@ img {
 }
 
 /* ── Responsive Queries ── */
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .ascii-mascot-frame {
+    font-size: clamp(0.5rem, 2.6vw, 0.6875rem);
+  }
+}
+
 @media (max-width: 768px) {
   .nav-links {
     display: none;
@@ -734,6 +765,125 @@ img {
     text-align: center;
   }
 }
+
+/* ── ASCII additions (monochrome, original palette & Inter) ── */
+/* ── Inline orb mascot (replaces the “o” in “on your device”) ── */
+.word-orb {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.16em;
+}
+.word-orb::before {
+  content: "";
+  position: absolute;
+  left: -0.08em;
+  top: 0.22em;
+  width: 0.76em;
+  height: 0.76em;
+  border-radius: 50%;
+  background: #F7F8F8;
+  z-index: 1;
+}
+.word-orb::after {
+  content: "";
+  position: absolute;
+  left: 0.17em;
+  top: 0.515em;
+  width: 0.09em;
+  height: 0.17em;
+  border-radius: 999px;
+  background: #08090A;
+  box-shadow: 0.17em 0 0 #08090A;
+  translate: 0 0;
+  scale: 1 1;
+  z-index: 2;
+  animation: inline-orb-look 5.2s infinite, inline-orb-blink 5.2s infinite;
+}
+@keyframes inline-orb-look {
+  0%, 24% { translate: -0.065em 0; }
+  25%, 49% { translate: 0.065em 0; }
+  50%, 71% { translate: 0 0; }
+  72%, 85% { translate: 0 0; }
+  86%, 100% { translate: -0.065em 0; }
+}
+@keyframes inline-orb-blink {
+  0%, 71%, 78%, 100% { scale: 1 1; }
+  73%, 76% { scale: 1 0.12; }
+}
+.ascii-mascot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.hero-dot-canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-grid.js-canvas .hero-dot-canvas { display: block; }
+.hero-grid.js-canvas .ascii-mascot-frame { display: none; }
+.ascii-mascot-stage {
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 360 / 320;
+}
+.ascii-mascot-frame {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem;
+  line-height: 1.22;
+  color: #8A8F98;
+  white-space: pre;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  height: calc(20 * 1.22em);
+}
+.ascii-mascot-frame .ascii-hi { color: #F7F8F8; }
+.ascii-ticker {
+  margin-top: 0;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.ascii-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ascii-move-left 36s linear infinite;
+}
+.ascii-ticker:hover .ascii-ticker-track { animation-play-state: paused; }
+.ascii-ticker pre {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: #62666D;
+  white-space: pre;
+}
+@keyframes ascii-move-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100% / 6)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ascii-ticker-track {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+  .ascii-ticker pre { white-space: pre-wrap; text-align: center; padding: 0 16px; }
+  .ascii-ticker pre + pre { display: none; }
+  .word-orb::after { animation: none; }
+}
 </style>
 
 <header class="nav">
@@ -759,27 +909,68 @@ img {
   <!-- Hero Section -->
   <section class="hero">
     <div class="container">
-      <h1>
-        Track every rupee, entirely on your device.<br>
-        <span class="text-muted">No servers, no SMS, no compromises.</span>
-      </h1>
-      <p class="hero-sub">
-        CashBuddy parses payment notifications locally, categorizes spending with on-device ML, and encrypts everything with hardware-backed AES-256.
-      </p>
-      <div class="hero-actions">
-        <a href="https://play.google.com/store/apps/details?id=com.cashbuddy" class="btn-primary" target="_blank" rel="noopener" style="gap: 8px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.517.224-.998.609-1.33zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
-          Get it on Google Play
-        </a>
-        <a href="https://github.com/l1khith/CashBuddy/releases" class="btn-secondary" target="_blank" rel="noopener">
-          Download APK ↗
-        </a>
-        <a href="https://github.com/l1khith/CashBuddy" class="btn-link" target="_blank" rel="noopener">
-          Source on GitHub <span class="arrow">&rarr;</span>
-        </a>
+      <div class="hero-grid">
+        <canvas class="hero-dot-canvas" aria-hidden="true"></canvas>
+        <div class="hero-copy">
+          <h1>
+            Track every rupee, entirely <span class="word-orb">o</span>n your device.<br>
+            <span class="text-muted">No servers, no SMS, no compromises.</span>
+          </h1>
+          <p class="hero-sub">
+            CashBuddy parses payment notifications locally, categorizes spending with on-device ML, and encrypts everything with hardware-backed AES-256.
+          </p>
+          <div class="hero-actions">
+            <a href="https://play.google.com/store/apps/details?id=com.cashbuddy" class="btn-primary" target="_blank" rel="noopener" style="gap: 8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.517.224-.998.609-1.33zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+              Get it on Google Play
+            </a>
+            <a href="https://github.com/l1khith/CashBuddy/releases" class="btn-secondary" target="_blank" rel="noopener">
+              Download APK ↗
+            </a>
+            <a href="https://github.com/l1khith/CashBuddy" class="btn-link" target="_blank" rel="noopener">
+              Source on GitHub <span class="arrow">&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="ascii-mascot" role="img" aria-label="Animated mascot: a rotating globe made of tiny monochrome dots without a face. Dots stream leftward from the globe into the orb forming the letter o in the headline phrase on your device, illustrating data tracked locally on-device.">
+          <div class="ascii-mascot-stage" aria-hidden="true"></div>
+          <pre class="ascii-mascot-frame" aria-hidden="true">                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+              <span class="ascii-hi">*</span>            ·                  
+    <span class="ascii-hi">*</span>                     ·                   
+                   <span class="ascii-hi">*</span>    ··+*                  
+                        · +                   
+         <span class="ascii-hi">*</span>              ++ *                  
+                        ·+ *                  
+                ·       ··+                   
+      ·                   ·+                  
+                      <span class="ascii-hi">+</span>    ·                  
+            <span class="ascii-hi">+</span>                                 
+  <span class="ascii-hi">+</span>                                           
+                                              
+                                              
+                                              </pre>
+        </div>
       </div>
     </div>
   </section>
+
+  <!-- Moving ASCII ticker (monochrome, Prosby-inspired rightward motion) -->
+  <div class="ascii-ticker" role="img" aria-label="Moving ASCII ticker of CashBuddy local-only ledger terms: zero SMS, zero servers, AES-256 SQLCipher, one hundred percent offline, open source.">
+    <div class="ascii-ticker-track" aria-hidden="true">
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+    </div>
+  </div>
 
   <!-- Screenshot Showcase -->
   <section class="section" id="screenshots">
@@ -994,7 +1185,7 @@ img {
     <strong>Documentation:</strong> <a href="https://l1khith.github.io/CashBuddy" target="_blank" rel="noopener" style="color: #F7F8F8; text-decoration: underline; text-underline-offset: 2px;">https://l1khith.github.io/CashBuddy</a>
   </p>
   <p style="font-size: 0.8125rem; color: #62666D; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
-    Last Updated: November 21, 2026 &bull; Strict Local-Only Execution Architecture
+    Last Updated: December 23, 2026 &bull; Strict Local-Only Execution Architecture
   </p>
 </section>
 </main>
@@ -1044,6 +1235,244 @@ img {
   </div>
 </footer>
 <script>
+  // Dot globe mascot: eyeless monochrome globe streams particles into the inline “No” orb receiver.
+  (function () {
+    var grid = document.querySelector('.hero-grid');
+    var wrap = document.querySelector('.ascii-mascot');
+    var stage = document.querySelector('.ascii-mascot-stage');
+    var canvas = document.querySelector('.hero-dot-canvas');
+    var orbWord = document.querySelector('.word-orb');
+    if (!grid || !wrap || !stage || !canvas || !orbWord) return;
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return;
+    grid.classList.add('js-canvas');
+
+    var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function gauss() {
+      var u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    function makePoint(lat, lon, rFactor, arm) {
+      var cl = Math.cos(lat);
+      var x = cl * Math.cos(lon) * rFactor;
+      var y = Math.sin(lat) * rFactor;
+      var z = cl * Math.sin(lon) * rFactor;
+      var bright = arm ? rand(0.55, 1.0) : rand(0.28, 0.72);
+      if (arm) bright = Math.min(1, bright * (0.8 + 0.3 * Math.random()));
+      var size = arm ? rand(0.85, 1.95) : rand(0.65, 1.45);
+      if (rFactor > 1.0) { bright *= 0.4; size *= 0.85; }
+      return { x: x, y: y, z: z, b: bright, s: size, tw: rand(0, Math.PI * 2), sp: rand(0.7, 1.9) };
+    }
+
+    var points = [];
+    var arms = 5;
+    var perArm = 220;
+    for (var a = 0; a < arms; a++) {
+      for (var i = 0; i < perArm; i++) {
+        var t = rand(-1, 1);
+        var lat = Math.asin(t) + gauss() * 0.16;
+        lat = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, lat));
+        var lon = a * (Math.PI * 2 / arms) + t * 2.9 + gauss() * 0.22;
+        points.push(makePoint(lat, lon, 0.93 + Math.random() * 0.11, true));
+      }
+    }
+    for (var j = 0; j < 480; j++) {
+      var u = rand(-1, 1);
+      points.push(makePoint(Math.asin(u), rand(0, Math.PI * 2), 0.9 + Math.random() * 0.13, false));
+    }
+    for (var k = 0; k < 120; k++) {
+      var u2 = rand(-1, 1);
+      points.push(makePoint(Math.asin(u2), rand(0, Math.PI * 2), 1.06 + Math.random() * 0.15, false));
+    }
+
+    var W = 0, H = 0, DPR = 1;
+    var CX = 0, CY = 0, R = 120, TX = 0, TY = 0, ORB_R = 20;
+
+    function refreshGeometry() {
+      var gr = grid.getBoundingClientRect();
+      var sr = stage.getBoundingClientRect();
+      var nr = orbWord.getBoundingClientRect();
+      var gW = Math.max(1, Math.round(gr.width));
+      var gH = Math.max(1, Math.round(gr.height));
+      if (gW !== W || gH !== H) {
+        W = gW; H = gH;
+        DPR = Math.min(1.75, window.devicePixelRatio || 1);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      CX = sr.left - gr.left + sr.width / 2;
+      CY = sr.top - gr.top + sr.height / 2;
+      R = Math.min(sr.width, sr.height) * 0.47;
+      var fs = parseFloat(getComputedStyle(orbWord).fontSize) || 40;
+      TX = nr.left - gr.left + fs * 0.30;
+      TY = nr.top - gr.top + fs * 0.60;
+      ORB_R = fs * 0.38;
+    }
+
+    var stream = [];
+    function spawnStream(p, initial) {
+      var a = Math.PI + rand(-0.68, 0.68);
+      var rr = R * rand(0.84, 0.97);
+      p.x0 = CX + Math.cos(a) * rr;
+      p.y0 = CY + Math.sin(a) * rr;
+      p.x1 = TX + rand(-0.55, 0.55) * ORB_R;
+      p.y1 = TY + rand(-0.55, 0.55) * ORB_R;
+      var dx = p.x1 - p.x0, dy = p.y1 - p.y0;
+      var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      var bend = rand(-0.14, 0.14) * dist;
+      p.cx = (p.x0 + p.x1) / 2 + (-dy / dist) * bend;
+      p.cy = (p.y0 + p.y1) / 2 + (dx / dist) * bend;
+      p.t = initial ? rand(0.04, 0.94) : 0;
+      p.sp = rand(0.16, 0.28);
+      p.size = rand(1.1, 2.6);
+      p.alpha = rand(0.5, 1.0);
+    }
+    refreshGeometry();
+    for (var m = 0; m < 64; m++) {
+      var q = {};
+      spawnStream(q, true);
+      stream.push(q);
+    }
+
+    var angle = 0.9;
+    var lastDt = 0.033;
+    var bucketCount = 9;
+    var buckets = [];
+    for (var b = 0; b <= bucketCount; b++) buckets.push([]);
+    function draw(nowMs, still) {
+      var time = nowMs / 1000;
+      ctx.clearRect(0, 0, W, H);
+      for (var bi = 0; bi < buckets.length; bi++) buckets[bi].length = 0;
+
+      var cosA = Math.cos(angle), sinA = Math.sin(angle);
+      var tilt = 0.34, cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+      for (var i = 0; i < points.length; i++) {
+        var pt = points[i];
+        var x1 = pt.x * cosA + pt.z * sinA;
+        var z1 = -pt.x * sinA + pt.z * cosA;
+        var y2 = pt.y * cosT - z1 * sinT;
+        var z2 = pt.y * sinT + z1 * cosT;
+        var depth = Math.max(0, Math.min(1, (z2 + 1.25) / 2.5));
+        var twinkle = still ? 1 : (0.78 + 0.22 * Math.sin(time * pt.sp + pt.tw));
+        var alpha = Math.min(1, pt.b * (0.42 + 0.58 * depth) * twinkle);
+        var bucket = Math.round(alpha * bucketCount);
+        if (bucket < 1) continue;
+        var px = CX + x1 * R;
+        var py = CY - y2 * R;
+        if (px < -4 || px > W + 4 || py < -4 || py > H + 4) continue;
+        var size = pt.s * (0.82 + 0.38 * depth);
+        var arr = buckets[bucket];
+        arr.push(px, py, size);
+      }
+      for (var bi2 = 1; bi2 <= bucketCount; bi2++) {
+        var arr2 = buckets[bi2];
+        if (!arr2.length) continue;
+        ctx.fillStyle = 'rgba(247,248,248,' + (bi2 / bucketCount).toFixed(2) + ')';
+        for (var qi = 0; qi < arr2.length; qi += 3) {
+          var s2 = arr2[qi + 2];
+          ctx.fillRect(arr2[qi] - s2 * 0.5, arr2[qi + 1] - s2 * 0.5, s2, s2);
+        }
+      }
+
+      // Stream dots leave the globe and converge into the inline orb in “on your device”.
+      for (var si = 0; si < stream.length; si++) {
+        var q = stream[si];
+        if (!still) {
+          q.t += q.sp * lastDt;
+          if (q.t >= 1) {
+            spawnStream(q, false);
+          }
+        }
+        var t = q.t;
+        if (t < 0 || t > 1) continue;
+        var omt = 1 - t;
+        var px2 = omt * omt * q.x0 + 2 * omt * t * q.cx + t * t * q.x1;
+        var py2 = omt * omt * q.y0 + 2 * omt * t * q.cy + t * t * q.y1;
+        var edge = Math.min(1, t / 0.08) * Math.min(1, (1 - t) / 0.05);
+        var al = q.alpha * edge;
+        if (al <= 0.01) continue;
+        ctx.fillStyle = 'rgba(247,248,248,' + al.toFixed(2) + ')';
+        ctx.fillRect(px2 - q.size * 0.5, py2 - q.size * 0.5, q.size, q.size);
+      }
+    }
+
+    var running = false, rafId = 0, lastTs = 0, lastGeo = 0, inView = true;
+
+    function loop(ts) {
+      if (!running) return;
+      rafId = requestAnimationFrame(loop);
+      if (document.hidden || !inView) return;
+      if (ts - lastGeo > 600) { refreshGeometry(); lastGeo = ts; }
+      if (ts - lastTs < 33) return;
+      lastDt = lastTs ? Math.min((ts - lastTs) / 1000, 0.08) : 0.033;
+      lastTs = ts;
+      angle += lastDt * 0.18;
+      draw(ts, false);
+    }
+
+    function start() {
+      if (running || (reduceQuery && reduceQuery.matches)) return;
+      running = true;
+      lastTs = 0;
+      lastGeo = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+    function stop() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+    }
+    function drawStill() {
+      refreshGeometry();
+      angle = 0.9;
+      draw(0, true);
+    }
+    function applyMotionPreference() {
+      stop();
+      if (reduceQuery && reduceQuery.matches) {
+        drawStill();
+      } else {
+        refreshGeometry();
+        draw(0, false);
+        if (inView) start();
+      }
+    }
+    if (reduceQuery) {
+      if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', applyMotionPreference);
+      else if (reduceQuery.addListener) reduceQuery.addListener(applyMotionPreference);
+    }
+    function handleResize() {
+      refreshGeometry();
+      if (reduceQuery && reduceQuery.matches) draw(0, true);
+    }
+    window.addEventListener('resize', handleResize);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(handleResize).observe(grid);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(handleResize);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else if (inView && !(reduceQuery && reduceQuery.matches)) start();
+    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        if (inView && !(reduceQuery && reduceQuery.matches)) start();
+        else stop();
+      }, { threshold: 0.05 });
+      io.observe(grid);
+    }
+    applyMotionPreference();
+  })();
+</script>
+<script>
   // Guarantee exact scroll alignment on initial direct link load with anchors
   (function() {
     function scrollToHash() {
@@ -1064,5 +1493,6 @@ img {
     }
   })();
 </script>
+<script src="assets/smooth-scroll.js" defer></script>
 </body>
 </html>
