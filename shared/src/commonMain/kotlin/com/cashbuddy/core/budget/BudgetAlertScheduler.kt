@@ -24,7 +24,6 @@ class BudgetAlertScheduler(
     private val notifier: BudgetNotifier? = null,
     private val clock: () -> Long = { currentTimeMillis() }
 ) {
-
     suspend fun checkAndAlert(now: Long = clock()): List<AlertEvent> {
         val activeBudgets = budgetRepository.getActive()
         val firedEvents = mutableListOf<AlertEvent>()
@@ -72,9 +71,8 @@ class BudgetAlertScheduler(
                 } else {
                     "${budget.category} budget exceeded"
                 }
-            }
-            // 2. DANGER ZONE: actualPercent >= 85% AND daysRemaining >= 3
-            else if (pacing.actualPercent >= 85.0 && daysRemaining >= 3) {
+            } else if (pacing.actualPercent >= 85.0 && daysRemaining >= 3) {
+                // 2. DANGER ZONE: actualPercent >= 85% AND daysRemaining >= 3
                 if (!isGlobal || pacing.projectedOverage > 0.0) {
                     alertState = AlertState.WARNING
                     alertMessage = if (isGlobal) {
@@ -83,9 +81,8 @@ class BudgetAlertScheduler(
                         "${budget.category} budget is at 80%"
                     }
                 }
-            }
-            // 3. OVERSPENDING PACE: actualPercent - expectedPercent >= 15% (spending 15% faster than period is passing)
-            else if ((pacing.actualPercent - pacing.expectedPercent) >= 15.0 && daysRemaining >= 3 && pacing.projectedOverage > 0.0) {
+            } else if ((pacing.actualPercent - pacing.expectedPercent) >= 15.0 && daysRemaining >= 3 && pacing.projectedOverage > 0.0) {
+                // 3. OVERSPENDING PACE: actualPercent - expectedPercent >= 15% (spending 15% faster than period is passing)
                 alertState = AlertState.WARNING
                 val formattedOverage = formatOverage(pacing.projectedOverage)
                 alertMessage = if (isGlobal) {
