@@ -27,9 +27,7 @@ class EvidenceExtractor(
             Regex("""$CURR\s*\d[\d,.]*[kKlL]?\s*(?:per\s+(?:annum|month|year)|a\s+year|annually|salary|stipend)\b""", RegexOption.IGNORE_CASE)
         )
 
-        fun amountHasForbiddenShape(text: String): Boolean =
-            FORBIDDEN_SHAPES.any { it.containsMatchIn(text) }
-
+        fun amountHasForbiddenShape(text: String): Boolean = FORBIDDEN_SHAPES.any { it.containsMatchIn(text) }
 
         private val DECIMAL_PROTECT_REGEX = Regex("""(\d)\.(\d)""")
         private val CURRENCY_ABBREV_REGEX = Regex("""(?i)\b(rs|re|inr)\.""")
@@ -53,7 +51,8 @@ class EvidenceExtractor(
         // 3. Protect common bank / text abbreviations: "a/c.", "ac.", "no.", "ref.", "vpa.", "co.", "ltd."
         s = BANKING_ABBREV_REGEX.replace(s, "$1\u0001")
         // 4. Split on real sentence / clause delimiters: period, !, ?, newline, bullets (•, ·), pipes (|), em-dash (—)
-        return s.split(SENTENCE_SPLIT_REGEX)
+        return s
+            .split(SENTENCE_SPLIT_REGEX)
             .map { it.replace('\u0000', '.').replace('\u0001', '.').trim() }
             .filter { it.isNotEmpty() }
     }
@@ -66,7 +65,8 @@ class EvidenceExtractor(
     private fun extractVerbAnchoredAmount(text: String): Double? {
         val verbMatch = Regexes.DEBIT.find(text) ?: Regexes.CREDIT.find(text) ?: return null
         val tail = text.substring(verbMatch.range.last + 1).trimStart()
-        val tokens = tail.split(' ', '\n', '\r', '\t')
+        val tokens = tail
+            .split(' ', '\n', '\r', '\t')
             .map { it.trim(',', ';', ':', '(', ')') }
             .filter { it.isNotEmpty() }
             .take(3)
@@ -100,15 +100,14 @@ class EvidenceExtractor(
 
     fun amountInTransactionContext(text: String): Boolean {
         return amountAndDebitSameSentence(text) ||
-               amountAndCreditSameSentence(text) ||
-               sentences(text).any { s ->
-                   hasAnyAmount(s) &&
-                   (s.contains("payment", ignoreCase = true) || s.contains("txn", ignoreCase = true))
-               }
+            amountAndCreditSameSentence(text) ||
+            sentences(text).any { s ->
+                hasAnyAmount(s) &&
+                    (s.contains("payment", ignoreCase = true) || s.contains("txn", ignoreCase = true))
+            }
     }
 
-    fun amountHasForbiddenShape(text: String): Boolean =
-        FORBIDDEN_SHAPES.any { it.containsMatchIn(text) }
+    fun amountHasForbiddenShape(text: String): Boolean = FORBIDDEN_SHAPES.any { it.containsMatchIn(text) }
 
     fun extract(
         raw: RawMessage,
@@ -133,7 +132,7 @@ class EvidenceExtractor(
         val hasPending = Regexes.PENDING.containsMatchIn(tLower)
         val senderLooksBank = SenderFingerprint.isBankLike(raw.senderId ?: raw.title)
         val fromMerchantPackage = source == NotificationSource.MERCHANT_APP ||
-                (raw.packageName != null && isMerchantPackageHint(raw.packageName))
+            (raw.packageName != null && isMerchantPackageHint(raw.packageName))
 
         val inContext = amountInTransactionContext(fullText)
         val debitInContext = amountAndDebitSameSentence(fullText)
@@ -192,18 +191,26 @@ class EvidenceExtractor(
         if (p == "android" || p.startsWith("android.")) return false
         if (p.startsWith("com.android.")) return false
         val brand = DynamicMerchantResolver.extractBrandFromPackage(pkg) ?: return false
-        return brand.length >= 3 && !com.cashbuddy.core.MerchantLabels.isGeneric(brand)
+        return brand.length >= 3 &&
+            !com.cashbuddy.core.MerchantLabels
+                .isGeneric(brand)
     }
 
     fun extractAmount(text: String): Double? {
         val m1 = Regexes.AMOUNT.find(text)
         if (m1 != null) {
-            val s = m1.groups[1]?.value?.replace(",", "")?.trim()
+            val s = m1.groups[1]
+                ?.value
+                ?.replace(",", "")
+                ?.trim()
             s?.toDoubleOrNull()?.let { return it }
         }
         val m2 = Regexes.AMOUNT_SUFFIX.find(text)
         if (m2 != null) {
-            val s = m2.groups[1]?.value?.replace(",", "")?.trim()
+            val s = m2.groups[1]
+                ?.value
+                ?.replace(",", "")
+                ?.trim()
             s?.toDoubleOrNull()?.let { return it }
         }
         return extractVerbAnchoredAmount(text)
@@ -240,13 +247,25 @@ class EvidenceExtractor(
         return m.groups[1]?.value?.trim()
     }
 
-    fun extractMerchant(text: String, packageName: String? = null): String? {
+    fun extractMerchant(
+        text: String,
+        packageName: String? = null
+    ): String? {
         // 1. UPI handle / VPA (email addresses excluded via (?!\.) in Regexes.UPI_HANDLE)
         val vpa = Regexes.UPI_HANDLE.find(text)?.value
         if (vpa != null) {
-            val handle = vpa.substringBefore("@").replace(".", " ").replace("-", " ").trim()
+            val handle = vpa
+                .substringBefore("@")
+                .replace(".", " ")
+                .replace("-", " ")
+                .trim()
             if (isValidMerchantCandidate(handle)) {
-                val explicitRecipient = RECIPIENT_REGEX.find(text)?.groups?.get(1)?.value?.trim()
+                val explicitRecipient = RECIPIENT_REGEX
+                    .find(text)
+                    ?.groups
+                    ?.get(1)
+                    ?.value
+                    ?.trim()
                 if (!explicitRecipient.isNullOrBlank() && isValidMerchantCandidate(explicitRecipient)) {
                     return formatMerchant(explicitRecipient)
                 }
@@ -279,8 +298,10 @@ class EvidenceExtractor(
             if (l == "paid to" || l == "to:" || l == "to" || l == "payment to") {
                 val next = lines.getOrNull(i + 1)?.trim()
                 if (!next.isNullOrBlank() &&
-                    !next.startsWith("₹") && !next.startsWith("Rs", ignoreCase = true) &&
-                    !next.lowercase().startsWith("banking name") && !next.lowercase().startsWith("receiver") &&
+                    !next.startsWith("₹") &&
+                    !next.startsWith("Rs", ignoreCase = true) &&
+                    !next.lowercase().startsWith("banking name") &&
+                    !next.lowercase().startsWith("receiver") &&
                     isValidMerchantCandidate(next)
                 ) {
                     return formatMerchant(next)
@@ -341,13 +362,19 @@ class EvidenceExtractor(
         val lettersOnly = trimmed.filter { it.isLetter() }
         if (lettersOnly.isEmpty() || digitsOnly.length >= 10 && lettersOnly.length <= 2) return false
 
-        if (com.cashbuddy.core.MerchantLabels.isGeneric(trimmed)) return false
+        if (com.cashbuddy.core.MerchantLabels
+                .isGeneric(trimmed)
+        ) {
+            return false
+        }
 
         return true
     }
 
     private fun formatMerchant(name: String): String {
-        val cleaned = name.replace(APP_PREFIX_CLEAN_REGEX, "").trim()
+        val cleaned = name
+            .replace(APP_PREFIX_CLEAN_REGEX, "")
+            .trim()
             .trim('-', ':', '·', ' ', '•')
         return cleaned.split(" ").filter { it.isNotBlank() }.joinToString(" ") { word ->
             if (word.all { it.isLetter() && it.isUpperCase() }) {

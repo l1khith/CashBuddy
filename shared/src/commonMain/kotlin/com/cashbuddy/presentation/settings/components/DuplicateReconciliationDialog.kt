@@ -18,29 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.action_cancel
-import cashbuddy.shared.generated.resources.action_close
-import cashbuddy.shared.generated.resources.dup_groups_found
-import cashbuddy.shared.generated.resources.dup_hide
-import cashbuddy.shared.generated.resources.dup_keep_survivor
-import cashbuddy.shared.generated.resources.dup_merge_button
-import cashbuddy.shared.generated.resources.dup_merge_duplicate
-import cashbuddy.shared.generated.resources.dup_merging_progress
-import cashbuddy.shared.generated.resources.dup_preview_csv
-import cashbuddy.shared.generated.resources.dup_summary_line
-import cashbuddy.shared.generated.resources.dup_title
-import cashbuddy.shared.generated.resources.dup_view_all
-import cashbuddy.shared.generated.resources.dup_zero_found_desc
-import cashbuddy.shared.generated.resources.dup_zero_found_title
-import cashbuddy.shared.generated.resources.ic_check_circle
-import cashbuddy.shared.generated.resources.ic_download
-import cashbuddy.shared.generated.resources.ic_expand_less
-import cashbuddy.shared.generated.resources.ic_expand_more
-import cashbuddy.shared.generated.resources.ic_merge_type
-import cashbuddy.shared.generated.resources.ic_remove_circle_outline
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -64,6 +41,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.action_cancel
+import cashbuddy.shared.generated.resources.action_close
+import cashbuddy.shared.generated.resources.dup_groups_found
+import cashbuddy.shared.generated.resources.dup_hide
+import cashbuddy.shared.generated.resources.dup_keep_survivor
+import cashbuddy.shared.generated.resources.dup_merge_button
+import cashbuddy.shared.generated.resources.dup_merge_duplicate
+import cashbuddy.shared.generated.resources.dup_merging_progress
+import cashbuddy.shared.generated.resources.dup_preview_csv
+import cashbuddy.shared.generated.resources.dup_summary_line
+import cashbuddy.shared.generated.resources.dup_title
+import cashbuddy.shared.generated.resources.dup_view_all
+import cashbuddy.shared.generated.resources.dup_zero_found_desc
+import cashbuddy.shared.generated.resources.dup_zero_found_title
+import cashbuddy.shared.generated.resources.ic_check_circle
+import cashbuddy.shared.generated.resources.ic_download
+import cashbuddy.shared.generated.resources.ic_expand_less
+import cashbuddy.shared.generated.resources.ic_expand_more
+import cashbuddy.shared.generated.resources.ic_merge_type
+import cashbuddy.shared.generated.resources.ic_remove_circle_outline
 import com.cashbuddy.core.DuplicateReconciler
 import com.cashbuddy.domain.model.CurrencyRegistry
 import com.cashbuddy.domain.model.Transaction
@@ -73,7 +71,8 @@ import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
-import com.cashbuddy.presentation.theme.WarningAmber
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DuplicateReconciliationDialog(
@@ -401,7 +400,10 @@ private fun TransactionDetailItem(
 
             if (tx.rawText.isNotBlank()) {
                 Text(
-                    text = tx.rawText.replace("\n", " ").trim().take(120),
+                    text = tx.rawText
+                        .replace("\n", " ")
+                        .trim()
+                        .take(120),
                     style = MaterialTheme.typography.bodySmall,
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),

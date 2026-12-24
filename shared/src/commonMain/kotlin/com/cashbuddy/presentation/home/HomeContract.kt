@@ -22,7 +22,13 @@ data class HomeUiState(
 )
 
 sealed interface HomeUiEffect {
-    data class NavigateToReview(val initialTransactionId: Long? = null) : HomeUiEffect
-    data class NavigateToTransactionDetail(val transactionId: Long) : HomeUiEffect
+    data class NavigateToReview(
+        val initialTransactionId: Long? = null
+    ) : HomeUiEffect
+
+    data class NavigateToTransactionDetail(
+        val transactionId: Long
+    ) : HomeUiEffect
+
     data object NavigateToAddTransaction : HomeUiEffect
 }

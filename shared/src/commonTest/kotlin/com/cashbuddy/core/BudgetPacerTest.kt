@@ -10,7 +10,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class BudgetPacerTest {
-
     private val utc = TimeZone.UTC
 
     @Test

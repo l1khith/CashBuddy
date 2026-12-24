@@ -88,7 +88,10 @@ class SetPrimaryAccountUseCase(
 class MergeAccountsUseCase(
     private val accountRepository: AccountRepository
 ) {
-    suspend operator fun invoke(sourceId: Long, targetId: Long) {
+    suspend operator fun invoke(
+        sourceId: Long,
+        targetId: Long
+    ) {
         accountRepository.mergeAccounts(sourceId, targetId)
         notifyTransactionsUpdated()
     }

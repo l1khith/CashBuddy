@@ -34,7 +34,6 @@ import org.koin.core.component.get
  */
 @RunWith(AndroidJUnit4::class)
 class ReviewInboxUiTest : KoinComponent {
-
     @get:Rule
     val composeTestRule = createEmptyComposeRule()
 
@@ -45,61 +44,71 @@ class ReviewInboxUiTest : KoinComponent {
     private var rejectTxId: Long = 0L
 
     @Before
-    fun seedPendingTransactions(): Unit = runBlocking {
-        txRepo = get()
-        accountRepo = get()
-        categoryRepo = get()
+    fun seedPendingTransactions(): Unit =
+        runBlocking {
+            txRepo = get()
+            accountRepo = get()
+            categoryRepo = get()
 
-        val now = System.currentTimeMillis()
-        categoryRepo.seedDefaults(now)
-        accountRepo.seedDefaults(now)
+            val now = System.currentTimeMillis()
+            categoryRepo.seedDefaults(now)
+            accountRepo.seedDefaults(now)
 
-        val accountId = accountRepo.getAll().first().firstOrNull()?.id
-        val catId = categoryRepo.getAll().first().first().id
+            val accountId = accountRepo
+                .getAll()
+                .first()
+                .firstOrNull()
+                ?.id
+            val catId = categoryRepo
+                .getAll()
+                .first()
+                .first()
+                .id
 
-        confirmTxId = txRepo.insert(
-            Transaction(
-                id = 0L,
-                accountId = accountId,
-                categoryId = catId,
-                amount = 249.0,
-                type = TransactionType.DEBIT,
-                currency = "INR",
-                merchant = "ReviewConfirmShop",
-                sourceApp = "review_test",
-                rawText = "Paid Rs.249 to ReviewConfirmShop",
-                confidence = 0.72f,
-                status = TransactionStatus.PENDING,
-                timestamp = now,
-                createdAt = now,
-                updatedAt = now
+            confirmTxId = txRepo.insert(
+                Transaction(
+                    id = 0L,
+                    accountId = accountId,
+                    categoryId = catId,
+                    amount = 249.0,
+                    type = TransactionType.DEBIT,
+                    currency = "INR",
+                    merchant = "ReviewConfirmShop",
+                    sourceApp = "review_test",
+                    rawText = "Paid Rs.249 to ReviewConfirmShop",
+                    confidence = 0.72f,
+                    status = TransactionStatus.PENDING,
+                    timestamp = now,
+                    createdAt = now,
+                    updatedAt = now
+                )
             )
-        )
-        rejectTxId = txRepo.insert(
-            Transaction(
-                id = 0L,
-                accountId = accountId,
-                categoryId = catId,
-                amount = 500.0,
-                type = TransactionType.CREDIT,
-                currency = "INR",
-                merchant = "ReviewRejectPromo",
-                sourceApp = "review_test",
-                rawText = "Win cashback up to Rs.500",
-                confidence = 0.42f,
-                status = TransactionStatus.PENDING,
-                timestamp = now - 1000L,
-                createdAt = now - 1000L,
-                updatedAt = now - 1000L
+            rejectTxId = txRepo.insert(
+                Transaction(
+                    id = 0L,
+                    accountId = accountId,
+                    categoryId = catId,
+                    amount = 500.0,
+                    type = TransactionType.CREDIT,
+                    currency = "INR",
+                    merchant = "ReviewRejectPromo",
+                    sourceApp = "review_test",
+                    rawText = "Win cashback up to Rs.500",
+                    confidence = 0.42f,
+                    status = TransactionStatus.PENDING,
+                    timestamp = now - 1000L,
+                    createdAt = now - 1000L,
+                    updatedAt = now - 1000L
+                )
             )
-        )
-    }
+        }
 
     @After
-    fun cleanup(): Unit = runBlocking {
-        if (confirmTxId > 0L) txRepo.deleteById(confirmTxId)
-        if (rejectTxId > 0L) txRepo.deleteById(rejectTxId)
-    }
+    fun cleanup(): Unit =
+        runBlocking {
+            if (confirmTxId > 0L) txRepo.deleteById(confirmTxId)
+            if (rejectTxId > 0L) txRepo.deleteById(rejectTxId)
+        }
 
     @Test
     fun test_ReviewInbox_ConfirmAndReject_UpdateDatabase() {
@@ -110,19 +119,24 @@ class ReviewInboxUiTest : KoinComponent {
 
         ActivityScenario.launch<MainActivity>(intent).use {
             composeTestRule.waitUntil(timeoutMillis = 5000) {
-                composeTestRule.onAllNodes(
-                    androidx.compose.ui.test.hasTestTag(TestTags.reviewCardConfirm(confirmTxId))
-                ).fetchSemanticsNodes().isNotEmpty()
+                composeTestRule
+                    .onAllNodes(
+                        androidx.compose.ui.test
+                            .hasTestTag(TestTags.reviewCardConfirm(confirmTxId))
+                    ).fetchSemanticsNodes()
+                    .isNotEmpty()
             }
 
             // Confirm one pending transaction
-            composeTestRule.onNodeWithTag(TestTags.reviewCardConfirm(confirmTxId))
+            composeTestRule
+                .onNodeWithTag(TestTags.reviewCardConfirm(confirmTxId))
                 .assertIsDisplayed()
                 .performClick()
             composeTestRule.waitForIdle()
 
             // Reject the other pending transaction
-            composeTestRule.onNodeWithTag(TestTags.reviewCardReject(rejectTxId))
+            composeTestRule
+                .onNodeWithTag(TestTags.reviewCardReject(rejectTxId))
                 .assertIsDisplayed()
                 .performClick()
             composeTestRule.waitForIdle()

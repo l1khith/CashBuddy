@@ -8,7 +8,6 @@ import android.os.Build
 import com.cashbuddy.R
 
 object NotificationHelper {
-
     const val CHANNEL_BUDGET_ALERTS = "budget_alerts"
     const val CHANNEL_ANOMALY_ALERTS = "anomaly_alerts"
     const val CHANNEL_WEEKLY_DIGEST = "weekly_digest"

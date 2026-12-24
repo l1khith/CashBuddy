@@ -28,7 +28,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class RecompositionTest {
-
     @get:Rule
     val composeTestRule = createComposeRule()
 
@@ -72,7 +71,10 @@ class RecompositionTest {
     }
 
     @androidx.compose.runtime.Composable
-    private fun MerchantCounterProbe(text: String, onRecompose: () -> Unit) {
+    private fun MerchantCounterProbe(
+        text: String,
+        onRecompose: () -> Unit
+    ) {
         SideEffect { onRecompose() }
         // Read `text` so this scope subscribes to merchant state changes
         if (text.isEmpty()) Unit

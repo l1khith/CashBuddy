@@ -23,20 +23,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -62,7 +59,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.action_cancel
@@ -70,21 +66,9 @@ import cashbuddy.shared.generated.resources.action_delete
 import cashbuddy.shared.generated.resources.action_edit
 import cashbuddy.shared.generated.resources.action_save
 import cashbuddy.shared.generated.resources.cd_back
-import cashbuddy.shared.generated.resources.ic_account_balance_wallet
 import cashbuddy.shared.generated.resources.ic_add
-import cashbuddy.shared.generated.resources.ic_attach_money
-import cashbuddy.shared.generated.resources.ic_category
 import cashbuddy.shared.generated.resources.ic_delete_forever
-import cashbuddy.shared.generated.resources.ic_directions_bus
 import cashbuddy.shared.generated.resources.ic_edit
-import cashbuddy.shared.generated.resources.ic_home
-import cashbuddy.shared.generated.resources.ic_payments
-import cashbuddy.shared.generated.resources.ic_receipt_long
-import cashbuddy.shared.generated.resources.ic_restaurant
-import cashbuddy.shared.generated.resources.ic_shield
-import cashbuddy.shared.generated.resources.ic_shopping_bag
-import cashbuddy.shared.generated.resources.ic_trending_up
-import cashbuddy.shared.generated.resources.ic_two_wheeler
 import cashbuddy.shared.generated.resources.manage_categories_add_action
 import cashbuddy.shared.generated.resources.manage_categories_badge_custom
 import cashbuddy.shared.generated.resources.manage_categories_badge_system
@@ -684,8 +668,7 @@ private fun IconSquareItem(
             .clip(RoundedCornerShape(8.dp))
             .background(
                 if (isSelected) tint.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            )
-            .clickable(onClick = onSelect)
+            ).clickable(onClick = onSelect)
             .then(
                 if (isSelected) {
                     Modifier.border(1.5.dp, tint, RoundedCornerShape(8.dp))

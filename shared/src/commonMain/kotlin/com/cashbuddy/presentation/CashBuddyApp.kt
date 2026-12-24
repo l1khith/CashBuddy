@@ -14,14 +14,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
@@ -44,7 +44,6 @@ import androidx.navigation.toRoute
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.action_log_it
 import cashbuddy.shared.generated.resources.upi_ref_detected
-import org.jetbrains.compose.resources.getString
 import com.cashbuddy.domain.model.UserSettings
 import com.cashbuddy.domain.repository.SettingsRepository
 import com.cashbuddy.presentation.accounts.AccountsScreen
@@ -77,6 +76,7 @@ import com.cashbuddy.presentation.transactions.TransactionListScreen
 import com.cashbuddy.presentation.transactions.TransactionListViewModel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -109,11 +109,12 @@ fun CashBuddyApp(
         diagnosticsProvider.checkDiagnostics(userSettings.lastSyncTimestamp)
     }
 
-    val isTopLevelDestination = currentDestination != null && (
-        currentDestination.hasRoute(ScreenRoute.Home::class) ||
-        currentDestination.hasRoute(ScreenRoute.Transactions::class) ||
-        currentDestination.hasRoute(ScreenRoute.Stats::class)
-    )
+    val isTopLevelDestination = currentDestination != null &&
+        (
+            currentDestination.hasRoute(ScreenRoute.Home::class) ||
+                currentDestination.hasRoute(ScreenRoute.Transactions::class) ||
+                currentDestination.hasRoute(ScreenRoute.Stats::class)
+        )
 
     val currentRouteStr = when {
         currentDestination?.hasRoute(ScreenRoute.Home::class) == true -> "Home"
@@ -215,261 +216,261 @@ fun CashBuddyApp(
                     .padding(innerPadding)
                     .consumeWindowInsets(innerPadding)
             ) {
-            composable<ScreenRoute.Home> {
-                val homeViewModel: HomeViewModel = koinViewModel()
-                HomeScreen(
-                    viewModel = homeViewModel,
-                    onNavigateToReview = {
-                        navController.navigate(ScreenRoute.ReviewInbox) { launchSingleTop = true }
-                    },
-                    onNavigateToDetail = { id ->
-                        navController.navigate(ScreenRoute.TransactionDetail(id)) { launchSingleTop = true }
-                    },
-                    onNavigateToAddTransaction = {
-                        navController.navigate(ScreenRoute.AddTransaction()) { launchSingleTop = true }
-                    },
-                    onNavigateToAllTransactions = {
-                        navController.navigate(ScreenRoute.Transactions()) {
-                            popUpTo(ScreenRoute.Home) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+                composable<ScreenRoute.Home> {
+                    val homeViewModel: HomeViewModel = koinViewModel()
+                    HomeScreen(
+                        viewModel = homeViewModel,
+                        onNavigateToReview = {
+                            navController.navigate(ScreenRoute.ReviewInbox) { launchSingleTop = true }
+                        },
+                        onNavigateToDetail = { id ->
+                            navController.navigate(ScreenRoute.TransactionDetail(id)) { launchSingleTop = true }
+                        },
+                        onNavigateToAddTransaction = {
+                            navController.navigate(ScreenRoute.AddTransaction()) { launchSingleTop = true }
+                        },
+                        onNavigateToAllTransactions = {
+                            navController.navigate(ScreenRoute.Transactions()) {
+                                popUpTo(ScreenRoute.Home) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        onNavigateToBudgets = {
+                            navController.navigate(ScreenRoute.Budgets) { launchSingleTop = true }
+                        },
+                        onNavigateToAccounts = {
+                            navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
+                        },
+                        onNavigateToAccountTransactions = { accountId ->
+                            navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onNavigateToSettings = {
+                            navController.navigate(ScreenRoute.Settings) { launchSingleTop = true }
                         }
-                    },
-                    onNavigateToBudgets = {
-                        navController.navigate(ScreenRoute.Budgets) { launchSingleTop = true }
-                    },
-                    onNavigateToAccounts = {
-                        navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
-                    },
-                    onNavigateToAccountTransactions = { accountId ->
-                        navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
-                            launchSingleTop = true
-                        }
-                    },
-                    onNavigateToSettings = {
-                        navController.navigate(ScreenRoute.Settings) { launchSingleTop = true }
-                    }
-                )
-            }
-
-            composable<ScreenRoute.Accounts> {
-                val accountsViewModel: AccountsViewModel = koinViewModel()
-                AccountsScreen(
-                    viewModel = accountsViewModel,
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToAccountTransactions = { accountId ->
-                        navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
-                            launchSingleTop = true
-                        }
-                    }
-                )
-            }
-
-            composable<ScreenRoute.ReviewInbox> {
-                val reviewViewModel: ReviewViewModel = koinViewModel()
-                ReviewScreen(
-                    viewModel = reviewViewModel,
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-
-            composable<ScreenRoute.Transactions> { backStackEntry ->
-                val route: ScreenRoute.Transactions = backStackEntry.toRoute()
-                val listViewModel: TransactionListViewModel = koinViewModel()
-                LaunchedEffect(route) {
-                    if (route.initialCategoryId != null ||
-                        route.initialType != null ||
-                        route.initialPeriod != null ||
-                        route.initialStartMillis != null ||
-                        route.initialEndMillis != null ||
-                        route.initialAccountId != null
-                    ) {
-                        listViewModel.applyInitialFilters(
-                            categoryId = route.initialCategoryId,
-                            typeName = route.initialType,
-                            periodName = route.initialPeriod,
-                            startMillis = route.initialStartMillis,
-                            endMillis = route.initialEndMillis,
-                            accountId = route.initialAccountId
-                        )
-                    }
+                    )
                 }
-                TransactionListScreen(
-                    viewModel = listViewModel,
-                    onNavigateToDetail = { id ->
-                        navController.navigate(ScreenRoute.TransactionDetail(id)) { launchSingleTop = true }
-                    }
-                )
-            }
 
-            composable<ScreenRoute.TransactionDetail> { backStackEntry ->
-                val detailRoute: ScreenRoute.TransactionDetail = backStackEntry.toRoute()
-                val detailViewModel: TransactionDetailViewModel = koinViewModel(
-                    key = "tx_${detailRoute.transactionId}",
-                    parameters = { parametersOf(detailRoute.transactionId) }
-                )
-                TransactionDetailScreen(
-                    viewModel = detailViewModel,
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-
-            composable<ScreenRoute.Stats> {
-                val statsViewModel: StatsViewModel = koinViewModel()
-                StatsScreen(
-                    viewModel = statsViewModel,
-                    onNavigateToHistory = { categoryId, type, period, startMillis, endMillis ->
-                        navController.navigate(
-                            ScreenRoute.Transactions(
-                                initialCategoryId = categoryId,
-                                initialType = type,
-                                initialPeriod = period,
-                                initialStartMillis = startMillis,
-                                initialEndMillis = endMillis
-                            )
-                        ) {
-                            launchSingleTop = true
+                composable<ScreenRoute.Accounts> {
+                    val accountsViewModel: AccountsViewModel = koinViewModel()
+                    AccountsScreen(
+                        viewModel = accountsViewModel,
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToAccountTransactions = { accountId ->
+                            navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
+                                launchSingleTop = true
+                            }
                         }
-                    },
-                    onNavigateToBudgets = {
-                        navController.navigate(ScreenRoute.Budgets) { launchSingleTop = true }
-                    },
-                    onNavigateToAccounts = {
-                        navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
-                    },
-                    onNavigateToAccountHistory = { accountId ->
-                        navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
-                            launchSingleTop = true
-                        }
-                    }
-                )
-            }
-
-            composable<ScreenRoute.Budgets> {
-                val budgetViewModel: BudgetViewModel = koinViewModel()
-                BudgetListScreen(
-                    viewModel = budgetViewModel,
-                    onBudgetClick = { status ->
-                        navController.navigate(
-                            ScreenRoute.BudgetDrilldown(
-                                category = status.budget.category,
-                                period = status.budget.period.name
-                            )
-                        ) {
-                            launchSingleTop = true
-                        }
-                    }
-                )
-            }
-
-            composable<ScreenRoute.BudgetDrilldown> { backStackEntry ->
-                val route: ScreenRoute.BudgetDrilldown = backStackEntry.toRoute()
-                val drilldownViewModel: BudgetDrilldownViewModel = koinViewModel(
-                    key = "budget_${route.category}_${route.period}",
-                    parameters = { parametersOf(route.category, route.period) }
-                )
-                BudgetDrilldownScreen(
-                    viewModel = drilldownViewModel,
-                    onNavigateBack = { navController.popBackStack() },
-                    onTransactionClick = { txId ->
-                        navController.navigate(ScreenRoute.TransactionDetail(txId)) { launchSingleTop = true }
-                    }
-                )
-            }
-
-            composable<ScreenRoute.Settings> {
-                val settingsViewModel: SettingsViewModel = koinViewModel()
-                SettingsScreen(
-                    viewModel = settingsViewModel,
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToPersonalization = {
-                        navController.navigate(ScreenRoute.PersonalizationDashboard) { launchSingleTop = true }
-                    },
-                    onNavigateToManageCategories = {
-                        navController.navigate(ScreenRoute.ManageCategories) { launchSingleTop = true }
-                    },
-                    onNavigateToAccounts = {
-                        navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
-                    },
-                    onNavigateToDebugLog = {
-                        navController.navigate(ScreenRoute.DebugLog) { launchSingleTop = true }
-                    },
-                    onReplayOnboarding = {
-                        navController.navigate(ScreenRoute.Onboarding) { launchSingleTop = true }
-                    },
-                    onOpenNotificationSettings = onOpenNotificationSettings
-                )
-            }
-
-            composable<ScreenRoute.Onboarding> {
-                val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
-                com.cashbuddy.presentation.onboarding.OnboardingTourScreen(
-                    initialWorkspaceName = userSettings.customAppName,
-                    onWorkspaceNameSave = { newName ->
-                        coroutineScope.launch {
-                            settingsRepository.setCustomAppName(newName)
-                        }
-                    },
-                    onEnableNotifications = onOpenNotificationSettings,
-                    onFinishToHome = {
-                        navController.popBackStack(ScreenRoute.Home, inclusive = false)
-                    }
-                )
-            }
-
-            composable<ScreenRoute.ManageCategories> {
-                val manageCategoriesViewModel: ManageCategoriesViewModel = koinViewModel()
-                ManageCategoriesScreen(
-                    viewModel = manageCategoriesViewModel,
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-
-            composable<ScreenRoute.AddTransaction> { backStackEntry ->
-                val route: ScreenRoute.AddTransaction = backStackEntry.toRoute()
-                val addViewModel: AddTransactionViewModel = koinViewModel()
-                AddTransactionScreen(
-                    viewModel = addViewModel,
-                    prefilledId = route.prefilledId,
-                    prefilledUtr = route.prefilledUtr,
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-
-            composable<ScreenRoute.PersonalizationDashboard> { backStackEntry ->
-                val personalizationViewModel: PersonalizationViewModel = koinViewModel(
-                    viewModelStoreOwner = backStackEntry
-                )
-                PersonalizationDashboardScreen(
-                    viewModel = personalizationViewModel,
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToDataView = {
-                        navController.navigate(ScreenRoute.DataView) { launchSingleTop = true }
-                    }
-                )
-            }
-
-            composable<ScreenRoute.DataView> { backStackEntry ->
-                val parentEntry = remember(backStackEntry) {
-                    navController.getBackStackEntry<ScreenRoute.PersonalizationDashboard>()
+                    )
                 }
-                val personalizationViewModel: PersonalizationViewModel = koinViewModel(
-                    viewModelStoreOwner = parentEntry
-                )
-                DataViewScreen(
-                    viewModel = personalizationViewModel,
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
 
-            composable<ScreenRoute.DebugLog> {
-                val debugLogViewModel: com.cashbuddy.presentation.debug.DebugLogViewModel = koinViewModel()
-                com.cashbuddy.presentation.debug.DebugLogScreen(
-                    viewModel = debugLogViewModel,
-                    onNavigateBack = { navController.popBackStack() }
-                )
+                composable<ScreenRoute.ReviewInbox> {
+                    val reviewViewModel: ReviewViewModel = koinViewModel()
+                    ReviewScreen(
+                        viewModel = reviewViewModel,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable<ScreenRoute.Transactions> { backStackEntry ->
+                    val route: ScreenRoute.Transactions = backStackEntry.toRoute()
+                    val listViewModel: TransactionListViewModel = koinViewModel()
+                    LaunchedEffect(route) {
+                        if (route.initialCategoryId != null ||
+                            route.initialType != null ||
+                            route.initialPeriod != null ||
+                            route.initialStartMillis != null ||
+                            route.initialEndMillis != null ||
+                            route.initialAccountId != null
+                        ) {
+                            listViewModel.applyInitialFilters(
+                                categoryId = route.initialCategoryId,
+                                typeName = route.initialType,
+                                periodName = route.initialPeriod,
+                                startMillis = route.initialStartMillis,
+                                endMillis = route.initialEndMillis,
+                                accountId = route.initialAccountId
+                            )
+                        }
+                    }
+                    TransactionListScreen(
+                        viewModel = listViewModel,
+                        onNavigateToDetail = { id ->
+                            navController.navigate(ScreenRoute.TransactionDetail(id)) { launchSingleTop = true }
+                        }
+                    )
+                }
+
+                composable<ScreenRoute.TransactionDetail> { backStackEntry ->
+                    val detailRoute: ScreenRoute.TransactionDetail = backStackEntry.toRoute()
+                    val detailViewModel: TransactionDetailViewModel = koinViewModel(
+                        key = "tx_${detailRoute.transactionId}",
+                        parameters = { parametersOf(detailRoute.transactionId) }
+                    )
+                    TransactionDetailScreen(
+                        viewModel = detailViewModel,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable<ScreenRoute.Stats> {
+                    val statsViewModel: StatsViewModel = koinViewModel()
+                    StatsScreen(
+                        viewModel = statsViewModel,
+                        onNavigateToHistory = { categoryId, type, period, startMillis, endMillis ->
+                            navController.navigate(
+                                ScreenRoute.Transactions(
+                                    initialCategoryId = categoryId,
+                                    initialType = type,
+                                    initialPeriod = period,
+                                    initialStartMillis = startMillis,
+                                    initialEndMillis = endMillis
+                                )
+                            ) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onNavigateToBudgets = {
+                            navController.navigate(ScreenRoute.Budgets) { launchSingleTop = true }
+                        },
+                        onNavigateToAccounts = {
+                            navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
+                        },
+                        onNavigateToAccountHistory = { accountId ->
+                            navController.navigate(ScreenRoute.Transactions(initialAccountId = accountId)) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
+                }
+
+                composable<ScreenRoute.Budgets> {
+                    val budgetViewModel: BudgetViewModel = koinViewModel()
+                    BudgetListScreen(
+                        viewModel = budgetViewModel,
+                        onBudgetClick = { status ->
+                            navController.navigate(
+                                ScreenRoute.BudgetDrilldown(
+                                    category = status.budget.category,
+                                    period = status.budget.period.name
+                                )
+                            ) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
+                }
+
+                composable<ScreenRoute.BudgetDrilldown> { backStackEntry ->
+                    val route: ScreenRoute.BudgetDrilldown = backStackEntry.toRoute()
+                    val drilldownViewModel: BudgetDrilldownViewModel = koinViewModel(
+                        key = "budget_${route.category}_${route.period}",
+                        parameters = { parametersOf(route.category, route.period) }
+                    )
+                    BudgetDrilldownScreen(
+                        viewModel = drilldownViewModel,
+                        onNavigateBack = { navController.popBackStack() },
+                        onTransactionClick = { txId ->
+                            navController.navigate(ScreenRoute.TransactionDetail(txId)) { launchSingleTop = true }
+                        }
+                    )
+                }
+
+                composable<ScreenRoute.Settings> {
+                    val settingsViewModel: SettingsViewModel = koinViewModel()
+                    SettingsScreen(
+                        viewModel = settingsViewModel,
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToPersonalization = {
+                            navController.navigate(ScreenRoute.PersonalizationDashboard) { launchSingleTop = true }
+                        },
+                        onNavigateToManageCategories = {
+                            navController.navigate(ScreenRoute.ManageCategories) { launchSingleTop = true }
+                        },
+                        onNavigateToAccounts = {
+                            navController.navigate(ScreenRoute.Accounts) { launchSingleTop = true }
+                        },
+                        onNavigateToDebugLog = {
+                            navController.navigate(ScreenRoute.DebugLog) { launchSingleTop = true }
+                        },
+                        onReplayOnboarding = {
+                            navController.navigate(ScreenRoute.Onboarding) { launchSingleTop = true }
+                        },
+                        onOpenNotificationSettings = onOpenNotificationSettings
+                    )
+                }
+
+                composable<ScreenRoute.Onboarding> {
+                    val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+                    com.cashbuddy.presentation.onboarding.OnboardingTourScreen(
+                        initialWorkspaceName = userSettings.customAppName,
+                        onWorkspaceNameSave = { newName ->
+                            coroutineScope.launch {
+                                settingsRepository.setCustomAppName(newName)
+                            }
+                        },
+                        onEnableNotifications = onOpenNotificationSettings,
+                        onFinishToHome = {
+                            navController.popBackStack(ScreenRoute.Home, inclusive = false)
+                        }
+                    )
+                }
+
+                composable<ScreenRoute.ManageCategories> {
+                    val manageCategoriesViewModel: ManageCategoriesViewModel = koinViewModel()
+                    ManageCategoriesScreen(
+                        viewModel = manageCategoriesViewModel,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable<ScreenRoute.AddTransaction> { backStackEntry ->
+                    val route: ScreenRoute.AddTransaction = backStackEntry.toRoute()
+                    val addViewModel: AddTransactionViewModel = koinViewModel()
+                    AddTransactionScreen(
+                        viewModel = addViewModel,
+                        prefilledId = route.prefilledId,
+                        prefilledUtr = route.prefilledUtr,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable<ScreenRoute.PersonalizationDashboard> { backStackEntry ->
+                    val personalizationViewModel: PersonalizationViewModel = koinViewModel(
+                        viewModelStoreOwner = backStackEntry
+                    )
+                    PersonalizationDashboardScreen(
+                        viewModel = personalizationViewModel,
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToDataView = {
+                            navController.navigate(ScreenRoute.DataView) { launchSingleTop = true }
+                        }
+                    )
+                }
+
+                composable<ScreenRoute.DataView> { backStackEntry ->
+                    val parentEntry = remember(backStackEntry) {
+                        navController.getBackStackEntry<ScreenRoute.PersonalizationDashboard>()
+                    }
+                    val personalizationViewModel: PersonalizationViewModel = koinViewModel(
+                        viewModelStoreOwner = parentEntry
+                    )
+                    DataViewScreen(
+                        viewModel = personalizationViewModel,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable<ScreenRoute.DebugLog> {
+                    val debugLogViewModel: com.cashbuddy.presentation.debug.DebugLogViewModel = koinViewModel()
+                    com.cashbuddy.presentation.debug.DebugLogScreen(
+                        viewModel = debugLogViewModel,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
             }
-        }
         }
 
         // True floating bottom bar layered directly over edge-to-edge screen content

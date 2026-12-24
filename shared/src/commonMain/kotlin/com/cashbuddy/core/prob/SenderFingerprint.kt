@@ -11,7 +11,11 @@ object SenderFingerprint {
 
     fun isBankLike(sender: String?): Boolean {
         if (sender.isNullOrBlank()) return false
-        val parts = sender.lowercase().trim().split('-').filter { it.isNotEmpty() }
+        val parts = sender
+            .lowercase()
+            .trim()
+            .split('-')
+            .filter { it.isNotEmpty() }
         if (parts.size !in 2..3) return false
         val prefix = parts[0]
         if (prefix.length != 2 || !prefix.all { it.isLetter() }) return false

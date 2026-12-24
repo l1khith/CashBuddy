@@ -25,67 +25,69 @@ private object BenchmarkTags {
 
 @RunWith(AndroidJUnit4::class)
 class ScrollBenchmark {
-
     @get:Rule
     val benchmarkRule = MacrobenchmarkRule()
 
     @Test
-    fun scrollHomeScreen() = benchmarkRule.measureRepeated(
-        packageName = "com.cashbuddy",
-        metrics = listOf(FrameTimingMetric()),
-        compilationMode = CompilationMode.DEFAULT,
-        startupMode = StartupMode.WARM,
-        iterations = 5,
-        setupBlock = {
-            pressHome()
-            startActivityAndWait { intent ->
-                intent.putExtra("skip_permission_prompts", true)
+    fun scrollHomeScreen() =
+        benchmarkRule.measureRepeated(
+            packageName = "com.cashbuddy",
+            metrics = listOf(FrameTimingMetric()),
+            compilationMode = CompilationMode.DEFAULT,
+            startupMode = StartupMode.WARM,
+            iterations = 5,
+            setupBlock = {
+                pressHome()
+                startActivityAndWait { intent ->
+                    intent.putExtra("skip_permission_prompts", true)
+                }
             }
+        ) {
+            swipeVerticalRoundTrip()
         }
-    ) {
-        swipeVerticalRoundTrip()
-    }
 
     @Test
-    fun scrollHistoryScreen() = benchmarkRule.measureRepeated(
-        packageName = "com.cashbuddy",
-        metrics = listOf(FrameTimingMetric()),
-        compilationMode = CompilationMode.DEFAULT,
-        startupMode = StartupMode.WARM,
-        iterations = 5,
-        setupBlock = {
-            pressHome()
-            startActivityAndWait { intent ->
-                intent.putExtra("skip_permission_prompts", true)
+    fun scrollHistoryScreen() =
+        benchmarkRule.measureRepeated(
+            packageName = "com.cashbuddy",
+            metrics = listOf(FrameTimingMetric()),
+            compilationMode = CompilationMode.DEFAULT,
+            startupMode = StartupMode.WARM,
+            iterations = 5,
+            setupBlock = {
+                pressHome()
+                startActivityAndWait { intent ->
+                    intent.putExtra("skip_permission_prompts", true)
+                }
+                device.wait(Until.findObject(By.res(BenchmarkTags.NAV_HISTORY)), BenchmarkTags.UI_WAIT_TIMEOUT_MS)?.click()
+                device.waitForIdle()
             }
+        ) {
+            swipeVerticalRoundTrip()
+        }
+
+    @Test
+    fun switchBottomTabs() =
+        benchmarkRule.measureRepeated(
+            packageName = "com.cashbuddy",
+            metrics = listOf(FrameTimingMetric()),
+            compilationMode = CompilationMode.DEFAULT,
+            startupMode = StartupMode.WARM,
+            iterations = 5,
+            setupBlock = {
+                pressHome()
+                startActivityAndWait { intent ->
+                    intent.putExtra("skip_permission_prompts", true)
+                }
+            }
+        ) {
+            device.wait(Until.findObject(By.res(BenchmarkTags.NAV_STATS)), BenchmarkTags.UI_WAIT_TIMEOUT_MS)?.click()
+            device.waitForIdle()
             device.wait(Until.findObject(By.res(BenchmarkTags.NAV_HISTORY)), BenchmarkTags.UI_WAIT_TIMEOUT_MS)?.click()
             device.waitForIdle()
+            device.wait(Until.findObject(By.res(BenchmarkTags.NAV_HOME)), BenchmarkTags.UI_WAIT_TIMEOUT_MS)?.click()
+            device.waitForIdle()
         }
-    ) {
-        swipeVerticalRoundTrip()
-    }
-
-    @Test
-    fun switchBottomTabs() = benchmarkRule.measureRepeated(
-        packageName = "com.cashbuddy",
-        metrics = listOf(FrameTimingMetric()),
-        compilationMode = CompilationMode.DEFAULT,
-        startupMode = StartupMode.WARM,
-        iterations = 5,
-        setupBlock = {
-            pressHome()
-            startActivityAndWait { intent ->
-                intent.putExtra("skip_permission_prompts", true)
-            }
-        }
-    ) {
-        device.wait(Until.findObject(By.res(BenchmarkTags.NAV_STATS)), BenchmarkTags.UI_WAIT_TIMEOUT_MS)?.click()
-        device.waitForIdle()
-        device.wait(Until.findObject(By.res(BenchmarkTags.NAV_HISTORY)), BenchmarkTags.UI_WAIT_TIMEOUT_MS)?.click()
-        device.waitForIdle()
-        device.wait(Until.findObject(By.res(BenchmarkTags.NAV_HOME)), BenchmarkTags.UI_WAIT_TIMEOUT_MS)?.click()
-        device.waitForIdle()
-    }
 
     private fun androidx.benchmark.macro.MacrobenchmarkScope.swipeVerticalRoundTrip() {
         val startX = device.displayWidth / 2

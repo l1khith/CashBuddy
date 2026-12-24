@@ -40,28 +40,27 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
-import com.cashbuddy.domain.repository.SettingsRepository
 import com.cashbuddy.core.prob.MessagePipeline
 import com.cashbuddy.core.prob.PipelineOutcome
 import com.cashbuddy.core.prob.RawMessage
 import com.cashbuddy.core.prob.SourceType
+import com.cashbuddy.domain.repository.SettingsRepository
 import com.cashbuddy.ocr.OcrEngine
 import com.cashbuddy.presentation.CashBuddyApp
 import com.cashbuddy.presentation.theme.CashBuddyTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import java.util.UUID
 
 class MainActivity : FragmentActivity() {
-
     private val settingsRepository: SettingsRepository by inject()
     private val ocrEngine: OcrEngine by inject()
     private val pipeline: MessagePipeline by inject()
 
     private enum class AuthState { LOADING, AUTHENTICATED, LOCKED }
+
     private var authState by mutableStateOf(AuthState.LOADING)
     private var showNotificationAccessDialog by mutableStateOf(false)
     private var currentNavigationRoute by mutableStateOf<String?>(null)
@@ -198,7 +197,8 @@ class MainActivity : FragmentActivity() {
                             clipboardUtr = pendingClipboardUtr,
                             onConsumeClipboardUtr = {
                                 pendingClipboardUtr = null
-                                com.cashbuddy.clipboard.ClipboardMonitor.setLastProcessedUtr(null)
+                                com.cashbuddy.clipboard.ClipboardMonitor
+                                    .setLastProcessedUtr(null)
                             },
                             onOpenNotificationSettings = {
                                 try {
@@ -346,7 +346,8 @@ class MainActivity : FragmentActivity() {
                     is PipelineOutcome.PendingReview,
                     is PipelineOutcome.Merged,
                     is PipelineOutcome.DuplicateSkipped -> {
-                        com.cashbuddy.presentation.review.OcrProgressStore.clear()
+                        com.cashbuddy.presentation.review.OcrProgressStore
+                            .clear()
                     }
                     is PipelineOutcome.Ignored -> {
                         com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
@@ -397,7 +398,8 @@ class MainActivity : FragmentActivity() {
 
         if (urisToProcess.isNotEmpty()) {
             // T9: Navigate to Review immediately with persistent inline progress
-            com.cashbuddy.presentation.review.OcrProgressStore.setReading(1, urisToProcess.size)
+            com.cashbuddy.presentation.review.OcrProgressStore
+                .setReading(1, urisToProcess.size)
             currentNavigationRoute = "review_inbox"
             lifecycleScope.launch(Dispatchers.IO) {
                 val cachedScreenshotFiles = mutableListOf<java.io.File>()
@@ -435,7 +437,8 @@ class MainActivity : FragmentActivity() {
             }
 
             if (createdIds.isNotEmpty()) {
-                com.cashbuddy.presentation.review.OcrProgressStore.clear()
+                com.cashbuddy.presentation.review.OcrProgressStore
+                    .clear()
                 cachedScreenshotFiles.forEach { file -> runCatching { file.delete() } }
             } else {
                 com.cashbuddy.presentation.review.OcrProgressStore.setFailed(
@@ -507,7 +510,10 @@ class MainActivity : FragmentActivity() {
                     checkClipboardForUtr()
                 }
 
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                override fun onAuthenticationError(
+                    errorCode: Int,
+                    errString: CharSequence
+                ) {
                     super.onAuthenticationError(errorCode, errString)
                     // Security non-negotiable: Never auto-unlock on error.
                     // Keep authState as LOCKED. User must tap "Unlock" or retry with PIN/biometrics.
@@ -516,14 +522,14 @@ class MainActivity : FragmentActivity() {
             }
         )
 
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+        val promptInfo = BiometricPrompt.PromptInfo
+            .Builder()
             .setTitle("CashBuddy Authentication")
             .setSubtitle("Authenticate to access your offline ledger")
             .setAllowedAuthenticators(
                 BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL
-            )
-            .build()
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            ).build()
 
         prompt.authenticate(promptInfo)
     }
@@ -537,13 +543,15 @@ class MainActivity : FragmentActivity() {
         // 1. Android 13+ POST_NOTIFICATIONS runtime permission
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) !=
-                android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
                 requestNotificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
         }
 
         // 2. NotificationListenerService Access check (prompt once; recoverable from Home)
-        val isListenerGranted = NotificationManagerCompat.getEnabledListenerPackages(this)
+        val isListenerGranted = NotificationManagerCompat
+            .getEnabledListenerPackages(this)
             .contains(packageName)
         if (!isListenerGranted) {
             val prefs = getSharedPreferences("cashbuddy_prefs", MODE_PRIVATE)
@@ -554,4 +562,3 @@ class MainActivity : FragmentActivity() {
         }
     }
 }
-

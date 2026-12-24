@@ -11,8 +11,13 @@ object DedupEngine {
 
     sealed interface Decision {
         object Insert : Decision
+
         object Skip : Decision
-        data class Merge(val existingId: Long, val upgradedFields: UpgradedFields) : Decision
+
+        data class Merge(
+            val existingId: Long,
+            val upgradedFields: UpgradedFields
+        ) : Decision
     }
 
     data class UpgradedFields(
@@ -41,7 +46,10 @@ object DedupEngine {
         val utr: String? = null
     )
 
-    fun resolve(newTx: DedupInput, existing: List<ExistingCandidate>): Decision {
+    fun resolve(
+        newTx: DedupInput,
+        existing: List<ExistingCandidate>
+    ): Decision {
         // Tier 1: Strong Match via Global UTR / UPI Ref ID
         if (!newTx.utr.isNullOrBlank()) {
             val utrTarget = existing.firstOrNull {
@@ -53,10 +61,12 @@ object DedupEngine {
         }
 
         // Tier 2: Soft Match via Temporal Window & Exact Paise Equality
-        val newPaise = com.cashbuddy.domain.model.Paise.fromRupees(newTx.amount)
+        val newPaise = com.cashbuddy.domain.model.Paise
+            .fromRupees(newTx.amount)
         val candidates = existing.filter {
-            com.cashbuddy.domain.model.Paise.fromRupees(it.amount) == newPaise &&
-            abs(it.timestamp - newTx.timestamp) < WINDOW_MS
+            com.cashbuddy.domain.model.Paise
+                .fromRupees(it.amount) == newPaise &&
+                abs(it.timestamp - newTx.timestamp) < WINDOW_MS
         }
         if (candidates.isEmpty()) return Decision.Insert
 
@@ -69,8 +79,8 @@ object DedupEngine {
                     it.accountLast4 == null || newTx.accountLast4 == null || it.accountLast4 == newTx.accountLast4
                 }
                 existingM.equals(newM, ignoreCase = true) ||
-                existingM.contains(newM, ignoreCase = true) ||
-                newM.contains(existingM, ignoreCase = true) -> true
+                    existingM.contains(newM, ignoreCase = true) ||
+                    newM.contains(existingM, ignoreCase = true) -> true
                 JaroWinkler.similarity(existingM, newM) >= MERCHANT_SIMILARITY_THRESHOLD -> true
                 else -> false
             }
@@ -80,7 +90,10 @@ object DedupEngine {
         return buildMergeDecision(newTx, target)
     }
 
-    private fun buildMergeDecision(newTx: DedupInput, target: ExistingCandidate): Decision {
+    private fun buildMergeDecision(
+        newTx: DedupInput,
+        target: ExistingCandidate
+    ): Decision {
         // Pick best merchant: prioritize the more descriptive / longer name if not a generic label
         val chosenMerchant = pickBestMerchant(newTx.merchant, target.merchant)
         val chosenAccount = newTx.accountLast4 ?: target.accountLast4
@@ -99,11 +112,16 @@ object DedupEngine {
         )
     }
 
-    private fun pickBestMerchant(m1: String?, m2: String?): String? {
+    private fun pickBestMerchant(
+        m1: String?,
+        m2: String?
+    ): String? {
         if (m1.isNullOrBlank()) return m2
         if (m2.isNullOrBlank()) return m1
-        val m1Gen = com.cashbuddy.core.MerchantLabels.isGeneric(m1)
-        val m2Gen = com.cashbuddy.core.MerchantLabels.isGeneric(m2)
+        val m1Gen = com.cashbuddy.core.MerchantLabels
+            .isGeneric(m1)
+        val m2Gen = com.cashbuddy.core.MerchantLabels
+            .isGeneric(m2)
         if (m1Gen && !m2Gen) return m2
         if (m2Gen && !m1Gen) return m1
         // Prefer longer, more descriptive merchant names (e.g. "Bottle Lab Technologies Private Limited" over "Bottle L")

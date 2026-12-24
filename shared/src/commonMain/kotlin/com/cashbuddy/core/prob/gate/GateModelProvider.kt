@@ -29,19 +29,21 @@ class GateModelProvider(
     private var loadFailure: String? = null
 
     /** Cached model, or null when the artifact is unavailable/unusable. */
-    suspend fun model(): GateModel? = mutex.withLock {
-        ensureLoaded()
-        cached
-    }
+    suspend fun model(): GateModel? =
+        mutex.withLock {
+            ensureLoaded()
+            cached
+        }
 
     /** Loads the artifact now. Safe to call from an app-scope coroutine at startup. */
     suspend fun warmUp(): GateModel? = model()
 
     /** Human-readable reason the artifact was rejected, for diagnostics screens only. */
-    suspend fun failureReason(): String? = mutex.withLock {
-        ensureLoaded()
-        loadFailure
-    }
+    suspend fun failureReason(): String? =
+        mutex.withLock {
+            ensureLoaded()
+            loadFailure
+        }
 
     private suspend fun ensureLoaded() {
         if (attempted) return

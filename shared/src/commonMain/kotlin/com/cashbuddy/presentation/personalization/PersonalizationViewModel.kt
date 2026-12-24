@@ -50,7 +50,6 @@ class PersonalizationViewModel(
     private val fileExporter: FileExporter? = null,
     private val learnedTokenRepository: com.cashbuddy.domain.repository.LearnedTokenRepository? = null
 ) : ViewModel() {
-
     private val rawPager = RawTrainingDataPager(trainingDataRepository, pageSize = 50L)
     private val correctionsPager = UserCorrectionPager(trainingDataRepository, pageSize = 50L)
 

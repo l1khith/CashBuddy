@@ -60,7 +60,9 @@ fun TransactionFiltersSection(
                                 tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
                             )
                         }
-                    } else null
+                    } else {
+                        null
+                    }
                 )
             }
         }

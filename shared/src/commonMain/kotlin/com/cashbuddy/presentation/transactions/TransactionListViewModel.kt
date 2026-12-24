@@ -16,7 +16,6 @@ import com.cashbuddy.domain.repository.HistorySummary
 import com.cashbuddy.domain.repository.TransactionPager
 import com.cashbuddy.domain.repository.TransactionRepository
 import com.cashbuddy.platform.ioDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,7 +61,6 @@ class TransactionListViewModel(
     private val categoryRepository: CategoryRepository,
     private val accountRepository: AccountRepository? = null
 ) : ViewModel() {
-
     private val pager = TransactionPager(transactionRepository, pageSize = 50L)
 
     private val _searchQuery = MutableStateFlow("")
@@ -106,16 +104,17 @@ class TransactionListViewModel(
         val maxAmount: Double?
     )
 
-    private fun currentCriteria() = FilterCriteria(
-        query = _searchQuery.value,
-        type = _selectedType.value,
-        catId = _selectedCategoryId.value,
-        accountId = _selectedAccountId.value,
-        period = _selectedPeriod.value,
-        customRange = _customDateRange.value,
-        minAmt = _minAmount.value,
-        maxAmt = _maxAmount.value
-    )
+    private fun currentCriteria() =
+        FilterCriteria(
+            query = _searchQuery.value,
+            type = _selectedType.value,
+            catId = _selectedCategoryId.value,
+            accountId = _selectedAccountId.value,
+            period = _selectedPeriod.value,
+            customRange = _customDateRange.value,
+            minAmt = _minAmount.value,
+            maxAmt = _maxAmount.value
+        )
 
     private fun resolveQueryArgs(criteria: FilterCriteria): ResolvedQueryArgs {
         val range = DateRangeHelper.calculateDateRange(
@@ -188,8 +187,7 @@ class TransactionListViewModel(
                         maxAmount = args.maxAmount,
                         accountId = args.accountId
                     )
-                }
-                .collect { summary ->
+                }.collect { summary ->
                     _summary.value = summary
                 }
         }
@@ -209,8 +207,7 @@ class TransactionListViewModel(
                                 isInitialForCriteria = false
                             }
                     }
-                }
-                .collectLatest { (criteria, isInitial) ->
+                }.collectLatest { (criteria, isInitial) ->
                     val args = resolveQueryArgs(criteria)
                     pagerMutex.withLock {
                         if (isInitial) {
@@ -336,8 +333,10 @@ class TransactionListViewModel(
     ) { args: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         val txs = args[0] as List<Transaction>
+
         @Suppress("UNCHECKED_CAST")
         val cats = args[1] as List<Category>
+
         @Suppress("UNCHECKED_CAST")
         val accs = args[2] as List<Account>
         val query = args[3] as String
@@ -403,14 +402,20 @@ class TransactionListViewModel(
         }
     }
 
-    fun onCustomDateRangeSelected(startMillis: Long, endMillis: Long) {
+    fun onCustomDateRangeSelected(
+        startMillis: Long,
+        endMillis: Long
+    ) {
         val normalizedStart = minOf(startMillis, endMillis)
         val normalizedEnd = maxOf(startMillis, endMillis)
         _customDateRange.value = DateRange(normalizedStart, normalizedEnd)
         _selectedPeriod.value = TimePeriod.CUSTOM
     }
 
-    fun onAmountRangeSelected(min: Double?, max: Double?) {
+    fun onAmountRangeSelected(
+        min: Double?,
+        max: Double?
+    ) {
         _minAmount.value = min
         _maxAmount.value = max
     }
@@ -432,7 +437,7 @@ class TransactionListViewModel(
         accountId: Long? = null
     ) {
         viewModelScope.launch(ioDispatcher) {
-            val existing = _transactions.value.find { it.id == id } 
+            val existing = _transactions.value.find { it.id == id }
                 ?: _editingTransaction.value?.takeIf { it.id == id }
             if (existing != null) {
                 val updated = existing.copy(

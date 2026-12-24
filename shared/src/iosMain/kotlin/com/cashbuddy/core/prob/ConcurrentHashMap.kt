@@ -7,10 +7,15 @@ actual class ConcurrentHashMap<K : Any, V : Any> actual constructor() : MutableM
     private val ref = AtomicReference<Map<K, V>>(emptyMap())
 
     actual override val size: Int get() = ref.value.size
+
     actual override fun containsKey(key: K): Boolean = ref.value.containsKey(key)
+
     actual override fun containsValue(value: V): Boolean = ref.value.containsValue(value)
+
     actual override fun get(key: K): V? = ref.value[key]
+
     actual override fun isEmpty(): Boolean = ref.value.isEmpty()
+
     private class ConcurrentEntry<K, V>(
         override val key: K,
         override var value: V
@@ -31,7 +36,10 @@ actual class ConcurrentHashMap<K : Any, V : Any> actual constructor() : MutableM
         ref.value = emptyMap()
     }
 
-    actual override fun put(key: K, value: V): V? {
+    actual override fun put(
+        key: K,
+        value: V
+    ): V? {
         while (true) {
             val old = ref.value
             val prev = old[key]

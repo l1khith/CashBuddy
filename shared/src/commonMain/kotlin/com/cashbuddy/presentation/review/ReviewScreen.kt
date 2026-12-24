@@ -14,12 +14,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -28,66 +28,12 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import com.cashbuddy.platform.LocalFeedbackController
-import com.cashbuddy.presentation.components.ReviewSkeleton
-import com.cashbuddy.presentation.theme.debitAmountColor
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.action_confirm
-import cashbuddy.shared.generated.resources.action_discard
-import cashbuddy.shared.generated.resources.action_edit
-import cashbuddy.shared.generated.resources.action_save
-import cashbuddy.shared.generated.resources.add_tx_loan_checkbox
-import cashbuddy.shared.generated.resources.add_tx_method_card
-import cashbuddy.shared.generated.resources.add_tx_method_cash
-import cashbuddy.shared.generated.resources.add_tx_method_upi
-import cashbuddy.shared.generated.resources.add_tx_payment_method
-import cashbuddy.shared.generated.resources.cd_back
-import cashbuddy.shared.generated.resources.review_action_undo
-import cashbuddy.shared.generated.resources.review_almost_there
-import cashbuddy.shared.generated.resources.review_discarded_undo
-import cashbuddy.shared.generated.resources.review_more_count
-import cashbuddy.shared.generated.resources.review_ocr_dismiss
-import cashbuddy.shared.generated.resources.review_ocr_failed_title
-import cashbuddy.shared.generated.resources.review_ocr_reading
-import cashbuddy.shared.generated.resources.review_ocr_retry
-import cashbuddy.shared.generated.resources.review_optional_tag
-import cashbuddy.shared.generated.resources.review_priority_high_first
-import cashbuddy.shared.generated.resources.review_progress_summary
-import cashbuddy.shared.generated.resources.review_session_summary_body
-import cashbuddy.shared.generated.resources.review_session_summary_title
-import cashbuddy.shared.generated.resources.dialog_edit_tx_review_title
-import cashbuddy.shared.generated.resources.dialog_edit_tx_save_changes
-import cashbuddy.shared.generated.resources.dialog_edit_tx_save_confirm
-import cashbuddy.shared.generated.resources.ic_edit
-import cashbuddy.shared.generated.resources.review_action_ignore_app
-import cashbuddy.shared.generated.resources.review_action_keep_receiving
-import cashbuddy.shared.generated.resources.review_assigned_category_label
-import cashbuddy.shared.generated.resources.review_collapse_details
-import cashbuddy.shared.generated.resources.review_details_summary
-import cashbuddy.shared.generated.resources.review_detected_via
-import cashbuddy.shared.generated.resources.review_empty_subtitle
-import cashbuddy.shared.generated.resources.review_empty_title
-import cashbuddy.shared.generated.resources.review_expand_details
-import cashbuddy.shared.generated.resources.review_filter_all
-import cashbuddy.shared.generated.resources.review_filter_high
-import cashbuddy.shared.generated.resources.review_filter_medium
-import cashbuddy.shared.generated.resources.review_ignore_prompt_message
-import cashbuddy.shared.generated.resources.review_ignore_prompt_title
-import cashbuddy.shared.generated.resources.review_inbox_subtitle
-import cashbuddy.shared.generated.resources.review_inbox_title
-import cashbuddy.shared.generated.resources.review_pending_count
-import cashbuddy.shared.generated.resources.review_quick_confirm_all
-import cashbuddy.shared.generated.resources.tx_general_category
-import cashbuddy.shared.generated.resources.tx_unknown_merchant
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -104,7 +50,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -112,32 +57,84 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import com.cashbuddy.presentation.testing.TestTags
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.action_confirm
+import cashbuddy.shared.generated.resources.action_discard
+import cashbuddy.shared.generated.resources.action_edit
+import cashbuddy.shared.generated.resources.add_tx_loan_checkbox
+import cashbuddy.shared.generated.resources.add_tx_method_card
+import cashbuddy.shared.generated.resources.add_tx_method_cash
+import cashbuddy.shared.generated.resources.add_tx_method_upi
+import cashbuddy.shared.generated.resources.add_tx_payment_method
+import cashbuddy.shared.generated.resources.cd_back
+import cashbuddy.shared.generated.resources.dialog_edit_tx_review_title
+import cashbuddy.shared.generated.resources.dialog_edit_tx_save_changes
+import cashbuddy.shared.generated.resources.dialog_edit_tx_save_confirm
+import cashbuddy.shared.generated.resources.ic_edit
+import cashbuddy.shared.generated.resources.review_action_ignore_app
+import cashbuddy.shared.generated.resources.review_action_keep_receiving
+import cashbuddy.shared.generated.resources.review_action_undo
+import cashbuddy.shared.generated.resources.review_almost_there
+import cashbuddy.shared.generated.resources.review_assigned_category_label
+import cashbuddy.shared.generated.resources.review_collapse_details
+import cashbuddy.shared.generated.resources.review_details_summary
+import cashbuddy.shared.generated.resources.review_detected_via
+import cashbuddy.shared.generated.resources.review_discarded_undo
+import cashbuddy.shared.generated.resources.review_empty_subtitle
+import cashbuddy.shared.generated.resources.review_empty_title
+import cashbuddy.shared.generated.resources.review_expand_details
+import cashbuddy.shared.generated.resources.review_filter_all
+import cashbuddy.shared.generated.resources.review_filter_high
+import cashbuddy.shared.generated.resources.review_filter_medium
+import cashbuddy.shared.generated.resources.review_ignore_prompt_message
+import cashbuddy.shared.generated.resources.review_ignore_prompt_title
+import cashbuddy.shared.generated.resources.review_inbox_subtitle
+import cashbuddy.shared.generated.resources.review_inbox_title
+import cashbuddy.shared.generated.resources.review_more_count
+import cashbuddy.shared.generated.resources.review_ocr_dismiss
+import cashbuddy.shared.generated.resources.review_ocr_failed_title
+import cashbuddy.shared.generated.resources.review_ocr_reading
+import cashbuddy.shared.generated.resources.review_ocr_retry
+import cashbuddy.shared.generated.resources.review_optional_tag
+import cashbuddy.shared.generated.resources.review_pending_count
+import cashbuddy.shared.generated.resources.review_priority_high_first
+import cashbuddy.shared.generated.resources.review_progress_summary
+import cashbuddy.shared.generated.resources.review_quick_confirm_all
+import cashbuddy.shared.generated.resources.review_session_summary_body
+import cashbuddy.shared.generated.resources.review_session_summary_title
+import cashbuddy.shared.generated.resources.tx_general_category
+import cashbuddy.shared.generated.resources.tx_unknown_merchant
 import com.cashbuddy.domain.model.Transaction
+import com.cashbuddy.domain.model.TransactionType
+import com.cashbuddy.platform.LocalFeedbackController
 import com.cashbuddy.presentation.components.ConfidenceIndicator
 import com.cashbuddy.presentation.components.EditTransactionDialog
+import com.cashbuddy.presentation.components.EmptyStateView
+import com.cashbuddy.presentation.components.ReviewSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
+import com.cashbuddy.presentation.testing.TestTags
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
-import com.cashbuddy.presentation.theme.PrimaryIndigo
-import com.cashbuddy.presentation.theme.RadiusLarge
-import com.cashbuddy.presentation.theme.RadiusMedium
-import com.cashbuddy.presentation.theme.getCategoryColor
-import com.cashbuddy.domain.model.TransactionType
-import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.theme.ExpenseCrimson
 import com.cashbuddy.presentation.theme.IncomeEmerald
+import com.cashbuddy.presentation.theme.RadiusLarge
+import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.TrustBluePrimary
+import com.cashbuddy.presentation.theme.debitAmountColor
+import com.cashbuddy.presentation.theme.getCategoryColor
 import kotlinx.coroutines.flow.collectLatest
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ReviewScreen(
@@ -782,7 +779,9 @@ private fun PendingReviewCard(
             val catSummary = transaction.categoryName ?: stringResource(Res.string.tx_general_category)
             val accSummary = if (accounts.size > 1) {
                 accounts.firstOrNull { it.id == transaction.accountId }?.name?.let { " · $it" } ?: ""
-            } else ""
+            } else {
+                ""
+            }
             val methodSummary = if (isDebit) " · ${transaction.paymentMethod}" else ""
             Row(
                 modifier = Modifier
@@ -829,50 +828,51 @@ private fun PendingReviewCard(
                     val selectedCat = allCategories.find { it.id == transaction.categoryId }
                     if (selectedCat != null && top.none { it.id == selectedCat.id }) {
                         top.dropLast(1) + selectedCat
-                    } else top
+                    } else {
+                        top
+                    }
                 }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                visibleCategories.forEach { category ->
-                    val isSelected = category.id == transaction.categoryId
-                    val catColor = getCategoryColor(category.name)
-                    Box(
-                        modifier = Modifier
-                            .clip(RadiusMedium)
-                            .background(
-                                if (isSelected) catColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    visibleCategories.forEach { category ->
+                        val isSelected = category.id == transaction.categoryId
+                        val catColor = getCategoryColor(category.name)
+                        Box(
+                            modifier = Modifier
+                                .clip(RadiusMedium)
+                                .background(
+                                    if (isSelected) catColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                ).clickable { onCategoryChange(category.id) }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = category.name,
+                                style = CashBuddyTypography.labelMedium,
+                                color = if (isSelected) catColor else MaterialTheme.colorScheme.onSurface,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                             )
-                            .clickable { onCategoryChange(category.id) }
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            text = category.name,
-                            style = CashBuddyTypography.labelMedium,
-                            color = if (isSelected) catColor else MaterialTheme.colorScheme.onSurface,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                        )
+                        }
+                    }
+                    if (!showAllCategories && allCategories.size > 5) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RadiusMedium)
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                                .clickable { showAllCategories = true }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.review_more_count, allCategories.size - 5),
+                                style = CashBuddyTypography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
-                if (!showAllCategories && allCategories.size > 5) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RadiusMedium)
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-                            .clickable { showAllCategories = true }
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.review_more_count, allCategories.size - 5),
-                            style = CashBuddyTypography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
             }
 
             // Account / Bank Quick-Chip Selector (T48: cap at 3 + More)
@@ -891,7 +891,9 @@ private fun PendingReviewCard(
                     val selectedAcc = accounts.find { it.id == transaction.accountId }
                     if (selectedAcc != null && top.none { it.id == selectedAcc.id }) {
                         top.dropLast(1) + selectedAcc
-                    } else top
+                    } else {
+                        top
+                    }
                 }
                 Row(
                     modifier = Modifier
@@ -906,10 +908,12 @@ private fun PendingReviewCard(
                             modifier = Modifier
                                 .clip(RadiusMedium)
                                 .background(
-                                    if (isSelected) chipColor.copy(alpha = 0.22f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                                )
-                                .clickable { onAccountChange(acc.id) }
+                                    if (isSelected) {
+                                        chipColor.copy(alpha = 0.22f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                    }
+                                ).clickable { onAccountChange(acc.id) }
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Text(

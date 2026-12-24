@@ -1,7 +1,6 @@
 package com.cashbuddy.widget
 
 import android.content.Context
-import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,7 +21,6 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -38,13 +36,17 @@ import org.koin.core.component.inject
 import java.util.Calendar
 import kotlin.math.roundToLong
 
-class CashBuddyWidget : GlanceAppWidget(), KoinComponent {
-
+class CashBuddyWidget :
+    GlanceAppWidget(),
+    KoinComponent {
     private val transactionRepository: TransactionRepository by inject()
     private val budgetRepository: BudgetRepository by inject()
     private val budgetEngine: BudgetEngine by inject()
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
+    override suspend fun provideGlance(
+        context: Context,
+        id: GlanceId
+    ) {
         val (todaySpent, budgetStatus) = kotlinx.coroutines.withContext(com.cashbuddy.platform.ioDispatcher) {
             val now = System.currentTimeMillis()
 
@@ -88,7 +90,8 @@ class CashBuddyWidget : GlanceAppWidget(), KoinComponent {
             Pair(spent, statusStr)
         }
 
-        val navigateKey = androidx.glance.action.ActionParameters.Key<String>("EXTRA_NAVIGATE_TO")
+        val navigateKey = androidx.glance.action.ActionParameters
+            .Key<String>("EXTRA_NAVIGATE_TO")
         val openAppAction = actionStartActivity<MainActivity>()
         val addExpenseAction = actionStartActivity<MainActivity>(
             androidx.glance.action.actionParametersOf(navigateKey to "add")

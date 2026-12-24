@@ -24,37 +24,40 @@ class TransactionIngestStore(
     private val database: AppDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default
 ) {
-
     /**
      * Inserts [transaction] and links it to the already-stored raw_message [rawMessageId]
      * in ONE commit. @return the new transaction id.
      */
-    suspend fun insertAndLink(rawMessageId: String, transaction: Transaction): Long = withContext(dispatcher) {
-        database.transactionWithResult {
-            database.transactionsQueries.insert(
-                amount = transaction.amount,
-                type = transaction.type.name,
-                currency = transaction.currency,
-                merchant = transaction.merchant,
-                category_id = transaction.categoryId,
-                account_id = transaction.accountId,
-                source_app = transaction.sourceApp,
-                raw_text = transaction.rawText,
-                confidence = transaction.confidence.toDouble(),
-                status = transaction.status.name,
-                notes = transaction.notes,
-                timestamp = transaction.timestamp,
-                created_at = transaction.createdAt,
-                updated_at = transaction.updatedAt,
-                is_merged = if (transaction.isMerged) 1L else 0L,
-                merged_into_id = transaction.mergedIntoId,
-                payment_method = transaction.paymentMethod,
-                is_loan_given = if (transaction.isLoanGiven) 1L else 0L
-            )
-            val insertedId = database.transactionsQueries.lastInsertRowId().executeAsOne()
-            // Arg order per raw_messages.sq `updateResultingTx`: (resulting_tx_id, id)
-            database.raw_messagesQueries.updateResultingTx(insertedId.toString(), rawMessageId)
-            insertedId
+    suspend fun insertAndLink(
+        rawMessageId: String,
+        transaction: Transaction
+    ): Long =
+        withContext(dispatcher) {
+            database.transactionWithResult {
+                database.transactionsQueries.insert(
+                    amount = transaction.amount,
+                    type = transaction.type.name,
+                    currency = transaction.currency,
+                    merchant = transaction.merchant,
+                    category_id = transaction.categoryId,
+                    account_id = transaction.accountId,
+                    source_app = transaction.sourceApp,
+                    raw_text = transaction.rawText,
+                    confidence = transaction.confidence.toDouble(),
+                    status = transaction.status.name,
+                    notes = transaction.notes,
+                    timestamp = transaction.timestamp,
+                    created_at = transaction.createdAt,
+                    updated_at = transaction.updatedAt,
+                    is_merged = if (transaction.isMerged) 1L else 0L,
+                    merged_into_id = transaction.mergedIntoId,
+                    payment_method = transaction.paymentMethod,
+                    is_loan_given = if (transaction.isLoanGiven) 1L else 0L
+                )
+                val insertedId = database.transactionsQueries.lastInsertRowId().executeAsOne()
+                // Arg order per raw_messages.sq `updateResultingTx`: (resulting_tx_id, id)
+                database.raw_messagesQueries.updateResultingTx(insertedId.toString(), rawMessageId)
+                insertedId
+            }
         }
-    }
 }

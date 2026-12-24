@@ -83,7 +83,10 @@ class TransactionPager(
         return applyPageResult(results, limit)
     }
 
-    private fun applyPageResult(results: List<Transaction>, limit: Long): List<Transaction> {
+    private fun applyPageResult(
+        results: List<Transaction>,
+        limit: Long
+    ): List<Transaction> {
         if (results.isNotEmpty()) {
             val last = results.last()
             cursorTimestamp = last.timestamp

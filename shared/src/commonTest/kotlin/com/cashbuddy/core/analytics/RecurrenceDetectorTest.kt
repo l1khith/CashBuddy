@@ -10,7 +10,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class RecurrenceDetectorTest {
-
     // 2026-10-05 09:00:00 UTC is Monday
     private val baseMonday: Long = LocalDateTime(2026, 10, 5, 9, 0, 0, 0)
         .toInstant(TimeZone.UTC)

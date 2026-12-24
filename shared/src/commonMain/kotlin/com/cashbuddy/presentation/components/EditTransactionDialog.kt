@@ -7,13 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -22,20 +19,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import org.jetbrains.compose.resources.painterResource
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.action_cancel
-import cashbuddy.shared.generated.resources.action_save
-import cashbuddy.shared.generated.resources.dialog_edit_tx_amount_label
-import cashbuddy.shared.generated.resources.dialog_edit_tx_category_label
-import cashbuddy.shared.generated.resources.dialog_edit_tx_merchant_label
-import cashbuddy.shared.generated.resources.dialog_edit_tx_title
-import cashbuddy.shared.generated.resources.dialog_edit_tx_type
-import cashbuddy.shared.generated.resources.ic_trending_down
-import cashbuddy.shared.generated.resources.ic_trending_up
-import cashbuddy.shared.generated.resources.tx_type_expense
-import cashbuddy.shared.generated.resources.tx_type_income
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -51,12 +34,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.action_cancel
+import cashbuddy.shared.generated.resources.action_save
+import cashbuddy.shared.generated.resources.dialog_edit_tx_amount_label
+import cashbuddy.shared.generated.resources.dialog_edit_tx_category_label
+import cashbuddy.shared.generated.resources.dialog_edit_tx_merchant_label
+import cashbuddy.shared.generated.resources.dialog_edit_tx_title
+import cashbuddy.shared.generated.resources.dialog_edit_tx_type
+import cashbuddy.shared.generated.resources.ic_trending_down
+import cashbuddy.shared.generated.resources.ic_trending_up
+import cashbuddy.shared.generated.resources.tx_type_expense
+import cashbuddy.shared.generated.resources.tx_type_income
 import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.Category
 import com.cashbuddy.domain.model.TransactionType
@@ -66,6 +59,8 @@ import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.getCategoryColor
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private val AMOUNT_INPUT_REGEX = Regex("""^\d*\.?\d{0,2}$""")
 
@@ -217,10 +212,12 @@ fun EditTransactionDialog(
                             modifier = Modifier
                                 .clip(RadiusMedium)
                                 .background(
-                                    if (isSelected) catColor.copy(alpha = 0.25f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                                )
-                                .clickable { selectedCategoryId = cat.id }
+                                    if (isSelected) {
+                                        catColor.copy(alpha = 0.25f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                    }
+                                ).clickable { selectedCategoryId = cat.id }
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Row(
@@ -265,10 +262,12 @@ fun EditTransactionDialog(
                                 modifier = Modifier
                                     .clip(RadiusMedium)
                                     .background(
-                                        if (isSelected) PrimaryIndigo.copy(alpha = 0.22f)
-                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                                    )
-                                    .clickable { selectedAccountId = acc.id }
+                                        if (isSelected) {
+                                            PrimaryIndigo.copy(alpha = 0.22f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                        }
+                                    ).clickable { selectedAccountId = acc.id }
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
                                 Text(

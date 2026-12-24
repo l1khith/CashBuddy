@@ -15,7 +15,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class NavigationAndUiTest {
-
     @get:Rule
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
@@ -54,7 +53,8 @@ class NavigationAndUiTest {
         composeTestRule.onNodeWithTag(TestTags.addTxNumpadKey("0")).performClick()
 
         // 3. Enter Merchant "Swiggy"
-        composeTestRule.onNodeWithTag(TestTags.ADD_TX_MERCHANT_INPUT)
+        composeTestRule
+            .onNodeWithTag(TestTags.ADD_TX_MERCHANT_INPUT)
             .performTextInput("Swiggy")
 
         // 4. Select Category "Food & Dining"
@@ -66,8 +66,10 @@ class NavigationAndUiTest {
 
         // 6. Verify the app navigates back and the transaction "Swiggy" appears in the transaction list
         composeTestRule.waitUntil(timeoutMillis = 5000) {
-            composeTestRule.onAllNodes(hasText("Swiggy", substring = true))
-                .fetchSemanticsNodes().isNotEmpty()
+            composeTestRule
+                .onAllNodes(hasText("Swiggy", substring = true))
+                .fetchSemanticsNodes()
+                .isNotEmpty()
         }
         composeTestRule.onNode(hasText("Swiggy", substring = true)).assertIsDisplayed()
     }

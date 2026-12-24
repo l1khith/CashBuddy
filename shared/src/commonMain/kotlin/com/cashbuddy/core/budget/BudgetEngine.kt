@@ -25,8 +25,10 @@ class BudgetEngine(
     private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
     private val recurringPatternRepository: com.cashbuddy.domain.repository.RecurringPatternRepository? = null
 ) {
-
-    suspend fun statusFor(budget: Budget, now: Long): BudgetStatus {
+    suspend fun statusFor(
+        budget: Budget,
+        now: Long
+    ): BudgetStatus {
         if (!budget.isActive || now < budget.startDate) {
             return BudgetStatus(
                 budget = budget,
@@ -51,7 +53,10 @@ class BudgetEngine(
      * replicating exactly the filters of `sumAll` / `sumByCategory` / the
      * committed-pattern matching.
      */
-    suspend fun statusesFor(budgets: List<Budget>, now: Long): List<BudgetStatus> {
+    suspend fun statusesFor(
+        budgets: List<Budget>,
+        now: Long
+    ): List<BudgetStatus> {
         if (budgets.isEmpty()) return emptyList()
         val patterns = recurringPatternRepository?.getAll()?.firstOrNull()
 
@@ -91,8 +96,10 @@ class BudgetEngine(
         val range = periodRange(budget.period, now)
         val eligibleDebits = periodTxs.filter {
             it.type == TransactionType.DEBIT &&
-                (it.status == com.cashbuddy.domain.model.TransactionStatus.CONFIRMED ||
-                    it.status == com.cashbuddy.domain.model.TransactionStatus.MODIFIED)
+                (
+                    it.status == com.cashbuddy.domain.model.TransactionStatus.CONFIRMED ||
+                        it.status == com.cashbuddy.domain.model.TransactionStatus.MODIFIED
+                )
         }
         val spent = if (budget.category == BudgetCategories.GLOBAL) {
             eligibleDebits.sumOf { it.amount }
@@ -100,7 +107,13 @@ class BudgetEngine(
             eligibleDebits.filter { it.matchesBudgetCategory(budget.category) }.sumOf { it.amount }
         }
         val remaining = budget.amount - spent
-        val ratio = if (budget.amount > 0.0) spent / budget.amount else if (spent > 0.0) 1.0 else 0.0
+        val ratio = if (budget.amount > 0.0) {
+            spent / budget.amount
+        } else if (spent > 0.0) {
+            1.0
+        } else {
+            0.0
+        }
         val percentUsed = if (budget.amount > 0.0) ((spent / budget.amount) * 100.0).toFloat() else 0.0f
 
         val state = when {
@@ -121,8 +134,8 @@ class BudgetEngine(
             for (pattern in patterns) {
                 val occurrences = categoryTxs.count { tx ->
                     tx.type == TransactionType.DEBIT &&
-                    tx.merchant.trim().equals(pattern.merchantNormalized, ignoreCase = true) &&
-                    kotlin.math.round(tx.amount * 100.0).toLong() == pattern.amountPaise
+                        tx.merchant.trim().equals(pattern.merchantNormalized, ignoreCase = true) &&
+                        kotlin.math.round(tx.amount * 100.0).toLong() == pattern.amountPaise
                 }
                 if (occurrences > 0) {
                     committed += (pattern.amountPaise / 100.0) * occurrences
@@ -160,7 +173,10 @@ class BudgetEngine(
         return categoryName?.trim().equals(target, ignoreCase = true) || categoryId.toString() == target
     }
 
-    fun periodRange(period: BudgetPeriod, now: Long): LongRange {
+    fun periodRange(
+        period: BudgetPeriod,
+        now: Long
+    ): LongRange {
         val instant = Instant.fromEpochMilliseconds(now)
         val localDateTime = instant.toLocalDateTime(timeZone)
         val today = localDateTime.date

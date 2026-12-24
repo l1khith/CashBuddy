@@ -11,7 +11,9 @@ data class RecentTx(
     val timestamp: Long
 )
 
-class RecentStateRepository(private val maxEntries: Int = 20) {
+class RecentStateRepository(
+    private val maxEntries: Int = 20
+) {
     private val entries = ConcurrentHashMap<Long, RecentTx>()
     private val rawTimestamps = ConcurrentHashMap<Long, String>()
     private var sequence = 0L
@@ -28,8 +30,10 @@ class RecentStateRepository(private val maxEntries: Int = 20) {
         }
     }
 
-
-    fun recordRaw(timestamp: Long, packageName: String?) {
+    fun recordRaw(
+        timestamp: Long,
+        packageName: String?
+    ) {
         rawTimestamps[timestamp] = packageName ?: ""
         // Prune raw timestamps older than 2 minutes
         val cutoff = timestamp - 120_000L
@@ -60,11 +64,11 @@ class RecentStateRepository(private val maxEntries: Int = 20) {
     ): Boolean {
         return all().any { tx ->
             abs(tx.amount - newAmount) < AMOUNT_SIMILARITY_TOLERANCE_RUPEES &&
-            abs(now - tx.timestamp) < windowMs &&
-            (
-                (!newMerchant.isNullOrBlank() && tx.merchant?.equals(newMerchant, ignoreCase = true) == true) ||
-                (!newPackage.isNullOrBlank() && tx.sourcePackage == newPackage)
-            )
+                abs(now - tx.timestamp) < windowMs &&
+                (
+                    (!newMerchant.isNullOrBlank() && tx.merchant?.equals(newMerchant, ignoreCase = true) == true) ||
+                        (!newPackage.isNullOrBlank() && tx.sourcePackage == newPackage)
+                )
         }
     }
 
@@ -79,7 +83,7 @@ class RecentStateRepository(private val maxEntries: Int = 20) {
         if (newMerchant.isNullOrBlank()) return false
         return all().any { tx ->
             abs(now - tx.timestamp) < windowMs &&
-            tx.merchant?.equals(newMerchant, ignoreCase = true) == true
+                tx.merchant?.equals(newMerchant, ignoreCase = true) == true
         }
     }
 

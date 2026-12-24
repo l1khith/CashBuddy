@@ -18,7 +18,6 @@ class LearnedTokenRepositoryImpl(
     private val database: AppDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : LearnedTokenRepository {
-
     private val queries = database.learned_tokenQueries
     private val cache = ConcurrentHashMap<String, TokenStats>()
     private val observedRawIds = ConcurrentHashMap<String, Boolean>()
@@ -48,7 +47,10 @@ class LearnedTokenRepositoryImpl(
         }
     }
 
-    private fun putIntoCacheWithCap(token: String, stats: TokenStats) {
+    private fun putIntoCacheWithCap(
+        token: String,
+        stats: TokenStats
+    ) {
         // N3: Only cache statistically significant tokens (>=5 observations) to prevent noise from filling slots
         if (stats.transactionCount + stats.nonTransactionCount < 5) return
 
@@ -75,59 +77,65 @@ class LearnedTokenRepositoryImpl(
         cache[token] = stats
     }
 
-    override suspend fun record(isTransaction: Boolean, tokens: Set<String>, rawId: String?): Unit = withContext(dispatcher) {
-        if (tokens.isEmpty()) return@withContext
-        if (rawId != null) {
-            if (observedRawIds.containsKey(rawId)) {
-                // Idempotent guard: this message's tokens were already recorded
-                return@withContext
+    override suspend fun record(
+        isTransaction: Boolean,
+        tokens: Set<String>,
+        rawId: String?
+    ): Unit =
+        withContext(dispatcher) {
+            if (tokens.isEmpty()) return@withContext
+            if (rawId != null) {
+                if (observedRawIds.containsKey(rawId)) {
+                    // Idempotent guard: this message's tokens were already recorded
+                    return@withContext
+                }
+                if (observedRawIds.size > MAX_CACHE_SIZE) {
+                    val oldestKey = observedRawIds.keys.firstOrNull()
+                    if (oldestKey != null) observedRawIds.remove(oldestKey)
+                }
+                observedRawIds[rawId] = true
             }
-            if (observedRawIds.size > MAX_CACHE_SIZE) {
-                val oldestKey = observedRawIds.keys.firstOrNull()
-                if (oldestKey != null) observedRawIds.remove(oldestKey)
-            }
-            observedRawIds[rawId] = true
-        }
-        val now = currentTimeMillis()
+            val now = currentTimeMillis()
 
-        // 1. Persist to database atomically first (single source of truth)
-        queries.transaction {
-            for (token in tokens) {
-                if (isTransaction) {
-                    queries.incrementTransaction(
-                        token = token,
-                        first_seen = now,
-                        last_updated = now
-                    )
-                } else {
-                    queries.incrementNonTransaction(
-                        token = token,
-                        first_seen = now,
-                        last_updated = now
-                    )
+            // 1. Persist to database atomically first (single source of truth)
+            queries.transaction {
+                for (token in tokens) {
+                    if (isTransaction) {
+                        queries.incrementTransaction(
+                            token = token,
+                            first_seen = now,
+                            last_updated = now
+                        )
+                    } else {
+                        queries.incrementNonTransaction(
+                            token = token,
+                            first_seen = now,
+                            last_updated = now
+                        )
+                    }
                 }
             }
-        }
 
-        // 2. Fetch fresh updated stats for recorded tokens from DB and update cache (prevents R5 lost increments)
-        try {
-            val updatedRows = queries.getByTokens(tokens.toList()).executeAsList()
-            for (row in updatedRows) {
-                val stats = TokenStats(
-                    token = row.token,
-                    transactionCount = row.transaction_count.toInt(),
-                    nonTransactionCount = row.non_transaction_count.toInt()
-                )
-                putIntoCacheWithCap(row.token, stats)
+            // 2. Fetch fresh updated stats for recorded tokens from DB and update cache (prevents R5 lost increments)
+            try {
+                val updatedRows = queries.getByTokens(tokens.toList()).executeAsList()
+                for (row in updatedRows) {
+                    val stats = TokenStats(
+                        token = row.token,
+                        transactionCount = row.transaction_count.toInt(),
+                        nonTransactionCount = row.non_transaction_count.toInt()
+                    )
+                    putIntoCacheWithCap(row.token, stats)
+                }
+            } catch (_: Throwable) {
+                // If cache refresh fails, next read will fall back to DB
             }
-        } catch (_: Throwable) {
-            // If cache refresh fails, next read will fall back to DB
         }
-    }
 
-    override suspend fun getTokenStats(tokens: Set<String>): Map<String, TokenStats> = withContext(dispatcher) {
-        getTokenStatsSync(tokens)
-    }
+    override suspend fun getTokenStats(tokens: Set<String>): Map<String, TokenStats> =
+        withContext(dispatcher) {
+            getTokenStatsSync(tokens)
+        }
 
     override fun getTokenStatsSync(tokens: Set<String>): Map<String, TokenStats> {
         if (tokens.isEmpty()) return emptyMap()
@@ -169,9 +177,10 @@ class LearnedTokenRepositoryImpl(
         return result
     }
 
-    override suspend fun getAllSignificant(): Map<String, TokenStats> = withContext(dispatcher) {
-        getAllSignificantSync()
-    }
+    override suspend fun getAllSignificant(): Map<String, TokenStats> =
+        withContext(dispatcher) {
+            getAllSignificantSync()
+        }
 
     override fun getAllSignificantSync(): Map<String, TokenStats> {
         ensurePreload()
@@ -190,24 +199,26 @@ class LearnedTokenRepositoryImpl(
         }
     }
 
-    override suspend fun purgeExcessTokens(maxCount: Long): Int = withContext(dispatcher) {
-        val totalCount = queries.getCount().executeAsOne()
-        if (totalCount > maxCount) {
-            val excess = totalCount - maxCount
-            queries.purgeOldestLeastUsed(excess)
-            cache.clear()
-            isCachePreloaded = false
-            ensurePreload()
-            excess.toInt()
-        } else {
-            0
+    override suspend fun purgeExcessTokens(maxCount: Long): Int =
+        withContext(dispatcher) {
+            val totalCount = queries.getCount().executeAsOne()
+            if (totalCount > maxCount) {
+                val excess = totalCount - maxCount
+                queries.purgeOldestLeastUsed(excess)
+                cache.clear()
+                isCachePreloaded = false
+                ensurePreload()
+                excess.toInt()
+            } else {
+                0
+            }
         }
-    }
 
-    override suspend fun clear(): Unit = withContext(dispatcher) {
-        cache.clear()
-        observedRawIds.clear()
-        isCachePreloaded = false
-        queries.deleteAll()
-    }
+    override suspend fun clear(): Unit =
+        withContext(dispatcher) {
+            cache.clear()
+            observedRawIds.clear()
+            isCachePreloaded = false
+            queries.deleteAll()
+        }
 }

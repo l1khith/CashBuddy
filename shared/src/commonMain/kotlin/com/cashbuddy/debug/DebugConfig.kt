@@ -56,7 +56,10 @@ class DebugConfig(
         return recordingActiveUntil > now
     }
 
-    fun startRecording(durationMs: Long = DEFAULT_RECORDING_DURATION_MS, now: Long = currentTimeMillis()) {
+    fun startRecording(
+        durationMs: Long = DEFAULT_RECORDING_DURATION_MS,
+        now: Long = currentTimeMillis()
+    ) {
         recordingActiveUntil = now + durationMs
     }
 

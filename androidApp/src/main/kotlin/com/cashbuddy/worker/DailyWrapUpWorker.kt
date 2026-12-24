@@ -22,8 +22,8 @@ import kotlin.math.roundToLong
 class DailyWrapUpWorker(
     appContext: Context,
     workerParams: WorkerParameters
-) : CoroutineWorker(appContext, workerParams), KoinComponent {
-
+) : CoroutineWorker(appContext, workerParams),
+    KoinComponent {
     private val transactionRepository: TransactionRepository by inject()
     private val settingsRepository: SettingsRepository by inject()
 
@@ -40,13 +40,15 @@ class DailyWrapUpWorker(
             }
 
             val now = System.currentTimeMillis()
-            val startOfDay = Calendar.getInstance().apply {
-                timeInMillis = now
-                set(Calendar.HOUR_OF_DAY, 0)
-                set(Calendar.MINUTE, 0)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-            }.timeInMillis
+            val startOfDay = Calendar
+                .getInstance()
+                .apply {
+                    timeInMillis = now
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }.timeInMillis
 
             val todayTransactions = transactionRepository.getByDateRange(startOfDay, now).firstOrNull().orEmpty()
             val todaySpent = todayTransactions
@@ -92,7 +94,8 @@ class DailyWrapUpWorker(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(applicationContext, NotificationHelper.CHANNEL_DAILY_WRAP_UP)
+        val notification = NotificationCompat
+            .Builder(applicationContext, NotificationHelper.CHANNEL_DAILY_WRAP_UP)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(applicationContext.getString(R.string.notification_daily_wrap_up_title))
             .setContentText(text)

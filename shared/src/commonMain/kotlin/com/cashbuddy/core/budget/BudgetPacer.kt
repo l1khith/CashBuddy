@@ -21,8 +21,7 @@ data class PacingResult(
     val warningMessage: String?
         get() = if (isWarning) "At this rate, you will exceed your budget by ₹${projectedOverage.toInt()}." else null
 
-    fun warningMessageForCategory(category: String): String? =
-        if (isWarning) "At this rate, you will exceed your $category budget by ₹${projectedOverage.toInt()}." else null
+    fun warningMessageForCategory(category: String): String? = if (isWarning) "At this rate, you will exceed your $category budget by ₹${projectedOverage.toInt()}." else null
 }
 
 data class BudgetWarning(
@@ -35,11 +34,13 @@ data class BudgetWarning(
 )
 
 object BudgetPacer {
-
     /**
      * Calculates the daily average spend so far.
      */
-    fun calculateDailyAverage(spent: Double, daysElapsed: Int): Double {
+    fun calculateDailyAverage(
+        spent: Double,
+        daysElapsed: Int
+    ): Double {
         return if (daysElapsed > 0) spent / daysElapsed.toDouble() else 0.0
     }
 
@@ -49,7 +50,10 @@ object BudgetPacer {
      * must pass the actual number of days in the period's month, or the projection drifts on
      * 28/31-day months.
      */
-    fun projectMonthEndTotal(dailyAverage: Double, totalDaysInMonth: Int = 30): Double {
+    fun projectMonthEndTotal(
+        dailyAverage: Double,
+        totalDaysInMonth: Int = 30
+    ): Double {
         return dailyAverage * totalDaysInMonth.toDouble()
     }
 
@@ -88,13 +92,14 @@ object BudgetPacer {
         period: BudgetPeriod,
         nowEpochMs: Long,
         timeZone: TimeZone = TimeZone.currentSystemDefault()
-    ): PacingResult = calculatePacing(
-        spent = spent,
-        budgetAmount = budgetAmount,
-        period = period,
-        now = Instant.fromEpochMilliseconds(nowEpochMs),
-        timeZone = timeZone
-    )
+    ): PacingResult =
+        calculatePacing(
+            spent = spent,
+            budgetAmount = budgetAmount,
+            period = period,
+            now = Instant.fromEpochMilliseconds(nowEpochMs),
+            timeZone = timeZone
+        )
 
     fun calculatePacing(
         spent: Double,
@@ -129,7 +134,13 @@ object BudgetPacer {
         }
 
         val expectedPercent = if (totalDays > 0) (daysElapsed.toDouble() / totalDays.toDouble()) * 100.0 else 0.0
-        val actualPercent = if (budgetAmount > 0.0) (spent / budgetAmount) * 100.0 else if (spent > 0.0) 100.0 else 0.0
+        val actualPercent = if (budgetAmount > 0.0) {
+            (spent / budgetAmount) * 100.0
+        } else if (spent > 0.0) {
+            100.0
+        } else {
+            0.0
+        }
         val dailyAverage = if (daysElapsed > 0) spent / daysElapsed.toDouble() else 0.0
         val projectedSpend = dailyAverage * totalDays.toDouble()
         val projectedOverage = maxOf(0.0, projectedSpend - budgetAmount)

@@ -1,6 +1,5 @@
 package com.cashbuddy.presentation.home
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,14 +9,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -25,42 +22,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.style.TextOverflow
-import com.cashbuddy.domain.model.Account
-import com.cashbuddy.domain.model.AccountType
-import com.cashbuddy.presentation.accounts.AccountUiUtils
-import com.cashbuddy.presentation.components.formatCurrency
-import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
-import com.cashbuddy.presentation.theme.DangerRed
-import com.cashbuddy.presentation.theme.RadiusLarge
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.action_see_all
-import cashbuddy.shared.generated.resources.home_action_review
-import cashbuddy.shared.generated.resources.add_tx_save_failed
-import cashbuddy.shared.generated.resources.home_add_first_tx
-import cashbuddy.shared.generated.resources.home_budgets_desc
-import cashbuddy.shared.generated.resources.home_budgets_title
-import cashbuddy.shared.generated.resources.home_empty_subtitle
-import cashbuddy.shared.generated.resources.home_empty_title
-import cashbuddy.shared.generated.resources.home_pending_review_desc
-import cashbuddy.shared.generated.resources.home_pending_review_title
-import cashbuddy.shared.generated.resources.home_recent_transactions
-import cashbuddy.shared.generated.resources.ic_cashbuddy_logo
-import cashbuddy.shared.generated.resources.ic_pie_chart
-import cashbuddy.shared.generated.resources.ic_receipt_long
-import cashbuddy.shared.generated.resources.ic_warning
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -69,39 +35,59 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.action_see_all
+import cashbuddy.shared.generated.resources.add_tx_save_failed
+import cashbuddy.shared.generated.resources.home_action_review
+import cashbuddy.shared.generated.resources.home_add_first_tx
+import cashbuddy.shared.generated.resources.home_autocapture_logged
+import cashbuddy.shared.generated.resources.home_autocapture_wrong_fix
+import cashbuddy.shared.generated.resources.home_budgets_desc
+import cashbuddy.shared.generated.resources.home_budgets_title
+import cashbuddy.shared.generated.resources.home_empty_subtitle
+import cashbuddy.shared.generated.resources.home_empty_title
+import cashbuddy.shared.generated.resources.home_nav_reorder_action
+import cashbuddy.shared.generated.resources.home_nav_reorder_tip
+import cashbuddy.shared.generated.resources.home_pending_review_desc
+import cashbuddy.shared.generated.resources.home_pending_review_title
+import cashbuddy.shared.generated.resources.home_recent_transactions
+import cashbuddy.shared.generated.resources.ic_pie_chart
+import cashbuddy.shared.generated.resources.ic_receipt_long
+import cashbuddy.shared.generated.resources.ic_warning
+import com.cashbuddy.domain.model.Account
+import com.cashbuddy.domain.model.AccountType
+import com.cashbuddy.domain.model.TransactionStatus
+import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.presentation.accounts.AccountUiUtils
 import com.cashbuddy.presentation.components.BalanceHeaderCard
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.HomeSkeleton
 import com.cashbuddy.presentation.components.PaisaPalSectionHeader
 import com.cashbuddy.presentation.components.TransactionItemCard
-import com.cashbuddy.presentation.theme.AlertAmber
-import com.cashbuddy.presentation.theme.DueAmber
-import com.cashbuddy.presentation.theme.MaterialSpacing
-import com.cashbuddy.presentation.theme.TealMintSecondary
-import com.cashbuddy.presentation.theme.TrustBluePrimary
-import kotlinx.coroutines.flow.collectLatest
-
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PieChart
-import com.cashbuddy.domain.model.TransactionStatus
-import com.cashbuddy.platform.LocalFeedbackController
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
-import cashbuddy.shared.generated.resources.home_autocapture_logged
-import cashbuddy.shared.generated.resources.home_autocapture_wrong_fix
-import cashbuddy.shared.generated.resources.home_nav_reorder_action
-import cashbuddy.shared.generated.resources.home_nav_reorder_tip
+import com.cashbuddy.presentation.theme.AlertAmber
+import com.cashbuddy.presentation.theme.CashBuddyTypography
+import com.cashbuddy.presentation.theme.DangerRed
+import com.cashbuddy.presentation.theme.DueAmber
+import com.cashbuddy.presentation.theme.MaterialSpacing
 import com.cashbuddy.presentation.theme.PrimaryIndigo
+import com.cashbuddy.presentation.theme.RadiusLarge
+import com.cashbuddy.presentation.theme.TrustBluePrimary
+import kotlinx.coroutines.flow.collectLatest
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HomeScreen(
@@ -160,7 +146,8 @@ fun HomeContent(
     val spacing = MaterialSpacing
     var isBalanceVisible by remember { mutableStateOf(true) }
 
-    val bottomClearance = com.cashbuddy.presentation.components.floatingBottomBarBottomPadding()
+    val bottomClearance = com.cashbuddy.presentation.components
+        .floatingBottomBarBottomPadding()
     val snackbarHostState = remember { SnackbarHostState() }
     val saveFailedMsg = stringResource(Res.string.add_tx_save_failed)
     val feedback = LocalFeedbackController.current
@@ -263,8 +250,7 @@ fun HomeContent(
                                         .clickable {
                                             showNavReorderTip = false
                                             onNavigateToSettings()
-                                        }
-                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                        }.padding(horizontal = 4.dp, vertical = 2.dp)
                                 )
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -332,8 +318,7 @@ fun HomeContent(
                                         .clickable {
                                             dismissedAutoCaptureId = latestAutoCapture.id
                                             onTransactionClick(latestAutoCapture.id)
-                                        }
-                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                        }.padding(horizontal = 4.dp, vertical = 2.dp)
                                 )
                                 Icon(
                                     imageVector = Icons.Default.Close,

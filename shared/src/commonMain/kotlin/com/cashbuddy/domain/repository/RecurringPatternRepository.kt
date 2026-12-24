@@ -31,7 +31,10 @@ interface RecurringPatternRepository {
     /**
      * Finds a pattern matching normalized merchant name and amount in paise.
      */
-    suspend fun findByMerchantAndAmount(merchant: String, amountPaise: Long): RecurringPattern?
+    suspend fun findByMerchantAndAmount(
+        merchant: String,
+        amountPaise: Long
+    ): RecurringPattern?
 
     /**
      * Deletes a specific pattern by id.

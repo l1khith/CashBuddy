@@ -14,7 +14,10 @@ actual class PlatformDiagnosticsProvider actual constructor() {
         // No-op on iOS
     }
 
-    actual fun scheduleDailyWrapUp(hour: Int, minute: Int) {
+    actual fun scheduleDailyWrapUp(
+        hour: Int,
+        minute: Int
+    ) {
         // No-op on iOS
     }
 }

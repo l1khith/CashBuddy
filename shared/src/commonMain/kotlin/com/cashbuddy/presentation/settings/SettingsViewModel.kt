@@ -1,9 +1,14 @@
 package com.cashbuddy.presentation.settings
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.recurrence_patterns_refreshed
+import com.cashbuddy.domain.model.TrainingStats
 import com.cashbuddy.domain.repository.AccountRepository
 import com.cashbuddy.domain.repository.SettingsRepository
+import com.cashbuddy.domain.repository.TrainingDataRepository
 import com.cashbuddy.domain.repository.TransactionRepository
 import com.cashbuddy.domain.usecase.ExportDataUseCase
 import com.cashbuddy.platform.FileExporter
@@ -13,19 +18,14 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import com.cashbuddy.domain.repository.TrainingDataRepository
-import com.cashbuddy.domain.model.TrainingStats
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.recurrence_patterns_refreshed
 
 @Immutable
 data class SettingsUiState(
@@ -82,7 +82,6 @@ class SettingsViewModel(
     private val detectAndStoreRecurrencesUseCase: com.cashbuddy.domain.usecase.DetectAndStoreRecurrencesUseCase? = null,
     private val appReviewLauncher: com.cashbuddy.platform.AppReviewLauncher? = null
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(SettingsUiState(isOcrAvailable = ocrEngine?.isAvailable ?: false))
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
@@ -136,10 +135,12 @@ class SettingsViewModel(
                 val accCount = args[2] as Long
                 val stats = args[3] as TrainingStats
                 val debugLogEnabled = args[4] as Boolean
+
                 @Suppress("UNCHECKED_CAST")
                 val ignoredPkgs = args[5] as List<String>
                 val pendingName = args[6] as String?
                 val pendingSubtitle = args[7] as String?
+
                 @Suppress("UNCHECKED_CAST")
                 val pendingOrder = args[8] as List<String>?
 
@@ -197,8 +198,11 @@ class SettingsViewModel(
                 settingsRepository.setDebugLogEnabled(enabled)
             }
             _messageEffect.emit(
-                if (enabled) "Debug logging enabled • Capturing parser logs"
-                else "Debug logging disabled • Zero logs recorded"
+                if (enabled) {
+                    "Debug logging enabled • Capturing parser logs"
+                } else {
+                    "Debug logging disabled • Zero logs recorded"
+                }
             )
         }
     }
@@ -219,7 +223,8 @@ class SettingsViewModel(
         viewModelScope.launch {
             try {
                 val patterns = detectAndStoreRecurrencesUseCase?.invoke() ?: emptyList()
-                val msg = org.jetbrains.compose.resources.getString(Res.string.recurrence_patterns_refreshed, patterns.size)
+                val msg = org.jetbrains.compose.resources
+                    .getString(Res.string.recurrence_patterns_refreshed, patterns.size)
                 _messageEffect.emit(msg)
             } catch (e: Throwable) {
                 _messageEffect.emit("Failed to update patterns: ${e.message}")
@@ -295,7 +300,8 @@ class SettingsViewModel(
 
     private fun parseNavOrder(raw: String): List<String> {
         val defaults = listOf("home", "stats", "history")
-        val parsed = raw.split(",")
+        val parsed = raw
+            .split(",")
             .map { it.trim().lowercase() }
             .filter { it in defaults }
             .distinct()
@@ -408,7 +414,10 @@ class SettingsViewModel(
         }
     }
 
-    fun mergeDuplicates(groups: List<com.cashbuddy.core.DuplicateReconciler.DuplicateGroup>, onComplete: (Int) -> Unit = {}) {
+    fun mergeDuplicates(
+        groups: List<com.cashbuddy.core.DuplicateReconciler.DuplicateGroup>,
+        onComplete: (Int) -> Unit = {}
+    ) {
         val reconciler = duplicateReconciler ?: return
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isMerging = true)
@@ -468,7 +477,10 @@ class SettingsViewModel(
         }
     }
 
-    fun setDailyWrapUpTime(hour: Int, minute: Int) {
+    fun setDailyWrapUpTime(
+        hour: Int,
+        minute: Int
+    ) {
         viewModelScope.launch {
             settingsRepository.setDailyWrapUpTime(hour, minute)
         }

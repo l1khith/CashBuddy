@@ -34,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -227,8 +226,11 @@ fun OnboardingTourScreen(
                                 ) {
                                     Text(
                                         text = stringResource(
-                                            if (demoCaptured) Res.string.onboarding_demo_done_btn
-                                            else Res.string.onboarding_demo_try_btn
+                                            if (demoCaptured) {
+                                                Res.string.onboarding_demo_done_btn
+                                            } else {
+                                                Res.string.onboarding_demo_try_btn
+                                            }
                                         ),
                                         color = Color.White
                                     )
@@ -384,8 +386,11 @@ fun OnboardingTourScreen(
                 ) {
                     Text(
                         text = stringResource(
-                            if (step < totalSteps) Res.string.onboarding_next
-                            else Res.string.onboarding_finish
+                            if (step < totalSteps) {
+                                Res.string.onboarding_next
+                            } else {
+                                Res.string.onboarding_finish
+                            }
                         ),
                         color = Color.White
                     )

@@ -28,7 +28,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class ActionFilter(val label: String) {
+enum class ActionFilter(
+    val label: String
+) {
     ALL("All"),
     IGNORED("Ignored"),
     LOGGED("Logged"),
@@ -38,7 +40,10 @@ enum class ActionFilter(val label: String) {
     ASK_USER("Ask User")
 }
 
-enum class TimeRange(val label: String, val durationMs: Long?) {
+enum class TimeRange(
+    val label: String,
+    val durationMs: Long?
+) {
     ALL("All Time", null),
     LAST_HOUR("Last Hour", 3600_000L),
     TODAY("Today", 86400_000L),
@@ -66,7 +71,6 @@ class DebugLogViewModel(
     val debugConfig: DebugConfig,
     private val fileExporter: FileExporter? = null
 ) : ViewModel() {
-
     private val pager = DebugLogPager(repository, pageSize = 50L)
 
     private val _uiState = MutableStateFlow(DebugLogUiState(isLoading = true))
@@ -303,7 +307,10 @@ class DebugLogViewModel(
             val sb = StringBuilder()
             sb.append("timestamp,source_type,package_name,policy_action,p_transaction,raw_text,outcome\n")
             for (e in entries) {
-                val escapedText = "\"" + e.rawText.replace("\"", "\"\"").replace("\n", " ").replace("\r", "") + "\""
+                val escapedText = "\"" + e.rawText
+                    .replace("\"", "\"\"")
+                    .replace("\n", " ")
+                    .replace("\r", "") + "\""
                 val pkg = "\"" + (e.packageName ?: e.senderId ?: "") + "\""
                 val policy = e.policyAction ?: ""
                 val p = e.pTransaction?.let { ((it * 10000).toLong() / 10000.0).toString() } ?: ""
