@@ -9,6 +9,7 @@
     3. Hot Start (TTID)
     4. Notification Review Inbox (TTFD)
     5. Receipt Share OCR Intake (TTID)
+    6. Scroll & Tab Frame Timing (optional, -Shard "Scroll")
 
     Advantages of Sharded Execution:
     - Eliminates runner timeouts and device heat/thermal throttling.
@@ -29,7 +30,7 @@
 #>
 
 param(
-    [ValidateSet("All", "Cold", "Warm", "Hot", "Review", "Receipt")]
+    [ValidateSet("All", "Cold", "Warm", "Hot", "Review", "Receipt", "Scroll")]
     [string]$Shard = "All",
     [string]$Flavor = "play",
     [int]$Iterations = 10,
@@ -95,9 +96,14 @@ $shardDefs = [ordered]@{
         Method = "com.cashbuddy.benchmark.StartupBenchmark#startupColdShareReceipt"
         File   = "shard_receipt.json"
     }
+    "Scroll" = @{
+        Name   = "Scroll & Tab Switching Frame Timing"
+        Method = "com.cashbuddy.benchmark.ScrollBenchmark"
+        File   = "shard_scroll.json"
+    }
 }
 
-$activeShards = if ($Shard -eq "All") { $shardDefs.Keys } else { @($Shard) }
+$activeShards = if ($Shard -eq "All") { @("Cold", "Warm", "Hot", "Review", "Receipt", "Scroll") } else { @($Shard) }
 
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host " CASHBUDDY SHARDED BENCHMARK RUNNER" -ForegroundColor Cyan
@@ -127,7 +133,7 @@ foreach ($sKey in $activeShards) {
     $output = Invoke-Expression $amCmd
 
     # Check execution status
-    if ($output -match "OK \(1 test\)" -or $output -match "INSTRUMENTATION_CODE: -1") {
+    if ($output -match "OK \(\d+ tests?\)" -or $output -match "INSTRUMENTATION_CODE: -1") {
         Write-Host "    ✅ Shard completed successfully." -ForegroundColor Green
         
         # Pull output to local shard file
