@@ -19,7 +19,10 @@ class CategoryEngine {
         }
     }
 
-    fun learn(merchant: String, category: String) {
+    fun learn(
+        merchant: String,
+        category: String
+    ) {
         val norm = normalize(merchant)
         if (norm.isNotEmpty() && !isGenericMerchantToken(norm)) {
             userRules[norm] = category
@@ -27,7 +30,10 @@ class CategoryEngine {
         }
     }
 
-    fun learnCorrection(merchant: String, category: String) = learn(merchant, category)
+    fun learnCorrection(
+        merchant: String,
+        category: String
+    ) = learn(merchant, category)
 
     fun invalidateCache() {
         cache.clear()
@@ -95,11 +101,12 @@ class CategoryEngine {
         return CategoryMatch(category = "Unknown", confidence = 0.0f, source = "Fallback")
     }
 
-    private fun normalize(s: String): String = s
-        .lowercase()
-        .replace(Regex("[^a-z0-9@\\s]"), " ")
-        .replace(Regex("\\s+"), " ")
-        .trim()
+    private fun normalize(s: String): String =
+        s
+            .lowercase()
+            .replace(Regex("[^a-z0-9@\\s]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
 
     private fun isGenericMerchantToken(token: String): Boolean {
         val norm = token.trim()

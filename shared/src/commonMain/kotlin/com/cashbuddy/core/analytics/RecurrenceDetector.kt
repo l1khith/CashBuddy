@@ -21,7 +21,6 @@ import kotlin.math.sqrt
  * - OR Histogram: Count in 30 days >= 4, Active days >= 3 (or weekend), and CV_active <= 0.30
  */
 object RecurrenceDetector {
-
     const val WINDOW_DAYS: Int = 90
     const val WINDOW_MS: Long = WINDOW_DAYS * 24L * 3600_000L
 

@@ -6,7 +6,6 @@ import com.cashbuddy.core.prob.NoOpCalibrator
 import com.cashbuddy.core.prob.ProbabilisticClassifier
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.test.Test
@@ -17,7 +16,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class GateModelTest {
-
     @Test
     fun testGateTokenizerFnv1aParity() {
         val mask = (1 shl 18) - 1 // 262143
@@ -57,20 +55,37 @@ class GateModelTest {
         val entryCount = 2
         val bytes = ByteArray(8 + entryCount * 6)
         // Magic "CBG1"
-        bytes[0] = 0x43; bytes[1] = 0x42; bytes[2] = 0x47; bytes[3] = 0x31
+        bytes[0] = 0x43
+        bytes[1] = 0x42
+        bytes[2] = 0x47
+        bytes[3] = 0x31
         // Entry count = 2 (little-endian)
-        bytes[4] = 2; bytes[5] = 0; bytes[6] = 0; bytes[7] = 0
+        bytes[4] = 2
+        bytes[5] = 0
+        bytes[6] = 0
+        bytes[7] = 0
 
         // Entry 0: bucket = 100, weight = 4096 (+1.0 logit)
-        bytes[8] = 100; bytes[9] = 0; bytes[10] = 0; bytes[11] = 0
-        bytes[12] = 0x00; bytes[13] = 0x10 // 4096 in little endian
+        bytes[8] = 100
+        bytes[9] = 0
+        bytes[10] = 0
+        bytes[11] = 0
+        bytes[12] = 0x00
+        bytes[13] = 0x10 // 4096 in little endian
 
         // Entry 1: bucket = 500, weight = -2048 (-0.5 logit)
-        bytes[14] = (-12).toByte(); bytes[15] = 1; bytes[16] = 0; bytes[17] = 0 // 500 = 0x01F4
+        bytes[14] = (-12).toByte()
+        bytes[15] = 1
+        bytes[16] = 0
+        bytes[17] = 0 // 500 = 0x01F4
         // 500 in little endian: 0xF4, 0x01, 0x00, 0x00
-        bytes[14] = 0xF4.toByte(); bytes[15] = 0x01; bytes[16] = 0; bytes[17] = 0
+        bytes[14] = 0xF4.toByte()
+        bytes[15] = 0x01
+        bytes[16] = 0
+        bytes[17] = 0
         // -2048 in int16 little endian = 0xF800 -> 0x00, 0xF8
-        bytes[18] = 0x00; bytes[19] = 0xF8.toByte()
+        bytes[18] = 0x00
+        bytes[19] = 0xF8.toByte()
 
         val ngrams = GateNgrams.parse(bytes, expectedBuckets = 1000)
         assertNotNull(ngrams)
@@ -98,16 +113,31 @@ class GateModelTest {
 
         // Truncated buffer
         val truncated = ByteArray(4)
-        truncated[0] = 0x43; truncated[1] = 0x42; truncated[2] = 0x47; truncated[3] = 0x31
+        truncated[0] = 0x43
+        truncated[1] = 0x42
+        truncated[2] = 0x47
+        truncated[3] = 0x31
         assertNull(GateNgrams.parse(truncated, 1000))
 
         // Unsorted buckets
         val unsorted = ByteArray(8 + 2 * 6)
-        unsorted[0] = 0x43; unsorted[1] = 0x42; unsorted[2] = 0x47; unsorted[3] = 0x31
-        unsorted[4] = 2; unsorted[5] = 0; unsorted[6] = 0; unsorted[7] = 0
+        unsorted[0] = 0x43
+        unsorted[1] = 0x42
+        unsorted[2] = 0x47
+        unsorted[3] = 0x31
+        unsorted[4] = 2
+        unsorted[5] = 0
+        unsorted[6] = 0
+        unsorted[7] = 0
         // bucket 200 then bucket 100
-        unsorted[8] = 200.toByte(); unsorted[9] = 0; unsorted[10] = 0; unsorted[11] = 0
-        unsorted[14] = 100; unsorted[15] = 0; unsorted[16] = 0; unsorted[17] = 0
+        unsorted[8] = 200.toByte()
+        unsorted[9] = 0
+        unsorted[10] = 0
+        unsorted[11] = 0
+        unsorted[14] = 100
+        unsorted[15] = 0
+        unsorted[16] = 0
+        unsorted[17] = 0
         assertNull(GateNgrams.parse(unsorted, 1000))
     }
 
@@ -117,8 +147,8 @@ class GateModelTest {
         GateSignal.entries.forEach { features[it.key] = 1.0 }
         // Set specific LRs for testing
         features["amount_in_context"] = 4.0 // ln(4) = 1.38629
-        features["account"] = 2.0           // ln(2) = 0.69315
-        features["OTP"] = 0.1               // ln(0.1) = -2.30259
+        features["account"] = 2.0 // ln(2) = 0.69315
+        features["OTP"] = 0.1 // ln(0.1) = -2.30259
 
         val prior = 0.20
         val priorLogit = ln(prior / (1.0 - prior)) // -1.386294
@@ -155,65 +185,67 @@ class GateModelTest {
     }
 
     @Test
-    fun testGateModelProviderGracefulFallback() = runBlocking {
-        // Missing files reader -> returns empty/throws
-        val failingProvider = GateModelProvider(readBytes = { throw IllegalArgumentException("file not found: $it") })
-        val model = failingProvider.model()
-        assertNull(model, "Model must be null on load failure")
-        assertNotNull(failingProvider.failureReason(), "Failure reason must be recorded")
+    fun testGateModelProviderGracefulFallback() =
+        runBlocking {
+            // Missing files reader -> returns empty/throws
+            val failingProvider = GateModelProvider(readBytes = { throw IllegalArgumentException("file not found: $it") })
+            val model = failingProvider.model()
+            assertNull(model, "Model must be null on load failure")
+            assertNotNull(failingProvider.failureReason(), "Failure reason must be recorded")
 
-        // Classifier should fall back to legacy heuristics without crashing
-        val classifier = ProbabilisticClassifier(
-            calibrator = NoOpCalibrator,
-            gateModelProvider = failingProvider
-        )
+            // Classifier should fall back to legacy heuristics without crashing
+            val classifier = ProbabilisticClassifier(
+                calibrator = NoOpCalibrator,
+                gateModelProvider = failingProvider
+            )
 
-        val evidence = Evidence(
-            hasAmount = true,
-            amountInTransactionContext = true,
-            hasAccount = true
-        )
-        val result = classifier.classify(evidence, "Rs 500 debited from A/c XX1234")
-        assertTrue(result.pTransaction > 0.5, "Should classify successfully using fallback table")
-        assertFalse(result.contributions.any { it.signal == "ngrams" }, "Should not have ngram contribution in fallback")
-    }
+            val evidence = Evidence(
+                hasAmount = true,
+                amountInTransactionContext = true,
+                hasAccount = true
+            )
+            val result = classifier.classify(evidence, "Rs 500 debited from A/c XX1234")
+            assertTrue(result.pTransaction > 0.5, "Should classify successfully using fallback table")
+            assertFalse(result.contributions.any { it.signal == "ngrams" }, "Should not have ngram contribution in fallback")
+        }
 
     @Test
-    fun testGateModelProviderDegradedWhenNgramsFail() = runBlocking {
-        val features = mutableMapOf<String, Double>()
-        GateSignal.entries.forEach { features[it.key] = 1.0 }
-        val prior = 0.20
-        val priorLogit = ln(prior / (1.0 - prior))
-        val biasAdjust = -0.5
+    fun testGateModelProviderDegradedWhenNgramsFail() =
+        runBlocking {
+            val features = mutableMapOf<String, Double>()
+            GateSignal.entries.forEach { features[it.key] = 1.0 }
+            val prior = 0.20
+            val priorLogit = ln(prior / (1.0 - prior))
+            val biasAdjust = -0.5
 
-        val validWeights = GateWeights(
-            modelVersion = "gate-test-degraded",
-            schemaVersion = 1,
-            prior = prior,
-            intercept = priorLogit + biasAdjust,
-            biasAdjust = biasAdjust,
-            threshold = 0.60,
-            features = features,
-            ngrams = GateNgramSpec(enabled = true, buckets = 262144, file = "gate_ngrams.bin")
-        )
-        val jsonWeights = Json.encodeToString(GateWeights.serializer(), validWeights)
+            val validWeights = GateWeights(
+                modelVersion = "gate-test-degraded",
+                schemaVersion = 1,
+                prior = prior,
+                intercept = priorLogit + biasAdjust,
+                biasAdjust = biasAdjust,
+                threshold = 0.60,
+                features = features,
+                ngrams = GateNgramSpec(enabled = true, buckets = 262144, file = "gate_ngrams.bin")
+            )
+            val jsonWeights = Json.encodeToString(GateWeights.serializer(), validWeights)
 
-        val degradedProvider = GateModelProvider(readBytes = { path ->
-            if (path.endsWith("gate_weights.json")) {
-                jsonWeights.encodeToByteArray()
-            } else {
-                throw IllegalStateException("corrupt binary")
-            }
-        })
+            val degradedProvider = GateModelProvider(readBytes = { path ->
+                if (path.endsWith("gate_weights.json")) {
+                    jsonWeights.encodeToByteArray()
+                } else {
+                    throw IllegalStateException("corrupt binary")
+                }
+            })
 
-        val model = degradedProvider.model()
-        assertNotNull(model, "Model must load even if ngrams fail")
-        assertNotNull(model.degradedReason, "Degraded reason must be populated")
+            val model = degradedProvider.model()
+            assertNotNull(model, "Model must load even if ngrams fail")
+            assertNotNull(model.degradedReason, "Degraded reason must be populated")
 
-        val evidence = Evidence(hasAmount = true, amountInTransactionContext = true)
-        val score = model.score(evidence, "Rs 100 spent")
-        assertEquals(0.0, score.ngramScore, "Ngram score must be 0.0 when degraded")
-    }
+            val evidence = Evidence(hasAmount = true, amountInTransactionContext = true)
+            val score = model.score(evidence, "Rs 100 spent")
+            assertEquals(0.0, score.ngramScore, "Ngram score must be 0.0 when degraded")
+        }
 
     @Test
     fun testUpdatedWeightsScoreMobilePaymentNotificationsHighAndNoiseLow() {
@@ -310,12 +342,22 @@ class GateModelTest {
     fun testGateNgramsRespectsCustomScaleAndRejectsNonPositiveScale() {
         val bytes = ByteArray(8 + 6)
         // Magic "CBG1"
-        bytes[0] = 0x43; bytes[1] = 0x42; bytes[2] = 0x47; bytes[3] = 0x31
+        bytes[0] = 0x43
+        bytes[1] = 0x42
+        bytes[2] = 0x47
+        bytes[3] = 0x31
         // Entry count = 1 (little-endian)
-        bytes[4] = 1; bytes[5] = 0; bytes[6] = 0; bytes[7] = 0
+        bytes[4] = 1
+        bytes[5] = 0
+        bytes[6] = 0
+        bytes[7] = 0
         // Entry 0: bucket = 42, weight = 1024
-        bytes[8] = 42; bytes[9] = 0; bytes[10] = 0; bytes[11] = 0
-        bytes[12] = 0x00; bytes[13] = 0x04
+        bytes[8] = 42
+        bytes[9] = 0
+        bytes[10] = 0
+        bytes[11] = 0
+        bytes[12] = 0x00
+        bytes[13] = 0x04
 
         val custom = GateNgrams.parse(bytes, expectedBuckets = 100, scale = 2048)
         assertNotNull(custom)

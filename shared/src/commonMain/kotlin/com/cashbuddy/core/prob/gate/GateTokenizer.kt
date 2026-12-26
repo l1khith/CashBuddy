@@ -21,12 +21,16 @@ object GateTokenizer {
     private const val FNV_OFFSET_BASIS = -2128831035 // 2166136261 as a signed Int
     private const val FNV_PRIME = 16777619
 
-    fun buckets(text: String, bucketMask: Int): Set<Int> {
+    fun buckets(
+        text: String,
+        bucketMask: Int
+    ): Set<Int> {
         if (text.isEmpty() || bucketMask <= 0) return emptySet()
-        val normalized = NON_TOKEN.replace(
-            CURRENCY_WORDS.replace(DIGITS.replace(text.lowercase(), " num "), " cur "),
-            " "
-        ).trim()
+        val normalized = NON_TOKEN
+            .replace(
+                CURRENCY_WORDS.replace(DIGITS.replace(text.lowercase(), " num "), " cur "),
+                " "
+            ).trim()
         if (normalized.isEmpty()) return emptySet()
 
         val words = normalized.split(' ').filter { it.isNotEmpty() }

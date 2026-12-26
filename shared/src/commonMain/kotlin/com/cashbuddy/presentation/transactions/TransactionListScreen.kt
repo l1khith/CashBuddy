@@ -50,11 +50,11 @@ import cashbuddy.shared.generated.resources.tx_list_total_count
 import com.cashbuddy.domain.model.TimePeriod
 import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionType
-import com.cashbuddy.presentation.components.TransactionListSkeleton
 import com.cashbuddy.presentation.components.EditTransactionDialog
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.PaisaPalFilterChip
 import com.cashbuddy.presentation.components.TransactionCard
+import com.cashbuddy.presentation.components.TransactionListSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
@@ -80,7 +80,9 @@ fun TransactionListScreen(
 
     val shouldLoadMore by remember {
         derivedStateOf {
-            val lastVisibleItemIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val lastVisibleItemIndex = listState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index ?: 0
             val totalItems = listState.layoutInfo.totalItemsCount
             totalItems > 0 && lastVisibleItemIndex >= totalItems - 5
         }
@@ -99,7 +101,8 @@ fun TransactionListScreen(
         { tx -> viewModel.onStartEditTransaction(tx) }
     }
 
-    val bottomClearance = com.cashbuddy.presentation.components.floatingBottomBarBottomPadding()
+    val bottomClearance = com.cashbuddy.presentation.components
+        .floatingBottomBarBottomPadding()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

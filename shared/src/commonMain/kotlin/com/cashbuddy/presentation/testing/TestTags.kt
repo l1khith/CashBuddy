@@ -21,11 +21,13 @@ object TestTags {
     // Add Transaction
     const val ADD_TX_MERCHANT_INPUT = "add_tx_merchant_input"
     const val ADD_TX_SAVE_BUTTON = "add_tx_save_button"
-    fun addTxNumpadKey(key: String): String = when (key) {
-        "." -> "add_tx_numpad_decimal"
-        "⌫" -> "add_tx_numpad_backspace"
-        else -> "add_tx_numpad_$key"
-    }
+
+    fun addTxNumpadKey(key: String): String =
+        when (key) {
+            "." -> "add_tx_numpad_decimal"
+            "⌫" -> "add_tx_numpad_backspace"
+            else -> "add_tx_numpad_$key"
+        }
 
     // Settings
     const val SETTINGS_HEALTH_ICON_TOGGLE = "settings_health_icon_toggle"
@@ -36,6 +38,8 @@ object TestTags {
 
     // Review Inbox
     fun reviewCardConfirm(txId: Long): String = "review_confirm_$txId"
+
     fun reviewCardReject(txId: Long): String = "review_reject_$txId"
+
     fun reviewCardEdit(txId: Long): String = "review_edit_$txId"
 }

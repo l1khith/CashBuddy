@@ -9,5 +9,6 @@ data class OcrResult(
 
 interface OcrEngine {
     val isAvailable: Boolean
+
     suspend fun recognizeText(imageBytes: ByteArray): OcrResult
 }

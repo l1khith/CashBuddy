@@ -35,7 +35,6 @@ class BudgetDrilldownViewModel(
     private val budgetEngine: BudgetEngine,
     coroutineScope: CoroutineScope? = null
 ) : ViewModel() {
-
     private val scope = coroutineScope ?: viewModelScope
 
     val period: BudgetPeriod = try {

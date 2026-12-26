@@ -10,8 +10,9 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-class AnomalyActionReceiver : BroadcastReceiver(), KoinComponent {
-
+class AnomalyActionReceiver :
+    BroadcastReceiver(),
+    KoinComponent {
     private val confirmTransactionUseCase: com.cashbuddy.domain.usecase.ConfirmTransactionUseCase by inject()
 
     companion object {
@@ -20,7 +21,10 @@ class AnomalyActionReceiver : BroadcastReceiver(), KoinComponent {
         const val EXTRA_NOTIFICATION_ID = "EXTRA_NOTIFICATION_ID"
     }
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent
+    ) {
         val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
         if (notificationId != -1) {
             NotificationManagerCompat.from(context).cancel(notificationId)

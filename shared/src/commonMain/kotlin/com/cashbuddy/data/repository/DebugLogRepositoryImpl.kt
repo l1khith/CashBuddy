@@ -15,41 +15,41 @@ class DebugLogRepositoryImpl(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val maxRows: Long = 5000L
 ) : DebugLogRepository {
-
     constructor(database: AppDatabase) : this(database, Dispatchers.Default, 5000L)
     constructor(database: AppDatabase, maxRows: Long) : this(database, Dispatchers.Default, maxRows)
 
     private val queries = database.debugLogQueries
 
-    override suspend fun insert(entry: DebugLogEntry): Unit = withContext(dispatcher) {
-        database.transaction {
-            queries.insert(
-                id = entry.id,
-                timestamp = entry.timestamp,
-                source_type = entry.sourceType,
-                package_name = entry.packageName,
-                sender_id = entry.senderId,
-                raw_title = entry.rawTitle,
-                raw_text = entry.rawText,
-                raw_text_hash = entry.rawTextHash,
-                detected_source = entry.detectedSource,
-                evidence_json = entry.evidenceJson,
-                p_transaction = entry.pTransaction,
-                contributions_json = entry.contributionsJson,
-                field_confidences_json = entry.fieldConfidencesJson,
-                policy_action = entry.policyAction,
-                pipeline_outcome = entry.pipelineOutcome,
-                resulting_tx_id = entry.resultingTxId,
-                merge_target_id = entry.mergeTargetId,
-                error_message = entry.errorMessage
-            )
-            val currentCount = queries.count().executeAsOne()
-            if (currentCount > maxRows) {
-                val excess = currentCount - maxRows
-                queries.deleteOldest(excess)
+    override suspend fun insert(entry: DebugLogEntry): Unit =
+        withContext(dispatcher) {
+            database.transaction {
+                queries.insert(
+                    id = entry.id,
+                    timestamp = entry.timestamp,
+                    source_type = entry.sourceType,
+                    package_name = entry.packageName,
+                    sender_id = entry.senderId,
+                    raw_title = entry.rawTitle,
+                    raw_text = entry.rawText,
+                    raw_text_hash = entry.rawTextHash,
+                    detected_source = entry.detectedSource,
+                    evidence_json = entry.evidenceJson,
+                    p_transaction = entry.pTransaction,
+                    contributions_json = entry.contributionsJson,
+                    field_confidences_json = entry.fieldConfidencesJson,
+                    policy_action = entry.policyAction,
+                    pipeline_outcome = entry.pipelineOutcome,
+                    resulting_tx_id = entry.resultingTxId,
+                    merge_target_id = entry.mergeTargetId,
+                    error_message = entry.errorMessage
+                )
+                val currentCount = queries.count().executeAsOne()
+                if (currentCount > maxRows) {
+                    val excess = currentCount - maxRows
+                    queries.deleteOldest(excess)
+                }
             }
         }
-    }
 
     override suspend fun updateClassification(
         id: String,
@@ -58,23 +58,28 @@ class DebugLogRepositoryImpl(
         pTransaction: Double?,
         contributionsJson: String?,
         fieldConfidencesJson: String?
-    ): Unit = withContext(dispatcher) {
-        queries.updateClassification(
-            detected_source = detectedSource,
-            evidence_json = evidenceJson,
-            p_transaction = pTransaction,
-            contributions_json = contributionsJson,
-            field_confidences_json = fieldConfidencesJson,
-            id = id
-        )
-    }
+    ): Unit =
+        withContext(dispatcher) {
+            queries.updateClassification(
+                detected_source = detectedSource,
+                evidence_json = evidenceJson,
+                p_transaction = pTransaction,
+                contributions_json = contributionsJson,
+                field_confidences_json = fieldConfidencesJson,
+                id = id
+            )
+        }
 
-    override suspend fun updatePolicy(id: String, policyAction: String?): Unit = withContext(dispatcher) {
-        queries.updatePolicy(
-            policy_action = policyAction,
-            id = id
-        )
-    }
+    override suspend fun updatePolicy(
+        id: String,
+        policyAction: String?
+    ): Unit =
+        withContext(dispatcher) {
+            queries.updatePolicy(
+                policy_action = policyAction,
+                id = id
+            )
+        }
 
     override suspend fun updateOutcome(
         id: String,
@@ -84,72 +89,80 @@ class DebugLogRepositoryImpl(
         mergeTargetId: String?,
         errorMessage: String?,
         rawText: String?
-    ): Unit = withContext(dispatcher) {
-        queries.updateOutcome(
-            policyAction = policyAction,
-            pipelineOutcome = pipelineOutcome,
-            resultingTxId = resultingTxId,
-            mergeTargetId = mergeTargetId,
-            errorMessage = errorMessage,
-            rawText = rawText,
-            id = id
-        )
-    }
+    ): Unit =
+        withContext(dispatcher) {
+            queries.updateOutcome(
+                policyAction = policyAction,
+                pipelineOutcome = pipelineOutcome,
+                resultingTxId = resultingTxId,
+                mergeTargetId = mergeTargetId,
+                errorMessage = errorMessage,
+                rawText = rawText,
+                id = id
+            )
+        }
 
-    override suspend fun getByResultingTxId(txId: String): DebugLogEntry? = withContext(dispatcher) {
-        queries.getByResultingTxId(txId).executeAsOneOrNull()?.toEntry()
-    }
+    override suspend fun getByResultingTxId(txId: String): DebugLogEntry? =
+        withContext(dispatcher) {
+            queries.getByResultingTxId(txId).executeAsOneOrNull()?.toEntry()
+        }
 
-    override suspend fun clearAll(): Unit = withContext(dispatcher) {
-        queries.clearAll()
-    }
+    override suspend fun clearAll(): Unit =
+        withContext(dispatcher) {
+            queries.clearAll()
+        }
 
-    override suspend fun count(): Long = withContext(dispatcher) {
-        queries.count().executeAsOne()
-    }
+    override suspend fun count(): Long =
+        withContext(dispatcher) {
+            queries.count().executeAsOne()
+        }
 
     override suspend fun filterLogsPage(
         filter: DebugLogFilter,
         cursorTimestamp: Long?,
         cursorId: String?,
         limit: Long
-    ): List<DebugLogEntry> = withContext(dispatcher) {
-        val list = queries.filterLogsPage(
-            sourceType = filter.sourceType,
-            policyAction = filter.policyAction,
-            packageName = filter.packageName,
-            startTime = filter.startTime,
-            endTime = filter.endTime,
-            cursorTimestamp = cursorTimestamp,
-            cursorId = cursorId,
-            limit = limit
-        ).executeAsList().map { it.toEntry() }
+    ): List<DebugLogEntry> =
+        withContext(dispatcher) {
+            val list = queries
+                .filterLogsPage(
+                    sourceType = filter.sourceType,
+                    policyAction = filter.policyAction,
+                    packageName = filter.packageName,
+                    startTime = filter.startTime,
+                    endTime = filter.endTime,
+                    cursorTimestamp = cursorTimestamp,
+                    cursorId = cursorId,
+                    limit = limit
+                ).executeAsList()
+                .map { it.toEntry() }
 
-        if (filter.outcome != null) {
-            list.filter { it.pipelineOutcome.equals(filter.outcome, ignoreCase = true) }
-        } else {
-            list
+            if (filter.outcome != null) {
+                list.filter { it.pipelineOutcome.equals(filter.outcome, ignoreCase = true) }
+            } else {
+                list
+            }
         }
-    }
 
-    private fun Debug_log.toEntry(): DebugLogEntry = DebugLogEntry(
-        id = id,
-        timestamp = timestamp,
-        sourceType = source_type,
-        packageName = package_name,
-        senderId = sender_id,
-        rawTitle = raw_title,
-        rawText = raw_text,
-        rawTextHash = raw_text_hash,
-        detectedSource = detected_source,
-        evidenceJson = evidence_json,
-        pTransaction = p_transaction,
-        contributionsJson = contributions_json,
-        fieldConfidencesJson = field_confidences_json,
-        policyAction = policy_action,
-        pipelineOutcome = pipeline_outcome,
-        resultingTxId = resulting_tx_id,
-        mergeTargetId = merge_target_id,
-        errorMessage = error_message
-    )
+    private fun Debug_log.toEntry(): DebugLogEntry =
+        DebugLogEntry(
+            id = id,
+            timestamp = timestamp,
+            sourceType = source_type,
+            packageName = package_name,
+            senderId = sender_id,
+            rawTitle = raw_title,
+            rawText = raw_text,
+            rawTextHash = raw_text_hash,
+            detectedSource = detected_source,
+            evidenceJson = evidence_json,
+            pTransaction = p_transaction,
+            contributionsJson = contributions_json,
+            fieldConfidencesJson = field_confidences_json,
+            policyAction = policy_action,
+            pipelineOutcome = pipeline_outcome,
+            resultingTxId = resulting_tx_id,
+            mergeTargetId = merge_target_id,
+            errorMessage = error_message
+        )
 }

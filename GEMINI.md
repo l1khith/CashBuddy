@@ -10,3 +10,10 @@ This project follows the strict architecture and development rules specified in 
 6. **HUMAN-IN-THE-LOOP**: Transactions with confidence < 0.85 or amount >= ₹10,000 must be marked PENDING.
 7. **BIOMETRIC LOCK**: BIOMETRIC_STRONG on app launch and 5-min timeout.
 8. **PROBABILISTIC GATING**: 100% content-first Naive Bayes gating; zero hardcoded package or sender allowlists.
+
+## Mandatory Verification After Every Code Change or Fix:
+- After **any** code fix or change, run `.\gradlew.bat :shared:testAndroidHostTest :shared:koverXmlReport --no-daemon` and `.\gradlew.bat :shared:ktlintCheck :androidApp:ktlintCheck :benchmark:ktlintCheck :androidApp:lintPlayDebug --no-daemon`.
+- Keep `docs/accuracy/labelled_v1.csv` and `LABELLED_V1_CSV` in `AccuracyHarnessDataset.kt` in sync.
+- For UI / `TestTags` / benchmark changes, also run `.\gradlew.bat :shared:compileAndroidMain :androidApp:compilePlayDebugAndroidTestKotlin :benchmark:compilePlayBenchmarkKotlin --no-daemon`.
+- Before releases (emulator/device), run `:androidApp:connectedPlayDebugAndroidTest` and `:benchmark:connectedPlayBenchmarkAndroidTest` (hot/cold startup & scroll FPS).
+- Do **not** run `git commit` unless explicitly asked in chat.

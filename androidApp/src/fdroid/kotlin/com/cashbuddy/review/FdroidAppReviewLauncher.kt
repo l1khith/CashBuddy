@@ -14,7 +14,6 @@ import com.cashbuddy.platform.AppReviewLauncher
 class FdroidAppReviewLauncher(
     private val context: Context
 ) : AppReviewLauncher {
-
     override fun requestInAppReview() = Unit
 
     override fun openStoreListing() {

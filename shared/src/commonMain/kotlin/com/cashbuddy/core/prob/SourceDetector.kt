@@ -7,13 +7,16 @@ package com.cashbuddy.core.prob
  * Package name is a soft hint, NOT a gate.
  */
 class SourceDetector {
-    fun detect(packageNameOrSender: String, text: String): NotificationSource {
+    fun detect(
+        packageNameOrSender: String,
+        text: String
+    ): NotificationSource {
         // 1. Content-first signals via structural patterns
         val hasUpiContent = Regexes.UPI_HANDLE.containsMatchIn(text) ||
-                Regexes.UTR.containsMatchIn(text)
+            Regexes.UTR.containsMatchIn(text)
 
         val hasBankContent = Regexes.ACCOUNT.containsMatchIn(text) ||
-                Regexes.BALANCE.containsMatchIn(text)
+            Regexes.BALANCE.containsMatchIn(text)
 
         if (hasUpiContent) return NotificationSource.UPI_APP
         if (hasBankContent) return NotificationSource.BANK

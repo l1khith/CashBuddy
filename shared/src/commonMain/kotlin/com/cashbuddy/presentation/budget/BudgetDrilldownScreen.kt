@@ -19,19 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.budget_drilldown_empty_subtitle
-import cashbuddy.shared.generated.resources.budget_drilldown_empty_title
-import cashbuddy.shared.generated.resources.budget_drilldown_spending
-import cashbuddy.shared.generated.resources.budget_drilldown_tx_count
-import cashbuddy.shared.generated.resources.budget_screen_title
-import cashbuddy.shared.generated.resources.cd_back
-import cashbuddy.shared.generated.resources.ic_receipt_long
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,15 +37,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.cashbuddy.presentation.components.GenericListSkeleton
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.budget_drilldown_empty_subtitle
+import cashbuddy.shared.generated.resources.budget_drilldown_empty_title
+import cashbuddy.shared.generated.resources.budget_drilldown_spending
+import cashbuddy.shared.generated.resources.budget_drilldown_tx_count
+import cashbuddy.shared.generated.resources.budget_screen_title
+import cashbuddy.shared.generated.resources.cd_back
+import cashbuddy.shared.generated.resources.ic_receipt_long
 import com.cashbuddy.presentation.components.EmptyStateView
+import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.TransactionItemCard
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.components.getCategoryDrawable
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
-import com.cashbuddy.presentation.theme.TrustBluePrimary
 import com.cashbuddy.presentation.theme.getCategoryColor
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun BudgetDrilldownScreen(
@@ -84,7 +82,9 @@ fun BudgetDrilldownContent(
     modifier: Modifier = Modifier
 ) {
     val categoryColor = getCategoryColor(state.category)
-    val periodLabel = state.period.name.lowercase().replaceFirstChar { it.uppercase() }
+    val periodLabel = state.period.name
+        .lowercase()
+        .replaceFirstChar { it.uppercase() }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

@@ -13,9 +13,12 @@ import kotlin.test.assertNull
  * a word boundary before the keyword AND a separator (space / : / #) before the ID.
  */
 class UtrRegexTest {
-
     private fun utrIn(text: String): String? =
-        Regexes.UTR.find(text)?.groupValues?.getOrNull(1)?.trim()
+        Regexes.UTR
+            .find(text)
+            ?.groupValues
+            ?.getOrNull(1)
+            ?.trim()
 
     // --- Real bank formats must still be extracted ---
 

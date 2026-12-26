@@ -15,8 +15,8 @@ import org.koin.core.component.inject
 class TokenPurgeWorker(
     appContext: Context,
     workerParams: WorkerParameters
-) : CoroutineWorker(appContext, workerParams), KoinComponent {
-
+) : CoroutineWorker(appContext, workerParams),
+    KoinComponent {
     private val learnedTokenRepository: LearnedTokenRepository by inject()
 
     override suspend fun doWork(): Result {

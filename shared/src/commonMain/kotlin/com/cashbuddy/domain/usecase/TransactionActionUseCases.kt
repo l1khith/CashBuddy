@@ -8,7 +8,6 @@ import com.cashbuddy.domain.repository.MerchantRuleRepository
 import com.cashbuddy.domain.repository.TrainingDataRepository
 import com.cashbuddy.domain.repository.TransactionRepository
 import com.cashbuddy.platform.currentTimeMillis
-
 import kotlinx.coroutines.flow.firstOrNull
 
 class ManualAddTransactionUseCase(
@@ -20,8 +19,16 @@ class ManualAddTransactionUseCase(
 ) {
     suspend operator fun invoke(transaction: Transaction): Long {
         val candidateUtr = transaction.utr
-            ?: com.cashbuddy.core.prob.Regexes.UTR.find(transaction.rawText)?.groupValues?.getOrNull(1)?.trim()
-            ?: com.cashbuddy.core.prob.Regexes.UTR.find(transaction.notes ?: "")?.groupValues?.getOrNull(1)?.trim()
+            ?: com.cashbuddy.core.prob.Regexes.UTR
+                .find(transaction.rawText)
+                ?.groupValues
+                ?.getOrNull(1)
+                ?.trim()
+            ?: com.cashbuddy.core.prob.Regexes.UTR
+                .find(transaction.notes ?: "")
+                ?.groupValues
+                ?.getOrNull(1)
+                ?.trim()
 
         if (!candidateUtr.isNullOrBlank()) {
             val existing = transactionRepository.findByUtr(candidateUtr)
@@ -62,12 +69,14 @@ class ManualAddTransactionUseCase(
 
         // Phase 3 Loop: Learn from manually added transactions
         if (transaction.rawText.isNotBlank()) {
-            val tokens = com.cashbuddy.core.prob.Tokenizer.tokenize(transaction.rawText)
+            val tokens = com.cashbuddy.core.prob.Tokenizer
+                .tokenize(transaction.rawText)
             if (tokens.isNotEmpty()) {
                 learnedTokenRepository?.record(isTransaction = true, tokens = tokens)
             }
         } else if (transaction.merchant.isNotBlank()) {
-            val tokens = com.cashbuddy.core.prob.Tokenizer.tokenize(transaction.merchant)
+            val tokens = com.cashbuddy.core.prob.Tokenizer
+                .tokenize(transaction.merchant)
             if (tokens.isNotEmpty()) {
                 learnedTokenRepository?.record(isTransaction = true, tokens = tokens)
             }
@@ -107,7 +116,8 @@ class ConfirmTransactionUseCase(
 
         // Phase 3 Loop: Record tokens into Zero-Map learned_token table (idempotent: only if newly confirmed)
         if (!wasAlreadyConfirmed && tx != null && tx.rawText.isNotBlank()) {
-            val tokens = com.cashbuddy.core.prob.Tokenizer.tokenize(tx.rawText)
+            val tokens = com.cashbuddy.core.prob.Tokenizer
+                .tokenize(tx.rawText)
             if (tokens.isNotEmpty()) {
                 learnedTokenRepository?.record(isTransaction = true, tokens = tokens, rawId = "tx_$id")
             }
@@ -156,7 +166,8 @@ class RejectTransactionUseCase(
         // delete — only loses one training signal, which is harmless and retry-safe.
         repository.deleteById(id)
         if (tx != null && tx.rawText.isNotBlank()) {
-            val tokens = com.cashbuddy.core.prob.Tokenizer.tokenize(tx.rawText)
+            val tokens = com.cashbuddy.core.prob.Tokenizer
+                .tokenize(tx.rawText)
             if (tokens.isNotEmpty()) {
                 learnedTokenRepository?.record(isTransaction = false, tokens = tokens, rawId = "reject_$id")
             }
@@ -191,7 +202,8 @@ class ModifyTransactionUseCase(
 
         // Phase 3 Loop: Record tokens as valid transaction (idempotent: only if not already confirmed)
         if (!wasAlreadyConfirmed && transaction.rawText.isNotBlank()) {
-            val tokens = com.cashbuddy.core.prob.Tokenizer.tokenize(transaction.rawText)
+            val tokens = com.cashbuddy.core.prob.Tokenizer
+                .tokenize(transaction.rawText)
             if (tokens.isNotEmpty()) {
                 learnedTokenRepository?.record(isTransaction = true, tokens = tokens, rawId = "modify_${transaction.id}")
             }
@@ -241,7 +253,8 @@ private suspend fun recordClassificationFeedback(
     try {
         val log = debugLogRepository.getByResultingTxId(txId.toString()) ?: return
         val contributionsJson = log.contributionsJson ?: return
-        for (contribution in com.cashbuddy.core.prob.Contribution.listFromJson(contributionsJson)) {
+        for (contribution in com.cashbuddy.core.prob.Contribution
+            .listFromJson(contributionsJson)) {
             calibrator.observe(contribution.signal, wasCorrect = wasCorrect, wasPositive = true)
         }
     } catch (_: Throwable) {
@@ -252,5 +265,7 @@ private suspend fun recordClassificationFeedback(
 private fun isValidMerchantName(name: String): Boolean {
     // Generic labels ("Unknown Merchant", "UPI Merchant", "Messaging", "bank", …) must never
     // seed a learned merchant rule or a CategoryEngine user rule.
-    return !com.cashbuddy.core.MerchantLabels.isGeneric(name) && name.trim().length >= 2
+    return !com.cashbuddy.core.MerchantLabels
+        .isGeneric(name) &&
+        name.trim().length >= 2
 }

@@ -258,7 +258,10 @@ fun StatsSkeleton(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun GenericListSkeleton(rows: Int = 4, modifier: Modifier = Modifier) {
+fun GenericListSkeleton(
+    rows: Int = 4,
+    modifier: Modifier = Modifier
+) {
     DebouncedSkeletonWrapper(modifier = modifier) {
         Column(
             modifier = Modifier

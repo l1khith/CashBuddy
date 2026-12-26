@@ -12,13 +12,17 @@ import androidx.compose.runtime.staticCompositionLocalOf
  */
 interface FeedbackController {
     fun tap()
+
     fun confirm()
+
     fun reject()
 }
 
 private object NoOpFeedbackController : FeedbackController {
     override fun tap() = Unit
+
     override fun confirm() = Unit
+
     override fun reject() = Unit
 }
 

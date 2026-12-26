@@ -6,7 +6,6 @@ import android.content.Context
 import com.cashbuddy.core.prob.Regexes
 
 object ClipboardMonitor {
-
     /** NPCI RRN / UTR reference numbers are 12 digits; shorter matches are not refs. */
     private const val MIN_UTR_LENGTH = 8
 

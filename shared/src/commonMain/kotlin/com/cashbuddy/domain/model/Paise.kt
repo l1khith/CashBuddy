@@ -8,11 +8,15 @@ import kotlin.math.roundToLong
  * Eliminates IEEE-754 binary floating-point rounding errors across ledgers and budgets.
  */
 @JvmInline
-value class Paise(val value: Long) : Comparable<Paise> {
-
+value class Paise(
+    val value: Long
+) : Comparable<Paise> {
     operator fun plus(other: Paise): Paise = Paise(value + other.value)
+
     operator fun minus(other: Paise): Paise = Paise(value - other.value)
+
     operator fun unaryMinus(): Paise = Paise(-value)
+
     operator fun times(factor: Long): Paise = Paise(value * factor)
 
     /**

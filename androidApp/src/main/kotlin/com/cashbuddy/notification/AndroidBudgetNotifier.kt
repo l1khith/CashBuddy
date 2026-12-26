@@ -24,7 +24,6 @@ import com.cashbuddy.domain.model.AlertState
 class AndroidBudgetNotifier(
     private val context: Context
 ) : BudgetNotifier {
-
     override fun sendAlert(event: AlertEvent) {
         try {
             // POST_NOTIFICATIONS is a runtime permission on API 33+; respect it silently.
@@ -54,7 +53,8 @@ class AndroidBudgetNotifier(
                 else -> "${event.category} Budget Warning"
             }
 
-            val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_BUDGET_ALERTS)
+            val notification = NotificationCompat
+                .Builder(context, NotificationHelper.CHANNEL_BUDGET_ALERTS)
                 .setSmallIcon(android.R.drawable.stat_notify_more)
                 .setContentTitle(title)
                 .setContentText(event.message)

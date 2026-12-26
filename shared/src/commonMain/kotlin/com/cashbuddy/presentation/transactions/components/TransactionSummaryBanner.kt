@@ -42,8 +42,7 @@ fun TransactionSummaryBanner(
                 1.dp,
                 MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
                 RoundedCornerShape(10.dp)
-            )
-            .padding(horizontal = 14.dp, vertical = 8.dp)
+            ).padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

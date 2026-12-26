@@ -137,8 +137,10 @@ object CategoryRegistry {
     val defaultCategories: List<CategoryConfig> = json.decodeFromString(CATEGORIES_JSON)
 
     private val nameToConfig: Map<String, CategoryConfig> = defaultCategories.associateBy { it.name.lowercase() }
-    private val dynamicCategories = com.cashbuddy.core.prob.ConcurrentHashMap<String, CategoryConfig>()
-    private val colorCache: MutableMap<String, Color> = com.cashbuddy.core.prob.ConcurrentHashMap()
+    private val dynamicCategories = com.cashbuddy.core.prob
+        .ConcurrentHashMap<String, CategoryConfig>()
+    private val colorCache: MutableMap<String, Color> = com.cashbuddy.core.prob
+        .ConcurrentHashMap()
 
     fun registerCategories(categories: List<Category>) {
         colorCache.clear()
@@ -156,7 +158,10 @@ object CategoryRegistry {
         }
     }
 
-    fun parseHexColor(hex: String?, fallback: Color = Color(0xFF9CA3AF)): Color {
+    fun parseHexColor(
+        hex: String?,
+        fallback: Color = Color(0xFF9CA3AF)
+    ): Color {
         if (hex.isNullOrBlank()) return fallback
         val clean = hex.removePrefix("#")
         return try {

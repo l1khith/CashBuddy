@@ -24,8 +24,8 @@ import org.koin.core.component.inject
 class BudgetAlertWorker(
     appContext: Context,
     workerParams: WorkerParameters
-) : CoroutineWorker(appContext, workerParams), KoinComponent {
-
+) : CoroutineWorker(appContext, workerParams),
+    KoinComponent {
     private val budgetAlertScheduler: BudgetAlertScheduler by inject()
     private val settingsRepository: SettingsRepository by inject()
 

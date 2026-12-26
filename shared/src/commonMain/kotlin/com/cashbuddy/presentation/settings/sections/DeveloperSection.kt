@@ -29,13 +29,13 @@ import androidx.compose.ui.unit.dp
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.ic_bug_report
 import cashbuddy.shared.generated.resources.ic_visibility
-import cashbuddy.shared.generated.resources.settings_section_dev
-import cashbuddy.shared.generated.resources.settings_debug_viewer_title
 import cashbuddy.shared.generated.resources.settings_debug_active_status
-import cashbuddy.shared.generated.resources.settings_debug_disabled_status
 import cashbuddy.shared.generated.resources.settings_debug_desc
-import cashbuddy.shared.generated.resources.settings_open_log_viewer_btn
+import cashbuddy.shared.generated.resources.settings_debug_disabled_status
 import cashbuddy.shared.generated.resources.settings_debug_toggle_hint
+import cashbuddy.shared.generated.resources.settings_debug_viewer_title
+import cashbuddy.shared.generated.resources.settings_open_log_viewer_btn
+import cashbuddy.shared.generated.resources.settings_section_dev
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.PrimaryIndigo
@@ -87,8 +87,11 @@ fun DeveloperSection(
                                 .size(42.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
-                                    if (isDebugLogEnabled) PrimaryIndigo.copy(alpha = 0.15f)
-                                    else MaterialTheme.colorScheme.surfaceVariant
+                                    if (isDebugLogEnabled) {
+                                        PrimaryIndigo.copy(alpha = 0.15f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    }
                                 ),
                             contentAlignment = Alignment.Center
                         ) {

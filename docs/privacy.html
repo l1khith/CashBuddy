@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Offline &amp; No SMS | CashBuddy</title>
+  <meta name="description" content="How CashBuddy keeps your UPI and bank data 100% offline: zero internet permission, zero SMS access, AES-256 SQLCipher, and no telemetry.">
+  <meta name="author" content="Likhith">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#08090A">
+  <link rel="canonical" href="https://l1khith.github.io/CashBuddy/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CashBuddy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://l1khith.github.io/CashBuddy/privacy.html">
+  <meta property="og:title" content="Privacy Policy — Offline &amp; No SMS | CashBuddy">
+  <meta property="og:description" content="How CashBuddy keeps your UPI and bank data 100% offline: zero internet permission, zero SMS access, AES-256 SQLCipher, and no telemetry.">
+  <meta property="og:image" content="https://l1khith.github.io/CashBuddy/assets/og-banner.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="CashBuddy — offline UPI and bank expense tracker for Android, with ASCII money motif">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy Policy — Offline &amp; No SMS | CashBuddy">
+  <meta name="twitter:description" content="How CashBuddy keeps your UPI and bank data 100% offline: zero internet permission, zero SMS access, AES-256 SQLCipher, and no telemetry.">
+  <meta name="twitter:image" content="https://l1khith.github.io/CashBuddy/assets/og-banner.png">
+  <meta name="twitter:image:alt" content="CashBuddy — offline UPI and bank expense tracker for Android, with ASCII money motif">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy Policy — CashBuddy",
+    "description": "How CashBuddy keeps your UPI and bank data 100% offline: zero internet permission, zero SMS access, AES-256 SQLCipher, and no telemetry.",
+    "url": "https://l1khith.github.io/CashBuddy/privacy.html",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "CashBuddy",
+      "url": "https://l1khith.github.io/CashBuddy/"
+    },
+    "about": {
+      "@type": "SoftwareApplication",
+      "name": "CashBuddy",
+      "operatingSystem": "Android",
+      "applicationCategory": "FinanceApplication"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Likhith",
+      "email": "likid2d21@gmail.com"
+    },
+    "dateModified": "2026-12-23"
+  }
+  </script>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="seo-page.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container">
+    <a href="./" class="nav-brand"><img src="assets/logo.svg" alt="CashBuddy" width="28" height="28"><span>CashBuddy</span></a>
+    <nav class="nav-links">
+      <a href="./">Home</a>
+      <a href="track-upi-without-sms-permission.html">No SMS Guide</a>
+      <a href="offline-alternative-to-cloud-expense-trackers.html">Offline Alternative</a>
+      <a href="privacy.html" aria-current="page">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <a href="https://play.google.com/store/apps/details?id=com.cashbuddy" class="btn-primary" target="_blank" rel="noopener">Get on Google Play</a>
+  </div>
+</header>
+
+<main class="article">
+  <div class="container">
+    <div class="overline">LEGAL &bull; PRIVACY POLICY</div>
+    <h1>Privacy Policy</h1>
+    <p class="legal-meta">CashBuddy is a 100% offline Android bookkeeping utility. This page contains the full Privacy Policy and Prominent Disclosures extracted verbatim from the combined policy. See also the <a href="terms.html">Terms of Service</a>.</p>
+
+    <div class="prose legal-prose">
+      <h2>1. Introduction</h2>
+      <p>
+        Welcome to CashBuddy ("we", "our", "us"). This document outlines our legally binding Privacy Policy and Terms of Service. By downloading, installing, accessing, or using CashBuddy ("the App"), you agree without modification to the terms, practices, and disclosures detailed herein. If you do not agree with any provision of these terms, you must not use or install the App.
+      </p>
+
+      <h2>2. Privacy Policy &amp; Prominent Disclosures</h2>
+      <h3>2.1 Local Processing Model</h3>
+      <p>
+        CashBuddy operates under a strict <strong>100% Offline, Zero-Server Architecture</strong>. All financial records, parsing operations, machine learning models, and configurations reside exclusively on your physical device:
+      </p>
+      <ul>
+        <li><strong>Local Encrypted Data:</strong> Transaction ledgers (amounts, merchants, timestamps, categories), custom category taxonomies, budget limits, and Naive Bayes token frequency models are stored locally inside a 256-bit AES SQLCipher encrypted database. Master encryption keys are protected using the Android Keystore.</li>
+        <li><strong>Ephemeral In-Memory Notification Ingestion:</strong> When granted notification permission (<code>BIND_NOTIFICATION_LISTENER_SERVICE</code>), CashBuddy inspects incoming banking and payment alerts solely in volatile system memory (RAM). Non-financial notifications, personal messages, one-time passwords (OTPs), and promotional alerts are discarded immediately without being written to persistent storage or disk.</li>
+        <li><strong>Instant On-Device Screenshot Processing:</strong> Shared payment screenshots are processed entirely on-device using local text recognition. The temporary image cache is deleted and unlinked immediately after text extraction.</li>
+        <li><strong>Zero Data Transmission:</strong> The application does not declare or request the <code>android.permission.INTERNET</code> or <code>android.permission.ACCESS_NETWORK_STATE</code> permissions. No data physically leaves your device; there are zero network sockets, telemetry streams, or external servers.</li>
+      </ul>
+
+      <h3>2.2 Permissions Table &amp; Prominent Disclosures</h3>
+      <p>
+        The App requests only permissions strictly required for local, on-device functionality. In accordance with Google Play Developer Policies, we provide the following prominent disclosures:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 36%;">Permission Key</th>
+            <th>Operational Purpose &amp; Prominent Disclosure</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>BIND_NOTIFICATION_LISTENER_SERVICE</code></td>
+            <td><strong>Prominent Disclosure:</strong> Used exclusively to read incoming banking and UPI payment notifications locally in device RAM to automate expense logging without manual data entry. Notification data never leaves the device and is never written to remote storage.</td>
+          </tr>
+          <tr>
+            <td><code>USE_BIOMETRIC</code></td>
+            <td>Enforces optional hardware-backed fingerprint or facial recognition (<code>BIOMETRIC_STRONG</code>) on app launch and upon returning from a 5-minute background inactivity interval.</td>
+          </tr>
+          <tr>
+            <td><code>POST_NOTIFICATIONS</code></td>
+            <td>Emits local device notifications when transactions require manual verification in the Review Inbox (confidence &lt; 0.85 or amount &ge; &#8377;10,000) or when spending approaches a configured budget threshold.</td>
+          </tr>
+          <tr>
+            <td><code>VIBRATE</code></td>
+            <td>Provides tactile haptic feedback during in-app confirmations, category selections, and transaction reviews.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>2.3 Zero Advertising, Analytics &amp; Third-Party SDKs</h3>
+      <p>
+        CashBuddy contains <strong>zero advertising SDKs</strong>, <strong>zero cloud telemetry or analytics libraries</strong>, and <strong>zero remote crash logging services</strong>. Any transitive background tracking or network helpers bundled with third-party libraries are explicitly stripped during compilation via Android Manifest merger removal rules.
+      </p>
+
+      <h3>2.4 User Sovereignty: Data Retention, Export &amp; Deletion</h3>
+      <p>
+        Your financial data is completely under your custody. You can export your full transaction history at any time to standard RFC-4180 CSV format via Android's Storage Access Framework (SAF). Furthermore, you can permanently erase all recorded transactions and reset machine learning models directly within the application via <strong>Settings &rarr; Delete All Transactions</strong> and <strong>Settings &rarr; Reset Training Data</strong>. Uninstalling the App permanently deletes all local database records and hardware-bound encryption keys.
+      </p>
+
+      <h2>5. Contact Information</h2>
+      <p>
+        For inquiries, regulatory questions, or feedback regarding this Privacy Policy or Terms of Service:
+      </p>
+      <p>
+        <strong>Developer:</strong> Likhith<br>
+        <strong>Email:</strong> <a href="mailto:likid2d21@gmail.com">likid2d21@gmail.com</a><br>
+        <strong>Source Code:</strong> <a href="https://github.com/l1khith/CashBuddy" target="_blank" rel="noopener">https://github.com/l1khith/CashBuddy</a><br>
+        <strong>Documentation:</strong> <a href="https://l1khith.github.io/CashBuddy" target="_blank" rel="noopener">https://l1khith.github.io/CashBuddy</a>
+      </p>
+      <p class="legal-updated">
+        Last Updated: December 23, 2026 &bull; Strict Local-Only Execution Architecture
+      </p>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-row">
+    <span>&copy; 2026 CashBuddy &bull; 100% Offline Expense Tracker</span>
+    <div class="footer-links">
+      <a href="./">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="mailto:likid2d21@gmail.com">Contact Developer</a>
+    </div>
+  </div>
+</footer>
+<script src="assets/smooth-scroll.js" defer></script>
+</body>
+</html>

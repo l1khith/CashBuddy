@@ -22,10 +22,13 @@ class AndroidAnomalyNotifier(
     private val context: Context,
     private val settingsRepository: SettingsRepository
 ) : AnomalyNotifier {
-
     private val scope = CoroutineScope(Dispatchers.IO)
 
-    override fun sendAnomalyAlert(transactionId: Long, amount: Double, merchant: String) {
+    override fun sendAnomalyAlert(
+        transactionId: Long,
+        amount: Double,
+        merchant: String
+    ) {
         scope.launch {
             try {
                 val smartEnabled = settingsRepository.getSmartNotificationsEnabled().firstOrNull() ?: true
@@ -66,15 +69,18 @@ class AndroidAnomalyNotifier(
                     String.format(Locale.US, "%.2f", amount)
                 }
 
-                val itsMineAction = NotificationCompat.Action.Builder(0, "It's mine", itsMinePendingIntent)
+                val itsMineAction = NotificationCompat.Action
+                    .Builder(0, "It's mine", itsMinePendingIntent)
                     .setAuthenticationRequired(true)
                     .build()
 
-                val reviewAction = NotificationCompat.Action.Builder(0, "Review", reviewPendingIntent)
+                val reviewAction = NotificationCompat.Action
+                    .Builder(0, "Review", reviewPendingIntent)
                     .setAuthenticationRequired(true)
                     .build()
 
-                val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_ANOMALY_ALERTS)
+                val notification = NotificationCompat
+                    .Builder(context, NotificationHelper.CHANNEL_ANOMALY_ALERTS)
                     .setSmallIcon(android.R.drawable.stat_notify_more)
                     .setContentTitle("Unusual Transaction")
                     .setContentText("₹$formattedAmount at $merchant is higher than usual.")

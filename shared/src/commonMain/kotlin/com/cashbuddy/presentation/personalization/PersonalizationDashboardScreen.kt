@@ -1,6 +1,5 @@
 package com.cashbuddy.presentation.personalization
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,15 +21,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.TableRows
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.ic_delete_forever
-import cashbuddy.shared.generated.resources.ic_edit
-import cashbuddy.shared.generated.resources.ic_file_download
-import cashbuddy.shared.generated.resources.ic_info
-import cashbuddy.shared.generated.resources.ic_refresh
-import cashbuddy.shared.generated.resources.*
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -60,8 +50,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cashbuddy.shared.generated.resources.*
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.ic_delete_forever
+import cashbuddy.shared.generated.resources.ic_edit
+import cashbuddy.shared.generated.resources.ic_file_download
+import cashbuddy.shared.generated.resources.ic_info
+import cashbuddy.shared.generated.resources.ic_refresh
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
@@ -70,6 +66,8 @@ import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.WarningAmber
 import kotlinx.coroutines.flow.collectLatest
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -165,8 +163,7 @@ fun PersonalizationDashboardScreen(
                                         .background(
                                             (if (state.accuracyRate != null) AccentEmerald else PrimaryIndigo).copy(alpha = 0.15f),
                                             shape = RadiusMedium
-                                        )
-                                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                                        ).padding(horizontal = 10.dp, vertical = 5.dp)
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(

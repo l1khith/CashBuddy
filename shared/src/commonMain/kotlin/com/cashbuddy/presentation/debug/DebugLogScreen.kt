@@ -25,8 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -36,13 +36,6 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FiberManualRecord
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.ic_bug_report
-import cashbuddy.shared.generated.resources.ic_delete_forever
-import cashbuddy.shared.generated.resources.ic_file_download
-import cashbuddy.shared.generated.resources.ic_refresh
-import cashbuddy.shared.generated.resources.ic_search
-import org.jetbrains.compose.resources.painterResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -66,7 +59,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -86,6 +78,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.ic_bug_report
+import cashbuddy.shared.generated.resources.ic_delete_forever
+import cashbuddy.shared.generated.resources.ic_file_download
+import cashbuddy.shared.generated.resources.ic_refresh
+import cashbuddy.shared.generated.resources.ic_search
 import com.cashbuddy.core.prob.Contribution
 import com.cashbuddy.core.prob.Evidence
 import com.cashbuddy.core.prob.FieldConfidences
@@ -94,12 +92,11 @@ import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.ExpenseCrimson
 import com.cashbuddy.presentation.theme.PrimaryIndigo
-import com.cashbuddy.presentation.theme.TealMintSecondary
-import com.cashbuddy.presentation.theme.TrustBluePrimary
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,6 +107,7 @@ fun DebugLogScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+
     @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
     val listState = rememberLazyListState()
@@ -118,7 +116,9 @@ fun DebugLogScreen(
     val shouldLoadMore by remember {
         derivedStateOf {
             val totalItems = state.entries.size
-            val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val lastVisibleItem = listState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index ?: 0
             totalItems > 0 && lastVisibleItem >= totalItems - 5
         }
     }
@@ -588,17 +588,29 @@ private fun DebugLogRowCard(
                     // Pre-parse JSON metadata safely outside composable calls
                     val evidence = remember(entry.evidenceJson) {
                         entry.evidenceJson?.let {
-                            try { Evidence.fromJson(it) } catch (_: Throwable) { null }
+                            try {
+                                Evidence.fromJson(it)
+                            } catch (_: Throwable) {
+                                null
+                            }
                         }
                     }
                     val contributions = remember(entry.contributionsJson) {
                         entry.contributionsJson?.let {
-                            try { Contribution.listFromJson(it) } catch (_: Throwable) { emptyList() }
+                            try {
+                                Contribution.listFromJson(it)
+                            } catch (_: Throwable) {
+                                emptyList()
+                            }
                         }
                     } ?: emptyList()
                     val fieldConfidences = remember(entry.fieldConfidencesJson) {
                         entry.fieldConfidencesJson?.let {
-                            try { FieldConfidences.fromJson(it) } catch (_: Throwable) { null }
+                            try {
+                                FieldConfidences.fromJson(it)
+                            } catch (_: Throwable) {
+                                null
+                            }
                         }
                     }
 
@@ -722,7 +734,10 @@ private fun DebugLogRowCard(
 }
 
 @Composable
-private fun EvidenceChip(label: String, present: Boolean) {
+private fun EvidenceChip(
+    label: String,
+    present: Boolean
+) {
     val bgColor = if (present) AccentEmerald.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
     val textColor = if (present) AccentEmerald else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
 
@@ -751,7 +766,10 @@ private fun EvidenceChip(label: String, present: Boolean) {
 }
 
 @Composable
-private fun ConfidenceBar(label: String, confidence: Double) {
+private fun ConfidenceBar(
+    label: String,
+    confidence: Double
+) {
     val confPercent = (confidence * 100).toInt()
     Row(
         modifier = Modifier
