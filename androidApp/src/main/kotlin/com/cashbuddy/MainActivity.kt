@@ -33,7 +33,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
@@ -191,7 +194,9 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                     AuthState.AUTHENTICATED -> {
+                        @OptIn(ExperimentalComposeUiApi::class)
                         CashBuddyApp(
+                            modifier = Modifier.semantics { testTagsAsResourceId = true },
                             initialRoute = currentNavigationRoute,
                             onRouteConsumed = { currentNavigationRoute = null },
                             clipboardUtr = pendingClipboardUtr,

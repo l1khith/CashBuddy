@@ -28,11 +28,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -81,7 +78,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("SpellCheckingInspection")
 @Composable
 fun CashBuddyApp(
@@ -123,8 +120,8 @@ fun CashBuddyApp(
         else -> ""
     }
 
-    LaunchedEffect(initialRoute) {
-        if (!initialRoute.isNullOrBlank()) {
+    LaunchedEffect(initialRoute, currentDestination) {
+        if (!initialRoute.isNullOrBlank() && currentDestination != null) {
             val target = when (initialRoute.trim().lowercase()) {
                 "add", "add_transaction" -> ScreenRoute.AddTransaction()
                 "review", "review_inbox", "screenshot", "processing_screenshot" -> ScreenRoute.ReviewInbox
@@ -134,11 +131,13 @@ fun CashBuddyApp(
                 "budget", "budgets" -> ScreenRoute.Budgets
                 else -> null
             }
-            onRouteConsumed()
-            if (target != null) {
+            if (target != null && runCatching { navController.graph }.isSuccess) {
+                onRouteConsumed()
                 navController.navigate(target) {
                     launchSingleTop = true
                 }
+            } else if (target == null) {
+                onRouteConsumed()
             }
         }
     }
@@ -163,7 +162,7 @@ fun CashBuddyApp(
 
     val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
-    Box(modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
+    Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
