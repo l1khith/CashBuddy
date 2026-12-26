@@ -1,10 +1,13 @@
 package com.cashbuddy
 
+import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionStatus
@@ -16,12 +19,14 @@ import com.cashbuddy.domain.usecase.ExportDataUseCase
 import com.cashbuddy.presentation.testing.TestTags
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import leakcanary.DetectLeaksAfterTestSuccess
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -33,8 +38,24 @@ import org.koin.core.component.get
  */
 @RunWith(AndroidJUnit4::class)
 class ScaleAndPaginationTest : KoinComponent {
+    private val activityRule = ActivityScenarioRule<MainActivity>(
+        Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
+            .putExtra("skip_permission_prompts", true)
+    )
+
+    val composeTestRule = AndroidComposeTestRule(
+        activityRule = activityRule,
+        activityProvider = { rule ->
+            var activity: MainActivity? = null
+            rule.scenario.onActivity { activity = it }
+            activity ?: error("MainActivity was not available")
+        }
+    )
+
     @get:Rule
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    val ruleChain: RuleChain = RuleChain
+        .outerRule(DetectLeaksAfterTestSuccess())
+        .around(composeTestRule)
 
     private lateinit var txRepo: TransactionRepository
     private lateinit var accountRepo: AccountRepository

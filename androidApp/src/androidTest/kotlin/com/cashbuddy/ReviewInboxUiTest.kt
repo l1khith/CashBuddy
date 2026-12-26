@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,6 +19,7 @@ import com.cashbuddy.presentation.testing.TestTags
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
+import leakcanary.DetectLeaksAfterTestSuccess
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -34,6 +36,9 @@ import org.koin.core.component.get
  */
 @RunWith(AndroidJUnit4::class)
 class ReviewInboxUiTest : KoinComponent {
+    @get:Rule
+    val detectLeaksRule = DetectLeaksAfterTestSuccess()
+
     @get:Rule
     val composeTestRule = createEmptyComposeRule()
 
@@ -116,6 +121,7 @@ class ReviewInboxUiTest : KoinComponent {
             ApplicationProvider.getApplicationContext(),
             MainActivity::class.java
         ).putExtra("EXTRA_NAVIGATE_TO", "review_inbox")
+            .putExtra("skip_permission_prompts", true)
 
         ActivityScenario.launch<MainActivity>(intent).use {
             composeTestRule.waitUntil(timeoutMillis = 5000) {
@@ -130,6 +136,7 @@ class ReviewInboxUiTest : KoinComponent {
             // Confirm one pending transaction
             composeTestRule
                 .onNodeWithTag(TestTags.reviewCardConfirm(confirmTxId))
+                .performScrollTo()
                 .assertIsDisplayed()
                 .performClick()
             composeTestRule.waitForIdle()
@@ -137,13 +144,22 @@ class ReviewInboxUiTest : KoinComponent {
             // Reject the other pending transaction
             composeTestRule
                 .onNodeWithTag(TestTags.reviewCardReject(rejectTxId))
+                .performScrollTo()
                 .assertIsDisplayed()
                 .performClick()
             composeTestRule.waitForIdle()
 
             runBlocking {
-                val confirmed = txRepo.getById(confirmTxId).firstOrNull()
-                val rejected = txRepo.getById(rejectTxId).firstOrNull()
+                val deadline = System.currentTimeMillis() + 5_000L
+                var confirmed = txRepo.getById(confirmTxId).firstOrNull()
+                var rejected = txRepo.getById(rejectTxId).firstOrNull()
+                while (System.currentTimeMillis() < deadline &&
+                    (confirmed?.status != TransactionStatus.CONFIRMED || rejected != null)
+                ) {
+                    kotlinx.coroutines.delay(100L)
+                    confirmed = txRepo.getById(confirmTxId).firstOrNull()
+                    rejected = txRepo.getById(rejectTxId).firstOrNull()
+                }
                 assertEquals(TransactionStatus.CONFIRMED, confirmed?.status)
                 assertNull("Rejected transaction should be deleted", rejected)
             }

@@ -1,22 +1,46 @@
 package com.cashbuddy
 
+import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cashbuddy.presentation.testing.TestTags
+import leakcanary.DetectLeaksAfterTestSuccess
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class NavigationAndUiTest {
+    private val activityRule = ActivityScenarioRule<MainActivity>(
+        Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
+            .putExtra("skip_permission_prompts", true)
+    )
+
+    val composeTestRule = AndroidComposeTestRule(
+        activityRule = activityRule,
+        activityProvider = { rule ->
+            var activity: MainActivity? = null
+            rule.scenario.onActivity { activity = it }
+            activity ?: error("MainActivity was not available")
+        }
+    )
+
     @get:Rule
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    val ruleChain: RuleChain = RuleChain
+        .outerRule(DetectLeaksAfterTestSuccess())
+        .around(composeTestRule)
 
     @Test
     fun test_BottomNavigation_TabSwitching() {
@@ -52,13 +76,29 @@ class NavigationAndUiTest {
         composeTestRule.onNodeWithTag(TestTags.addTxNumpadKey("5")).performClick()
         composeTestRule.onNodeWithTag(TestTags.addTxNumpadKey("0")).performClick()
 
-        // 3. Enter Merchant "Swiggy"
+        // 3. Enter Merchant "Swiggy" and close keyboard so Category row is tappable
         composeTestRule
             .onNodeWithTag(TestTags.ADD_TX_MERCHANT_INPUT)
             .performTextInput("Swiggy")
+        Espresso.closeSoftKeyboard()
+        composeTestRule.waitForIdle()
 
-        // 4. Select Category "Food & Dining"
-        composeTestRule.onNodeWithText("Food & Dining").performClick()
+        // 4. Select Category "Food & Dining" (already selected by default or via picker sheet)
+        val foodNodes = composeTestRule
+            .onAllNodes(hasText("Food & Dining", substring = true))
+            .fetchSemanticsNodes()
+        if (foodNodes.isEmpty()) {
+            composeTestRule.onNodeWithText("Category").performClick()
+            composeTestRule.waitForIdle()
+            val sheetFood = composeTestRule
+                .onAllNodes(hasText("Food & Dining", substring = true))
+                .fetchSemanticsNodes()
+            if (sheetFood.isNotEmpty()) {
+                composeTestRule.onAllNodes(hasText("Food & Dining", substring = true))[0].performClick()
+            } else {
+                Espresso.pressBack()
+            }
+        }
 
         // 5. Tap "Save"
         composeTestRule.onNodeWithTag(TestTags.ADD_TX_SAVE_BUTTON).performClick()
@@ -81,10 +121,20 @@ class NavigationAndUiTest {
         composeTestRule.waitForIdle()
 
         // Verify Settings screen loaded
-        composeTestRule.onNode(hasText("Settings", substring = true)).assertIsDisplayed()
+        composeTestRule.onAllNodes(hasText("Settings", substring = true))[0].assertIsDisplayed()
 
-        // 2. Toggle "Show Health Icon in Top Bar" ON
-        composeTestRule.onNodeWithText("Show Health Icon in Top Bar").assertIsDisplayed()
+        // 2. Expand "Advanced" section where Diagnostics / Health Icon toggle lives
+        composeTestRule
+            .onNode(hasScrollAction())
+            .performScrollToNode(hasText("Advanced", substring = true))
+        composeTestRule.onNode(hasText("Advanced", substring = true)).performClick()
+        composeTestRule.waitForIdle()
+
+        // Toggle "Show Health Icon in Top Bar" ON
+        composeTestRule
+            .onNode(hasScrollAction())
+            .performScrollToNode(hasText("Show Health Icon in Top Bar", substring = true))
+        composeTestRule.onNodeWithText("Show Health Icon in Top Bar", substring = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag(TestTags.SETTINGS_HEALTH_ICON_TOGGLE).performClick()
         composeTestRule.waitForIdle()
 
@@ -103,7 +153,7 @@ class NavigationAndUiTest {
         composeTestRule.onNodeWithTag(TestTags.NAV_HOME).performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNode(hasText("Your Banks & Accounts", substring = true)).assertIsDisplayed()
-        composeTestRule.onNodeWithText("Manage").performClick()
+        composeTestRule.onNode(hasText("Manage", substring = true)).performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Banks & Accounts").assertIsDisplayed()

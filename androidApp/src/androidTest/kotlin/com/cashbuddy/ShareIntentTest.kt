@@ -34,10 +34,19 @@ class ShareIntentTest : KoinComponent {
     private lateinit var transactionRepository: TransactionRepository
 
     @Before
-    fun setup() {
-        context = ApplicationProvider.getApplicationContext()
-        transactionRepository = get()
-    }
+    fun setup(): Unit =
+        runBlocking {
+            context = ApplicationProvider.getApplicationContext()
+            transactionRepository = get()
+            val now = System.currentTimeMillis()
+            get<com.cashbuddy.domain.repository.CategoryRepository>().seedDefaults(now)
+            get<com.cashbuddy.domain.repository.AccountRepository>().seedDefaults(now)
+            // Remove stale test rows left by earlier uncleaned runs (same ₹350 / 5-min dedup window)
+            val stale = transactionRepository.getAll().firstOrNull().orEmpty().filter {
+                it.amount == 350.0 && (it.merchant == "Screenshot" || it.rawText.contains("Starbucks", ignoreCase = true))
+            }
+            stale.forEach { transactionRepository.deleteById(it.id) }
+        }
 
     @Test
     fun test_ShareTextIntent_IsParsed(): Unit =
@@ -77,11 +86,12 @@ class ShareIntentTest : KoinComponent {
     @Test
     fun test_ShareImageIntent_IsHandled(): Unit =
         runBlocking {
-            // 1. Mock the OCR Engine to return a structured transaction string
+            // 1. Mock the OCR Engine to return a structured transaction string (unique UTR for idempotency on real devices)
+            val uniqueRef = (System.currentTimeMillis() % 1_000_000_0000L).toString().padStart(10, '0')
             val mockOcr = mockk<OcrEngine>(relaxed = true)
             every { mockOcr.isAvailable } returns true
             coEvery { mockOcr.recognizeText(any()) } returns OcrResult(
-                text = "Paid ₹350 to Starbucks. UPI Ref: 9876543210",
+                text = "Paid to Starbucks\nAmount: ₹350\nUPI Ref: $uniqueRef",
                 success = true
             )
 
@@ -106,10 +116,17 @@ class ShareIntentTest : KoinComponent {
             assertTrue("Screenshot handler should create at least one transaction from OCR", createdIds.isNotEmpty())
 
             val txId = createdIds.first()
-            val createdTx = transactionRepository.getById(txId).firstOrNull()
-            assertNotNull("Created transaction must exist in the database", createdTx)
-            assertEquals("Parsed amount must match mocked OCR output", 350.0, createdTx!!.amount, 0.01)
-            assertTrue("Merchant must match Starbucks from OCR output", createdTx.merchant.contains("Starbucks", ignoreCase = true))
+            try {
+                val createdTx = transactionRepository.getById(txId).firstOrNull()
+                assertNotNull("Created transaction must exist in the database", createdTx)
+                assertEquals("Parsed amount must match mocked OCR output", 350.0, createdTx!!.amount, 0.01)
+                assertTrue(
+                    "Merchant must match Starbucks from OCR output, got '${createdTx.merchant}', sourceApp='${createdTx.sourceApp}', rawText='${createdTx.rawText}'",
+                    createdTx.merchant.contains("Starbucks", ignoreCase = true)
+                )
+            } finally {
+                transactionRepository.deleteById(txId)
+            }
 
             // Also test the ActivityScenario launch lifecycle with ACTION_SEND image/*
             val imageIntent = Intent(context, MainActivity::class.java).apply {

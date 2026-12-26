@@ -105,14 +105,17 @@ class DatabaseIntegrationTest : KoinComponent {
         runBlocking {
             val extractor = TokenEvidenceExtractor(learnedTokenRepository)
 
-            // 1. Insert token "zomato" with 5 non-transaction observations
+            // 1. Insert token "zomato" with 5 non-transaction observations (delta-safe for non-empty DBs)
+            val beforeCount = learnedTokenRepository
+                .getTokenStats(setOf("zomato"))["zomato"]
+                ?.nonTransactionCount ?: 0
             repeat(5) {
                 learnedTokenRepository.record(isTransaction = false, tokens = setOf("zomato"))
             }
 
             val stats = learnedTokenRepository.getTokenStats(setOf("zomato"))
             assertTrue("Token stats for zomato not found", stats.containsKey("zomato"))
-            assertEquals(5, stats["zomato"]!!.nonTransactionCount)
+            assertEquals(beforeCount + 5, stats["zomato"]!!.nonTransactionCount)
 
             // 2. Call TokenEvidenceExtractor and CategoryEngine to evaluate message with "zomato"
             val message = "Great food discounts on zomato today"
