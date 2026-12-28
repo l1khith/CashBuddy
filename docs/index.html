@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-<!DOCTYPE html>
-<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +9,7 @@
   <meta name="author" content="Likhith">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#08090A">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="canonical" href="https://l1khith.github.io/CashBuddy/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CashBuddy">
@@ -68,6 +67,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <style>
 /* ── Design Tokens ── */
 :root {
@@ -80,7 +80,7 @@
   --border-hover: rgba(255, 255, 255, 0.14);
   --text-primary: #F7F8F8;
   --text-secondary: #8A8F98;
-  --text-tertiary: #62666D;
+  --text-tertiary: #7E848E;
   --brand-accent: #5E6AD2;
   --brand-hover: #6E7BE2;
 }
@@ -130,6 +130,7 @@ img {
 }
 
 /* ── Navigation ── */
+@view-transition { navigation: auto; }
 .nav {
   position: sticky;
   top: 0;
@@ -137,6 +138,12 @@ img {
   height: 56px;
   background: rgba(8, 9, 10, 0.96);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  view-transition-name: site-nav;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nav > .container {
@@ -184,7 +191,8 @@ img {
   transition: color 150ms ease;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.is-active {
   color: #F7F8F8;
 }
 
@@ -202,12 +210,26 @@ img {
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: opacity 150ms ease, background-color 150ms ease;
+  transition: opacity 150ms ease, background-color 150ms ease, transform 150ms ease-out;
   box-shadow: none;
 }
 
 .btn-primary:hover {
   opacity: 0.88;
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-ghost:active {
+  transform: scale(0.98);
+  transition-duration: 90ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #7B85E6;
+  outline-offset: 2px;
 }
 
 .btn-brand,
@@ -236,7 +258,7 @@ img {
   border: 1px solid rgba(255, 255, 255, 0.1);
   cursor: pointer;
   text-decoration: none;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition: color 150ms ease, border-color 150ms ease, transform 150ms ease-out;
 }
 
 .btn-ghost:hover,
@@ -274,7 +296,7 @@ img {
 
 /* ── Typography Helpers ── */
 .text-muted {
-  color: #62666D;
+  color: #7E848E;
 }
 
 .overline {
@@ -283,7 +305,7 @@ img {
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #62666D;
+  color: #7E848E;
   margin-bottom: 12px;
 }
 
@@ -318,7 +340,7 @@ img {
 }
 
 .hero h1 .text-muted {
-  color: #62666D;
+  color: #7E848E;
   font-weight: 500;
 }
 
@@ -359,7 +381,7 @@ img {
 }
 
 .section-header h2 .text-muted {
-  color: #62666D;
+  color: #7E848E;
   font-weight: 500;
 }
 
@@ -415,7 +437,7 @@ img {
 .pillar-num {
   font-family: "SF Mono", ui-monospace, Consolas, monospace;
   font-size: 0.8125rem;
-  color: #62666D;
+  color: #7E848E;
   margin-bottom: 16px;
   display: block;
 }
@@ -484,7 +506,7 @@ img {
 .tech-row span + span::before {
   content: "·";
   margin-right: 24px;
-  color: #62666D;
+  color: #7E848E;
 }
 
 /* ── Legal & Policy ── */
@@ -518,7 +540,7 @@ img {
 }
 
 .legal h2 .text-muted {
-  color: #62666D;
+  color: #7E848E;
   font-weight: 500;
 }
 
@@ -569,7 +591,7 @@ img {
 }
 
 .legal a:hover {
-  color: #5E6AD2;
+  color: #7B85E6;
 }
 
 .legal table {
@@ -629,7 +651,24 @@ img {
   gap: 32px;
 }
 
-.footer-col h4 {
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 1000;
+  background: #F7F8F8;
+  color: #08090A;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.skip-link:focus-visible {
+  left: 16px;
+}
+
+.footer-col .footer-heading {
   font-size: 0.8125rem;
   font-weight: 500;
   text-transform: uppercase;
@@ -665,7 +704,7 @@ img {
   margin-top: 48px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 0.8125rem;
-  color: #62666D;
+  color: #7E848E;
 }
 
 /* ── Responsive Queries ── */
@@ -866,15 +905,169 @@ img {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   font-size: 0.75rem;
   line-height: 1.2;
-  color: #62666D;
+  color: #7E848E;
   white-space: pre;
 }
 @keyframes ascii-move-left {
   from { transform: translateX(0); }
   to { transform: translateX(calc(-100% / 6)); }
 }
+/* ── Screenshot Lightbox, Copy Button & Scroll Reveals ── */
+.shot-trigger {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: zoom-in;
+  border-radius: 12px;
+  display: block;
+}
+.shot-trigger img {
+  transition: border-color 150ms ease;
+}
+.shot-trigger:hover img {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.shot-dialog {
+  margin: auto;
+  padding: 20px;
+  background: #0E1011;
+  color: #F7F8F8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  max-width: min(92vw, 480px);
+  width: fit-content;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1), overlay 200ms allow-discrete, display 200ms allow-discrete;
+}
+.shot-dialog[open] {
+  opacity: 1;
+  transform: scale(1);
+}
+@starting-style {
+  .shot-dialog[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.shot-dialog::backdrop {
+  background: rgba(8, 9, 10, 0.84);
+}
+.shot-dialog-img {
+  max-height: 72vh;
+  width: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #141516;
+}
+.shot-dialog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.shot-dialog-caption {
+  font-size: 0.875rem;
+  color: #8A8F98;
+}
+.shot-dialog-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shot-icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #141516;
+  color: #F7F8F8;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.shot-icon-btn:hover {
+  background: #191A1B;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.copy-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: 2px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #7E848E;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: color 150ms ease, background-color 150ms ease, transform 100ms ease;
+}
+.copy-icon-btn:hover {
+  color: #F7F8F8;
+  background: rgba(255, 255, 255, 0.08);
+}
+.copy-icon-btn:active {
+  transform: scale(0.92);
+}
+.copy-icon-btn .icon-check {
+  display: none;
+  color: #4ade80;
+}
+.copy-icon-btn.copied .icon-copy {
+  display: none;
+}
+.copy-icon-btn.copied .icon-check {
+  display: block;
+}
+.contact-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+html.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1), transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.js-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (max-width: 768px) {
+  html.js-reveal [data-reveal] {
+    transform: translateY(10px);
+  }
+  .shot-icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
   html { scroll-behavior: auto; }
+  html.js-reveal [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-ghost:active,
+  .copy-icon-btn:active {
+    transform: none;
+  }
+  .shot-dialog {
+    transition: none;
+    transform: none;
+  }
   .ascii-ticker-track {
     animation: none;
     width: auto;
@@ -905,7 +1098,7 @@ img {
   </a>
 </header>
 
-<main>
+<main id="main">
   <!-- Hero Section -->
   <section class="hero">
     <div class="container">
@@ -979,9 +1172,15 @@ img {
         <div class="overline">THE INTERFACE</div>
       </div>
       <div class="screenshot-row">
-        <img src="screenshots/1_home.jpg" alt="CashBuddy Home Ledger" width="458" height="1024" />
-        <img src="screenshots/2_stats.jpg" alt="CashBuddy Spending Analytics" width="458" height="1024" />
-        <img src="screenshots/3_add.jpg" alt="CashBuddy Manual Entry" width="458" height="1024" />
+        <button type="button" class="shot-trigger" data-shot="0" data-reveal style="--reveal-delay: 0ms" aria-label="View Home Ledger screenshot full size">
+          <picture><source srcset="screenshots/1_home.webp" type="image/webp"><img src="screenshots/1_home.jpg" alt="CashBuddy Home Ledger" width="458" height="1024" loading="lazy" decoding="async" /></picture>
+        </button>
+        <button type="button" class="shot-trigger" data-shot="1" data-reveal style="--reveal-delay: 60ms" aria-label="View Spending Analytics screenshot full size">
+          <picture><source srcset="screenshots/2_stats.webp" type="image/webp"><img src="screenshots/2_stats.jpg" alt="CashBuddy Spending Analytics" width="458" height="1024" loading="lazy" decoding="async" /></picture>
+        </button>
+        <button type="button" class="shot-trigger" data-shot="2" data-reveal style="--reveal-delay: 120ms" aria-label="View Manual Entry screenshot full size">
+          <picture><source srcset="screenshots/3_add.webp" type="image/webp"><img src="screenshots/3_add.jpg" alt="CashBuddy Manual Entry" width="458" height="1024" loading="lazy" decoding="async" /></picture>
+        </button>
       </div>
     </div>
   </section>
@@ -997,17 +1196,17 @@ img {
         </h2>
       </div>
       <div class="pillars-grid">
-        <div class="pillar-card">
+        <div class="pillar-card" data-reveal style="--reveal-delay: 0ms">
           <div class="pillar-num">01</div>
           <h3>Passive capture</h3>
           <p>Reads incoming banking and UPI alerts at the OS barrier using Android's notification listener without requesting SMS permissions.</p>
         </div>
-        <div class="pillar-card">
+        <div class="pillar-card" data-reveal style="--reveal-delay: 60ms">
           <div class="pillar-num">02</div>
           <h3>On-device intelligence</h3>
           <p>Categorizes transactions using an on-device Bayesian engine that learns locally from your confirmations and corrections.</p>
         </div>
-        <div class="pillar-card">
+        <div class="pillar-card" data-reveal style="--reveal-delay: 120ms">
           <div class="pillar-num">03</div>
           <h3>Encrypted storage</h3>
           <p>Stores every record in an AES-256 SQLCipher encrypted database with cryptographic keys protected by the Android Keystore.</p>
@@ -1027,27 +1226,27 @@ img {
         </h2>
       </div>
       <div class="feature-list">
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 0ms">
           <h3>Notification listener</h3>
           <p>Captures UPI and banking alerts via Android's notification listener with zero SMS permissions requested.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 40ms">
           <h3>Bayesian classifier</h3>
           <p>Categorizes transactions with on-device probabilistic models that learn and adapt from your corrections.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 0ms">
           <h3>Review inbox</h3>
           <p>Flags low-confidence or high-value transactions for manual verification before committing them to your ledger.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 40ms">
           <h3>Screenshot OCR</h3>
           <p>Extracts transaction details locally from shared receipt screenshots and discards image data immediately.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 0ms">
           <h3>Budgets &amp; deduplication</h3>
           <p>Maintains monthly category spending limits while automatically reconciling duplicate alerts from banks and payment apps.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 40ms">
           <h3>CSV export</h3>
           <p>Exports your complete financial history to standard RFC-4180 CSV via Android's Storage Access Framework with zero lock-in.</p>
         </div>
@@ -1065,7 +1264,7 @@ img {
           <span class="text-muted">No servers, no native bridges, no network dependencies.</span>
         </h2>
       </div>
-      <div class="tech-row">
+      <div class="tech-row" data-reveal style="--reveal-delay: 0ms">
         <span>Kotlin Multiplatform</span>
         <span>Compose Multiplatform</span>
         <span>SQLDelight + SQLCipher</span>
@@ -1180,11 +1379,11 @@ img {
   </p>
   <p>
     <strong>Developer:</strong> Likhith<br>
-    <strong>Email:</strong> <a href="mailto:likid2d21@gmail.com" style="color: #F7F8F8; text-decoration: underline; text-underline-offset: 2px;">likid2d21@gmail.com</a><br>
+    <span class="contact-inline"><strong>Email:</strong> <a href="mailto:likid2d21@gmail.com" style="color: #F7F8F8; text-decoration: underline; text-underline-offset: 2px;">likid2d21@gmail.com</a> <button type="button" class="copy-icon-btn" data-copy="likid2d21@gmail.com" aria-label="Copy email address" title="Copy email"><svg class="icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button></span><br>
     <strong>Source Code:</strong> <a href="https://github.com/l1khith/CashBuddy" target="_blank" rel="noopener" style="color: #F7F8F8; text-decoration: underline; text-underline-offset: 2px;">https://github.com/l1khith/CashBuddy</a><br>
     <strong>Documentation:</strong> <a href="https://l1khith.github.io/CashBuddy" target="_blank" rel="noopener" style="color: #F7F8F8; text-decoration: underline; text-underline-offset: 2px;">https://l1khith.github.io/CashBuddy</a>
   </p>
-  <p style="font-size: 0.8125rem; color: #62666D; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
+  <p style="font-size: 0.8125rem; color: #7E848E; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
     Last Updated: December 23, 2026 &bull; Strict Local-Only Execution Architecture
   </p>
 </section>
@@ -1203,7 +1402,7 @@ img {
       </div>
 
       <div class="footer-col">
-        <h4>Product</h4>
+        <p class="footer-heading">Product</p>
         <a href="https://play.google.com/store/apps/details?id=com.cashbuddy" target="_blank" rel="noopener">Google Play Store ↗</a>
         <a href="https://github.com/l1khith/CashBuddy/releases" target="_blank" rel="noopener">Download APK</a>
         <a href="#how-it-works">How It Works</a>
@@ -1212,7 +1411,7 @@ img {
       </div>
 
       <div class="footer-col">
-        <h4>Guides</h4>
+        <p class="footer-heading">Guides</p>
         <a href="track-upi-without-sms-permission.html">Track UPI Without SMS</a>
         <a href="offline-alternative-to-cloud-expense-trackers.html">Offline Cloud Alternative</a>
         <a href="best-offline-upi-expense-trackers-india.html">Best Offline Trackers</a>
@@ -1220,7 +1419,7 @@ img {
       </div>
 
       <div class="footer-col">
-        <h4>Legal</h4>
+        <p class="footer-heading">Legal</p>
         <a href="#privacy">Privacy Policy</a>
         <a href="#terms">Terms of Service</a>
         <a href="mailto:likid2d21@gmail.com">Contact Developer</a>
@@ -1490,6 +1689,131 @@ img {
           setTimeout(scrollToHash, 20);
         });
       }
+    }
+  })();
+</script>
+<dialog class="shot-dialog" id="shotDialog" aria-label="App screenshot preview">
+  <picture id="shotDialogPicture">
+    <source id="shotDialogWebp" srcset="screenshots/1_home.webp" type="image/webp">
+    <img id="shotDialogImg" class="shot-dialog-img" src="screenshots/1_home.jpg" alt="CashBuddy Home Ledger" width="458" height="1024">
+  </picture>
+  <div class="shot-dialog-bar">
+    <span id="shotDialogCaption" class="shot-dialog-caption">Home Ledger</span>
+    <div class="shot-dialog-controls">
+      <button type="button" class="shot-icon-btn" id="shotPrev" aria-label="Previous screenshot">&larr;</button>
+      <button type="button" class="shot-icon-btn" id="shotNext" aria-label="Next screenshot">&rarr;</button>
+      <button type="button" class="shot-icon-btn" id="shotClose" aria-label="Close screenshot viewer">&times;</button>
+    </div>
+  </div>
+</dialog>
+<script>
+  // Phase 1, 3 & 4: Active nav highlight, email copy, scroll reveals, and screenshot lightbox.
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Active nav section indicator
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+    var navMap = {};
+    navLinks.forEach(function (a) { navMap[a.getAttribute('href').slice(1)] = a; });
+    if ('IntersectionObserver' in window && navLinks.length) {
+      var navIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach(function (a) { a.classList.remove('is-active'); });
+          var match = navMap[entry.target.id];
+          if (match) match.classList.add('is-active');
+        });
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+      Object.keys(navMap).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) navIo.observe(el);
+      });
+    }
+
+    // One-click email copy (icon-only toggle)
+    var copyBtns = document.querySelectorAll('.copy-icon-btn[data-copy]');
+    copyBtns.forEach(function (btn) {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        btn.style.display = 'none';
+        return;
+      }
+      var timer = 0;
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-copy');
+        navigator.clipboard.writeText(text).then(function () {
+          btn.classList.add('copied');
+          btn.setAttribute('aria-label', 'Copied');
+          btn.setAttribute('title', 'Copied');
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            btn.classList.remove('copied');
+            btn.setAttribute('aria-label', 'Copy email address');
+            btn.setAttribute('title', 'Copy email');
+          }, 1800);
+        }).catch(function () {});
+      });
+    });
+
+    // Single-shot scroll reveals (progressive enhancement via html.js-reveal)
+    var revealEls = document.querySelectorAll('[data-reveal]');
+    if (!reduce && 'IntersectionObserver' in window && revealEls.length) {
+      document.documentElement.classList.add('js-reveal');
+      var revIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          revIo.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      revealEls.forEach(function (el) { revIo.observe(el); });
+    }
+
+    // Native <dialog> screenshot lightbox
+    var dialog = document.getElementById('shotDialog');
+    var triggers = Array.prototype.slice.call(document.querySelectorAll('.shot-trigger[data-shot]'));
+    if (dialog && typeof dialog.showModal === 'function' && triggers.length) {
+      var shots = [
+        { webp: 'screenshots/1_home.webp', jpg: 'screenshots/1_home.jpg', alt: 'CashBuddy Home Ledger', caption: 'Home Ledger' },
+        { webp: 'screenshots/2_stats.webp', jpg: 'screenshots/2_stats.jpg', alt: 'CashBuddy Spending Analytics', caption: 'Spending Analytics' },
+        { webp: 'screenshots/3_add.webp', jpg: 'screenshots/3_add.jpg', alt: 'CashBuddy Manual Entry', caption: 'Manual Entry' }
+      ];
+      var srcWebp = document.getElementById('shotDialogWebp');
+      var imgEl = document.getElementById('shotDialogImg');
+      var capEl = document.getElementById('shotDialogCaption');
+      var currentIdx = 0;
+      var lastTrigger = null;
+
+      function showShot(idx) {
+        currentIdx = (idx + shots.length) % shots.length;
+        var s = shots[currentIdx];
+        srcWebp.srcset = s.webp;
+        imgEl.src = s.jpg;
+        imgEl.alt = s.alt;
+        capEl.textContent = s.caption;
+      }
+
+      triggers.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          lastTrigger = btn;
+          showShot(parseInt(btn.getAttribute('data-shot'), 10) || 0);
+          dialog.showModal();
+        });
+      });
+
+      document.getElementById('shotPrev').addEventListener('click', function () { showShot(currentIdx - 1); });
+      document.getElementById('shotNext').addEventListener('click', function () { showShot(currentIdx + 1); });
+      document.getElementById('shotClose').addEventListener('click', function () { dialog.close(); });
+
+      dialog.addEventListener('click', function (e) {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') showShot(currentIdx - 1);
+        else if (e.key === 'ArrowRight') showShot(currentIdx + 1);
+      });
+      dialog.addEventListener('close', function () {
+        if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+      });
     }
   })();
 </script>

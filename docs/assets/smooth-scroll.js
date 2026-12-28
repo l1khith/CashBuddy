@@ -141,6 +141,7 @@
 
   window.addEventListener('wheel', function (e) {
     if (disabled() || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+    if (document.querySelector('dialog[open]')) return;
     if (e.deltaY === 0 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
     if (hasScrollableAncestor(e.target, e.deltaY)) return;
 
