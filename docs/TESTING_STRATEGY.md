@@ -64,15 +64,19 @@ Using in-memory SQLDelight driver (`JdbcSqliteDriver` or in-memory `AndroidSqlit
 
 ---
 
-## 5. Execution Commands
+## 5. Execution & Release Gate Commands
 
-```bash
-# Run shared common unit tests (Parsers, MVI Reducers, Confidence Math)
-./gradlew :shared:testDebugUnitTest
+```powershell
+# 1. Style check (all modules)
+.\gradlew.bat :shared:ktlintCheck :androidApp:ktlintCheck :benchmark:ktlintCheck --no-daemon
 
-# Run Android host unit tests
-./gradlew :shared:testAndroidHostTest
+# 2. Shared host tests (Konsist, ParserFuzzTest, CsvEvaluationTest, ArchitectureSanityTest, coroutines-test + Turbine Flow tests) + Kover coverage
+.\gradlew.bat :shared:testAndroidHostTest :shared:koverXmlReport --no-daemon
 
-# Run lint and assemble debug APK
-./gradlew :androidApp:assembleDebug
+# 3. Android Lint + cross-module compile check (androidApp + androidTest + benchmark)
+.\gradlew.bat :androidApp:lintPlayDebug :shared:compileAndroidMain :androidApp:compilePlayDebugAndroidTestKotlin :benchmark:compilePlayBenchmarkKotlin --no-daemon
+
+# 4. On-device / emulator checks (before releasing)
+.\gradlew.bat :androidApp:connectedPlayDebugAndroidTest
+.\gradlew.bat :benchmark:connectedPlayBenchmarkAndroidTest
 ```

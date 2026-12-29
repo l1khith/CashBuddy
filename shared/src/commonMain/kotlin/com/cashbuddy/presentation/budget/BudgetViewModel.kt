@@ -28,7 +28,6 @@ class BudgetViewModel(
     coroutineScope: CoroutineScope? = null,
     private val transactionRepository: TransactionRepository? = null
 ) : ViewModel() {
-
     constructor(
         budgetRepository: BudgetRepository,
         categoryRepository: CategoryRepository,
@@ -51,8 +50,11 @@ class BudgetViewModel(
     val categoryBudgets: StateFlow<List<BudgetStatus>> = _categoryBudgets.asStateFlow()
 
     val unbudgetedSpent: StateFlow<Double> = combine(_globalBudget, _categoryBudgets) { global, cats ->
-        if (global == null) 0.0
-        else global.spent - cats.sumOf { it.spent }
+        if (global == null) {
+            0.0
+        } else {
+            global.spent - cats.sumOf { it.spent }
+        }
     }.stateIn(scope, SharingStarted.Eagerly, 0.0)
 
     private val _uiState = MutableStateFlow(BudgetUiState())
@@ -69,63 +71,71 @@ class BudgetViewModel(
         }
     }
 
-    fun loadBudgets(): Job = scope.launch {
-        _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-        try {
-            val now = com.cashbuddy.platform.currentTimeMillis()
-            val activeBudgets = budgetRepository.getActive()
-            // Audit fix P2: batched computation — one period-range query per DISTINCT
-            // period instead of ~4 queries per budget.
-            val statuses = budgetEngine.statusesFor(activeBudgets, now)
-            val global = statuses.firstOrNull { it.budget.category == BudgetCategories.GLOBAL }
-            val categoriesOnly = statuses.filter { it.budget.category != BudgetCategories.GLOBAL }
-            val unbudgeted = if (global == null) 0.0 else global.spent - categoriesOnly.sumOf { it.spent }
+    fun loadBudgets(): Job =
+        scope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            try {
+                val now = com.cashbuddy.platform.currentTimeMillis()
+                val activeBudgets = budgetRepository.getActive()
+                // Audit fix P2: batched computation — one period-range query per DISTINCT
+                // period instead of ~4 queries per budget.
+                val statuses = budgetEngine.statusesFor(activeBudgets, now)
+                val global = statuses.firstOrNull { it.budget.category == BudgetCategories.GLOBAL }
+                val categoriesOnly = statuses.filter { it.budget.category != BudgetCategories.GLOBAL }
+                val unbudgeted = if (global == null) 0.0 else global.spent - categoriesOnly.sumOf { it.spent }
 
-            _globalBudget.value = global
-            _categoryBudgets.value = categoriesOnly
+                _globalBudget.value = global
+                _categoryBudgets.value = categoriesOnly
 
-            val categories = categoryRepository.getAll().first()
-            _uiState.value = BudgetUiState(
-                budgets = statuses,
-                globalBudget = global,
-                categoryBudgets = categoriesOnly,
-                unbudgetedSpent = unbudgeted,
-                categories = categories,
-                isLoading = false,
-                error = null
-            )
-        } catch (e: Throwable) {
-            _uiState.value = _uiState.value.copy(isLoading = false, error = e.message)
+                val categories = categoryRepository.getAll().first()
+                _uiState.value = BudgetUiState(
+                    budgets = statuses,
+                    globalBudget = global,
+                    categoryBudgets = categoriesOnly,
+                    unbudgetedSpent = unbudgeted,
+                    categories = categories,
+                    isLoading = false,
+                    error = null
+                )
+            } catch (e: Throwable) {
+                _uiState.value = _uiState.value.copy(isLoading = false, error = e.message)
+            }
         }
-    }
 
-    fun createBudget(category: String, amount: Double, period: BudgetPeriod): Job = scope.launch {
-        val now = com.cashbuddy.platform.currentTimeMillis()
-        val id = "${now}-${kotlin.random.Random.nextLong().toString(16)}"
-        val budget = Budget(
-            id = id,
-            category = category,
-            amount = amount,
-            period = period,
-            startDate = now,
-            isActive = true,
-            createdAt = now,
-            updatedAt = now
-        )
-        budgetRepository.create(budget)
-        loadBudgets().join()
-    }
+    fun createBudget(
+        category: String,
+        amount: Double,
+        period: BudgetPeriod
+    ): Job =
+        scope.launch {
+            val now = com.cashbuddy.platform.currentTimeMillis()
+            val id = "$now-${kotlin.random.Random.nextLong().toString(16)}"
+            val budget = Budget(
+                id = id,
+                category = category,
+                amount = amount,
+                period = period,
+                startDate = now,
+                isActive = true,
+                createdAt = now,
+                updatedAt = now
+            )
+            budgetRepository.create(budget)
+            loadBudgets().join()
+        }
 
-    fun updateBudget(budget: Budget): Job = scope.launch {
-        val now = com.cashbuddy.platform.currentTimeMillis()
-        budgetRepository.update(budget.copy(updatedAt = now))
-        loadBudgets().join()
-    }
+    fun updateBudget(budget: Budget): Job =
+        scope.launch {
+            val now = com.cashbuddy.platform.currentTimeMillis()
+            budgetRepository.update(budget.copy(updatedAt = now))
+            loadBudgets().join()
+        }
 
-    fun deleteBudget(id: String): Job = scope.launch {
-        budgetRepository.delete(id)
-        loadBudgets().join()
-    }
+    fun deleteBudget(id: String): Job =
+        scope.launch {
+            budgetRepository.delete(id)
+            loadBudgets().join()
+        }
 
     fun processIntent(intent: BudgetIntent) {
         when (intent) {

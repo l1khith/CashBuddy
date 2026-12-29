@@ -13,7 +13,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class InAppReviewQuotaAndTriggersTest {
-
     private lateinit var database: AppDatabase
     private lateinit var settingsRepo: SettingsRepositoryImpl
 
@@ -26,18 +25,20 @@ class InAppReviewQuotaAndTriggersTest {
     }
 
     @Test
-    fun quotaGuard_defaultsToFalse_andPersistsTrueOnceMarked() = runBlocking {
-        assertFalse(settingsRepo.hasRequestedReview())
-        settingsRepo.markReviewRequested()
-        assertTrue(settingsRepo.hasRequestedReview())
-    }
+    fun quotaGuard_defaultsToFalse_andPersistsTrueOnceMarked() =
+        runBlocking {
+            assertFalse(settingsRepo.hasRequestedReview())
+            settingsRepo.markReviewRequested()
+            assertTrue(settingsRepo.hasRequestedReview())
+        }
 
     @Test
-    fun confirmedTxnCounter_incrementsAtomically_andRespectsDelta() = runBlocking {
-        assertEquals(0, settingsRepo.incrementConfirmedTxnCount(0))
-        assertEquals(1, settingsRepo.incrementConfirmedTxnCount(1))
-        assertEquals(2, settingsRepo.incrementConfirmedTxnCount(1))
-        assertEquals(5, settingsRepo.incrementConfirmedTxnCount(3))
-        assertEquals(5, settingsRepo.incrementConfirmedTxnCount(0))
-    }
+    fun confirmedTxnCounter_incrementsAtomically_andRespectsDelta() =
+        runBlocking {
+            assertEquals(0, settingsRepo.incrementConfirmedTxnCount(0))
+            assertEquals(1, settingsRepo.incrementConfirmedTxnCount(1))
+            assertEquals(2, settingsRepo.incrementConfirmedTxnCount(1))
+            assertEquals(5, settingsRepo.incrementConfirmedTxnCount(3))
+            assertEquals(5, settingsRepo.incrementConfirmedTxnCount(0))
+        }
 }

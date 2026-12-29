@@ -1,8 +1,8 @@
 // NO-NETWORK
 package com.cashbuddy.domain.model
 
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -20,16 +20,16 @@ import kotlin.test.assertTrue
  * semantics using fixed zones (IST +05:30 and UTC).
  */
 class DateRangeHelperPickerTest {
-
     private val ist = TimeZone.of("Asia/Kolkata")
     private val utc = TimeZone.UTC
 
     /** 2026-11-01T00:00:00Z — exactly what Material3's DatePicker returns for Nov 1. */
-    private fun pickerMillis(date: LocalDate): Long =
-        date.atStartOfDayIn(utc).toEpochMilliseconds()
+    private fun pickerMillis(date: LocalDate): Long = date.atStartOfDayIn(utc).toEpochMilliseconds()
 
-    private fun localMidnight(date: LocalDate, tz: TimeZone): Long =
-        LocalDateTime(date, LocalTime(0, 0, 0, 0)).toInstant(tz).toEpochMilliseconds()
+    private fun localMidnight(
+        date: LocalDate,
+        tz: TimeZone
+    ): Long = LocalDateTime(date, LocalTime(0, 0, 0, 0)).toInstant(tz).toEpochMilliseconds()
 
     @Test
     fun utcPickerMillisConvertToSameLocalDayStart() {
@@ -64,12 +64,14 @@ class DateRangeHelperPickerTest {
         val rangeEnd = DateRangeHelper.localDayBounds(pickerMillis(endDay), ist).endTimestamp
 
         val earlyMorningTx = LocalDateTime(
-            startDay, LocalTime(0, 30, 0, 0)
+            startDay,
+            LocalTime(0, 30, 0, 0)
         ).toInstant(ist).toEpochMilliseconds()
         assertTrue(earlyMorningTx >= rangeStart, "00:30 IST on start day must be >= range start")
 
         val lateEveningEndDay = LocalDateTime(
-            endDay, LocalTime(23, 45, 0, 0)
+            endDay,
+            LocalTime(23, 45, 0, 0)
         ).toInstant(ist).toEpochMilliseconds()
         assertTrue(lateEveningEndDay <= rangeEnd, "23:45 IST on end day must be <= range end")
     }
@@ -80,7 +82,8 @@ class DateRangeHelperPickerTest {
         val rangeEnd = DateRangeHelper.localDayBounds(pickerMillis(endDay), ist).endTimestamp
         // 00:15 IST on Nov 8 — used to be INCLUDED by the old UTC-based end bound.
         val nextMorning = LocalDateTime(
-            LocalDate(2026, 11, 8), LocalTime(0, 15, 0, 0)
+            LocalDate(2026, 11, 8),
+            LocalTime(0, 15, 0, 0)
         ).toInstant(ist).toEpochMilliseconds()
         assertTrue(nextMorning > rangeEnd, "Next-day morning must be excluded")
     }
@@ -109,7 +112,8 @@ class DateRangeHelperPickerTest {
         // Defaults are "now - N days" (rolling), not midnight — the day derivation
         // must still resolve to the same local calendar day.
         val noonIstNov20 = LocalDateTime(
-            LocalDate(2026, 11, 20), LocalTime(12, 0, 0, 0)
+            LocalDate(2026, 11, 20),
+            LocalTime(12, 0, 0, 0)
         ).toInstant(ist).toEpochMilliseconds()
         assertEquals(
             localMidnight(LocalDate(2026, 11, 20), ist),

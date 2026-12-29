@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,30 +37,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.action_cancel
-import cashbuddy.shared.generated.resources.settings_clear_all_dialog_title
-import cashbuddy.shared.generated.resources.settings_clear_all_dialog_msg
-import cashbuddy.shared.generated.resources.settings_clear_all_confirm
-import cashbuddy.shared.generated.resources.settings_clear_all_export_first
-import cashbuddy.shared.generated.resources.settings_clear_all_type_hint
-import cashbuddy.shared.generated.resources.settings_clear_training_dialog_title
-import cashbuddy.shared.generated.resources.settings_clear_training_dialog_msg
-import cashbuddy.shared.generated.resources.settings_clear_training_confirm
-import cashbuddy.shared.generated.resources.settings_ignored_apps_title
-import cashbuddy.shared.generated.resources.settings_ignored_apps_desc
-import cashbuddy.shared.generated.resources.settings_ignored_apps_empty
+import cashbuddy.shared.generated.resources.ic_file_download
 import cashbuddy.shared.generated.resources.settings_action_add
-import cashbuddy.shared.generated.resources.settings_action_remove
-import cashbuddy.shared.generated.resources.settings_import_csv_title
-import cashbuddy.shared.generated.resources.settings_import_csv_desc
-import cashbuddy.shared.generated.resources.settings_select_csv_file
-import cashbuddy.shared.generated.resources.settings_change_file
-import cashbuddy.shared.generated.resources.settings_loaded_csv_rows
-import cashbuddy.shared.generated.resources.settings_csv_preview_label
 import cashbuddy.shared.generated.resources.settings_action_import
 import cashbuddy.shared.generated.resources.settings_action_importing
-import org.jetbrains.compose.resources.stringResource
-import cashbuddy.shared.generated.resources.ic_file_download
+import cashbuddy.shared.generated.resources.settings_action_remove
+import cashbuddy.shared.generated.resources.settings_change_file
+import cashbuddy.shared.generated.resources.settings_clear_all_confirm
+import cashbuddy.shared.generated.resources.settings_clear_all_dialog_msg
+import cashbuddy.shared.generated.resources.settings_clear_all_dialog_title
+import cashbuddy.shared.generated.resources.settings_clear_all_export_first
+import cashbuddy.shared.generated.resources.settings_clear_all_type_hint
+import cashbuddy.shared.generated.resources.settings_clear_training_confirm
+import cashbuddy.shared.generated.resources.settings_clear_training_dialog_msg
+import cashbuddy.shared.generated.resources.settings_clear_training_dialog_title
+import cashbuddy.shared.generated.resources.settings_csv_preview_label
+import cashbuddy.shared.generated.resources.settings_ignored_apps_desc
+import cashbuddy.shared.generated.resources.settings_ignored_apps_empty
+import cashbuddy.shared.generated.resources.settings_ignored_apps_title
+import cashbuddy.shared.generated.resources.settings_import_csv_desc
+import cashbuddy.shared.generated.resources.settings_import_csv_title
+import cashbuddy.shared.generated.resources.settings_loaded_csv_rows
+import cashbuddy.shared.generated.resources.settings_select_csv_file
+import com.cashbuddy.core.DuplicateReconciler.DuplicateGroup
 import com.cashbuddy.platform.rememberFilePicker
+import com.cashbuddy.presentation.settings.components.DuplicateReconciliationDialog
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
@@ -67,10 +69,7 @@ import com.cashbuddy.presentation.theme.ExpenseCrimson
 import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.RadiusSmall
 import org.jetbrains.compose.resources.painterResource
-
-import androidx.compose.runtime.Stable
-import com.cashbuddy.core.DuplicateReconciler.DuplicateGroup
-import com.cashbuddy.presentation.settings.components.DuplicateReconciliationDialog
+import org.jetbrains.compose.resources.stringResource
 
 @Stable
 class SettingsDialogState {
@@ -438,8 +437,11 @@ fun ImportCsvDialog(
                 enabled = csvText.isNotBlank() && !isImporting
             ) {
                 Text(
-                    if (isImporting) stringResource(Res.string.settings_action_importing)
-                    else stringResource(Res.string.settings_action_import)
+                    if (isImporting) {
+                        stringResource(Res.string.settings_action_importing)
+                    } else {
+                        stringResource(Res.string.settings_action_import)
+                    }
                 )
             }
         },

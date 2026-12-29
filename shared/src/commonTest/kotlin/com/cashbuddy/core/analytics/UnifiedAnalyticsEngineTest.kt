@@ -1,7 +1,6 @@
 // NO-NETWORK
 package com.cashbuddy.core.analytics
 
-import com.cashbuddy.core.AnomalyResult
 import com.cashbuddy.core.FraudDetector
 import com.cashbuddy.core.budget.BudgetPacer
 import com.cashbuddy.domain.model.DateRangeSummary
@@ -10,41 +9,83 @@ import com.cashbuddy.domain.model.TransactionStatus
 import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.domain.repository.CategoryBreakdown
 import com.cashbuddy.domain.repository.MergeLogEntry
-import com.cashbuddy.domain.repository.RecurringPatternRepository
 import com.cashbuddy.domain.repository.TransactionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class UnifiedAnalyticsEngineTest {
-
-    private class MockTransactionRepo(var amounts: List<Double> = emptyList()) : TransactionRepository {
+    private class MockTransactionRepo(
+        var amounts: List<Double> = emptyList()
+    ) : TransactionRepository {
         override fun getAll(): Flow<List<Transaction>> = emptyFlow()
+
         override fun getById(id: Long): Flow<Transaction?> = emptyFlow()
+
         override fun getPending(): Flow<List<Transaction>> = emptyFlow()
+
         override fun getRecent(limit: Long): Flow<List<Transaction>> = emptyFlow()
-        override fun getByDateRange(start: Long, end: Long): Flow<List<Transaction>> = emptyFlow()
-        override fun getByDateRangeWithLimit(start: Long, end: Long, limit: Long): Flow<List<Transaction>> = emptyFlow()
-        override fun getSummaryByDateRange(start: Long, end: Long): Flow<DateRangeSummary> = emptyFlow()
-        override fun getCategoryBreakdown(start: Long, end: Long): Flow<List<CategoryBreakdown>> = emptyFlow()
+
+        override fun getByDateRange(
+            start: Long,
+            end: Long
+        ): Flow<List<Transaction>> = emptyFlow()
+
+        override fun getByDateRangeWithLimit(
+            start: Long,
+            end: Long,
+            limit: Long
+        ): Flow<List<Transaction>> = emptyFlow()
+
+        override fun getSummaryByDateRange(
+            start: Long,
+            end: Long
+        ): Flow<DateRangeSummary> = emptyFlow()
+
+        override fun getCategoryBreakdown(
+            start: Long,
+            end: Long
+        ): Flow<List<CategoryBreakdown>> = emptyFlow()
+
         override suspend fun insert(transaction: Transaction): Long = 1L
-        override suspend fun updateStatus(id: Long, status: TransactionStatus) {}
+
+        override suspend fun updateStatus(
+            id: Long,
+            status: TransactionStatus
+        ) {}
+
         override suspend fun update(transaction: Transaction) {}
+
         override suspend fun deleteById(id: Long) {}
+
         override fun getBalance(): Flow<Double> = emptyFlow()
+
         override fun getCount(): Flow<Long> = emptyFlow()
+
         override suspend fun findDuplicateCandidates(): List<Transaction> = emptyList()
-        override suspend fun markMerged(id: Long, survivorId: Long) {}
+
+        override suspend fun markMerged(
+            id: Long,
+            survivorId: Long
+        ) {}
+
         override suspend fun unmarkMerged(id: Long) {}
+
         override suspend fun getMergedTransactions(survivorId: Long): List<Transaction> = emptyList()
+
         override suspend fun getRecentMergeLogs(): List<MergeLogEntry> = emptyList()
+
         override suspend fun getMergeLogCount(): Long = 0L
-        override fun getByCategoryAndPeriod(category: String, startTime: Long, endTime: Long): Flow<List<Transaction>> = emptyFlow()
+
+        override fun getByCategoryAndPeriod(
+            category: String,
+            startTime: Long,
+            endTime: Long
+        ): Flow<List<Transaction>> = emptyFlow()
 
         override suspend fun getAmountsAtMerchant(
             merchant: String,
@@ -90,26 +131,45 @@ class UnifiedAnalyticsEngineTest {
     // PART 2 — VERIFICATION: Histogram Percentile Anomaly Detection
     // ================================================================
     @Test
-    fun testHistogramFlagsUnusualSpendOutlier() = runBlocking {
-        // Insert 20 Swiggy orders around ₹300 (e.g., between ₹280 and ₹320)
-        val swiggyOrders = listOf(
-            280.0, 285.0, 290.0, 292.0, 295.0, 298.0, 300.0, 300.0, 302.0, 305.0,
-            305.0, 308.0, 310.0, 310.0, 312.0, 315.0, 315.0, 318.0, 320.0, 320.0
-        )
-        val repo = MockTransactionRepo(swiggyOrders)
-        val detector = FraudDetector(repo, windowDays = 30)
+    fun testHistogramFlagsUnusualSpendOutlier() =
+        runBlocking {
+            // Insert 20 Swiggy orders around ₹300 (e.g., between ₹280 and ₹320)
+            val swiggyOrders = listOf(
+                280.0,
+                285.0,
+                290.0,
+                292.0,
+                295.0,
+                298.0,
+                300.0,
+                300.0,
+                302.0,
+                305.0,
+                305.0,
+                308.0,
+                310.0,
+                310.0,
+                312.0,
+                315.0,
+                315.0,
+                318.0,
+                320.0,
+                320.0
+            )
+            val repo = MockTransactionRepo(swiggyOrders)
+            val detector = FraudDetector(repo, windowDays = 30)
 
-        // Evaluate one ₹5,000 order
-        val result = detector.checkAnomaly("Swiggy", 5000.0, 1727600000000L)
+            // Evaluate one ₹5,000 order
+            val result = detector.checkAnomaly("Swiggy", 5000.0, 1727600000000L)
 
-        assertTrue(result.isAnomalous, "₹5,000 against ₹300 orders must be flagged as anomalous")
-        assertTrue(5000.0 > result.p95, "₹5,000 must exceed P95 percentile bucket")
-        assertNotNull(result.warningMessage, "Warning message must be generated")
-        assertTrue(
-            result.warningMessage!!.contains("Swiggy") && result.warningMessage!!.contains("5000"),
-            "Message should explain unusual spend at Swiggy"
-        )
-    }
+            assertTrue(result.isAnomalous, "₹5,000 against ₹300 orders must be flagged as anomalous")
+            assertTrue(5000.0 > result.p95, "₹5,000 must exceed P95 percentile bucket")
+            assertNotNull(result.warningMessage, "Warning message must be generated")
+            assertTrue(
+                result.warningMessage!!.contains("Swiggy") && result.warningMessage!!.contains("5000"),
+                "Message should explain unusual spend at Swiggy"
+            )
+        }
 
     // ================================================================
     // PART 3 — VERIFICATION: Point Process Recurrence Detection

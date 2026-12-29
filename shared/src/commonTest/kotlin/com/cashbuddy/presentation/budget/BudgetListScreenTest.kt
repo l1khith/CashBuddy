@@ -11,7 +11,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class BudgetListScreenTest {
-
     @Test
     fun testEmptyStateUiState() {
         val emptyState = BudgetUiState(
@@ -134,7 +133,12 @@ class BudgetListScreenTest {
 
         assertEquals("g1", state.globalBudget?.budget?.id)
         assertEquals(1, state.categoryBudgets.size)
-        assertEquals("c1", state.categoryBudgets.first().budget.id)
+        assertEquals(
+            "c1",
+            state.categoryBudgets
+                .first()
+                .budget.id
+        )
         assertEquals(1500.0, state.unbudgetedSpent)
     }
 
@@ -185,7 +189,10 @@ class BudgetListScreenTest {
         val weeklyBudget = monthlyBudget.copy(id = "w1", period = BudgetPeriod.WEEKLY)
         val yearlyBudget = monthlyBudget.copy(id = "y1", period = BudgetPeriod.YEARLY)
 
-        fun getTitle(budget: Budget, isGlobal: Boolean): String {
+        fun getTitle(
+            budget: Budget,
+            isGlobal: Boolean
+        ): String {
             return if (isGlobal) {
                 when (budget.period) {
                     BudgetPeriod.MONTHLY -> "Monthly Budget"

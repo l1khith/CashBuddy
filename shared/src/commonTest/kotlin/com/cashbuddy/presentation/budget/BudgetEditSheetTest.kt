@@ -10,12 +10,9 @@ import com.cashbuddy.domain.model.Category
 import com.cashbuddy.domain.model.CategoryType
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class BudgetEditSheetTest {
-
     private val categories = listOf(
         Category(id = 1L, name = "Food", type = CategoryType.EXPENSE, icon = "food", color = "#FF0000", isDefault = true),
         Category(id = 2L, name = "Bills", type = CategoryType.EXPENSE, icon = "bill", color = "#00FF00", isDefault = true)

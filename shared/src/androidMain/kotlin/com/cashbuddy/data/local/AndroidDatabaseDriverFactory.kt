@@ -7,7 +7,9 @@ import com.cashbuddy.db.AppDatabase
 import com.cashbuddy.security.AndroidKeystoreManager
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
-actual class DatabaseDriverFactory(private val context: Context) {
+actual class DatabaseDriverFactory(
+    private val context: Context
+) {
     actual fun createDriver(): SqlDriver {
         val keystoreManager = AndroidKeystoreManager(context)
         val passphrase = keystoreManager.getOrCreateDatabasePassphrase()

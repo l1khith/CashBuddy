@@ -6,10 +6,8 @@ import com.cashbuddy.core.MerchantRuleEntry
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class MerchantFuzzyTest {
-
     private lateinit var categoryEngine: CategoryEngine
 
     @BeforeTest

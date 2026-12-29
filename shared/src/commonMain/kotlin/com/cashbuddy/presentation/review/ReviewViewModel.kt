@@ -2,7 +2,6 @@ package com.cashbuddy.presentation.review
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cashbuddy.core.prob.Tokenizer
 import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.TransactionStatus
 import com.cashbuddy.domain.model.TransactionType
@@ -36,7 +35,6 @@ class ReviewViewModel(
     private val accountRepository: AccountRepository? = null,
     private val appReviewLauncher: com.cashbuddy.platform.AppReviewLauncher? = null
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(ReviewState())
     val uiState: StateFlow<ReviewState> = _uiState.asStateFlow()
 
@@ -66,7 +64,10 @@ class ReviewViewModel(
         return count >= 3
     }
 
-    fun updatePaymentMethod(txId: Long, method: String) {
+    fun updatePaymentMethod(
+        txId: Long,
+        method: String
+    ) {
         viewModelScope.launch {
             val tx = _uiState.value.transactions.find { it.id == txId } ?: return@launch
             val updatedTx = tx.copy(paymentMethod = method)
@@ -75,7 +76,10 @@ class ReviewViewModel(
         }
     }
 
-    fun toggleLoanStatus(txId: Long, isLoan: Boolean) {
+    fun toggleLoanStatus(
+        txId: Long,
+        isLoan: Boolean
+    ) {
         viewModelScope.launch {
             val tx = _uiState.value.transactions.find { it.id == txId } ?: return@launch
             val updatedTx = tx.copy(isLoanGiven = isLoan)
@@ -84,7 +88,10 @@ class ReviewViewModel(
         }
     }
 
-    fun updateTransactionAccount(txId: Long, accountId: Long) {
+    fun updateTransactionAccount(
+        txId: Long,
+        accountId: Long
+    ) {
         viewModelScope.launch {
             val tx = _uiState.value.transactions.find { it.id == txId } ?: return@launch
             val acc = _uiState.value.accounts.find { it.id == accountId }
@@ -101,7 +108,6 @@ class ReviewViewModel(
         processIntent(ReviewIntent.LoadPending)
     }
 
-
     fun processIntent(intent: ReviewIntent) {
         when (intent) {
             is ReviewIntent.LoadPending -> loadPending()
@@ -112,10 +118,20 @@ class ReviewViewModel(
             is ReviewIntent.FilterByConfidence -> filterConfidence(intent.minConfidence)
             is ReviewIntent.ConfirmAllHighConfidence -> confirmAllHighConfidence()
             is ReviewIntent.UpdatePendingTransaction -> updatePendingTransaction(
-                intent.transactionId, intent.amount, intent.type, intent.merchant, intent.categoryId, intent.accountId
+                intent.transactionId,
+                intent.amount,
+                intent.type,
+                intent.merchant,
+                intent.categoryId,
+                intent.accountId
             )
             is ReviewIntent.UpdateAndConfirmTransaction -> updateAndConfirmTransaction(
-                intent.transactionId, intent.amount, intent.type, intent.merchant, intent.categoryId, intent.accountId
+                intent.transactionId,
+                intent.amount,
+                intent.type,
+                intent.merchant,
+                intent.categoryId,
+                intent.accountId
             )
         }
     }
@@ -126,7 +142,10 @@ class ReviewViewModel(
      * this ViewModel must end here so no path can forget the notify (the bug that bit
      * updateAndConfirmTransaction). filterConfidence is UI-only -> notify = false.
      */
-    private fun notifyAndSync(result: ReviewResult, notify: Boolean = true) {
+    private fun notifyAndSync(
+        result: ReviewResult,
+        notify: Boolean = true
+    ) {
         if (notify) {
             com.cashbuddy.platform.notifyTransactionsUpdated()
         }
@@ -159,7 +178,10 @@ class ReviewViewModel(
 
     private fun rejectTransaction(transactionId: Long) {
         viewModelScope.launch {
-            val merchant = _uiState.value.transactions.find { it.id == transactionId }?.merchant.orEmpty()
+            val merchant = _uiState.value.transactions
+                .find { it.id == transactionId }
+                ?.merchant
+                .orEmpty()
             rejectTransactionUseCase(transactionId)
             notifyAndSync(ReviewResult.TransactionRejected(transactionId))
             _effects.emit(ReviewEffect.ShowUndoDiscardSnackbar(transactionId, merchant))
@@ -173,7 +195,10 @@ class ReviewViewModel(
         }
     }
 
-    private fun modifyCategory(transactionId: Long, newCategoryId: Long) {
+    private fun modifyCategory(
+        transactionId: Long,
+        newCategoryId: Long
+    ) {
         viewModelScope.launch {
             val tx = _uiState.value.transactions.find { it.id == transactionId } ?: return@launch
             val oldCategoryName = tx.categoryName
@@ -262,12 +287,18 @@ class ReviewViewModel(
             )
             val confirmed = newStatus == TransactionStatus.CONFIRMED
             notifyAndSync(
-                if (confirmed) ReviewResult.TransactionConfirmed(transactionId)
-                else ReviewResult.TransactionUpdated(updatedTx)
+                if (confirmed) {
+                    ReviewResult.TransactionConfirmed(transactionId)
+                } else {
+                    ReviewResult.TransactionUpdated(updatedTx)
+                }
             )
             _effects.emit(
-                if (confirmed) ReviewEffect.ShowSnackbar("Transaction updated and confirmed")
-                else ReviewEffect.ShowSnackbar("Pending transaction updated")
+                if (confirmed) {
+                    ReviewEffect.ShowSnackbar("Transaction updated and confirmed")
+                } else {
+                    ReviewEffect.ShowSnackbar("Pending transaction updated")
+                }
             )
             if (confirmed) {
                 maybeTriggerInAppReviewAfterConfirm(1)

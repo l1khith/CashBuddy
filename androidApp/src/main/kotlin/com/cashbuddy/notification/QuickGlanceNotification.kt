@@ -25,7 +25,6 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 object QuickGlanceNotification : KoinComponent {
-
     const val NOTIFICATION_ID = 40001
 
     private val transactionRepository: TransactionRepository by inject()
@@ -66,16 +65,17 @@ object QuickGlanceNotification : KoinComponent {
 
             // Find top category budget pacing
             val activeBudgets = budgetRepository.getActive().filter { it.category != BudgetCategories.GLOBAL }
-            val highestPacing = activeBudgets.mapNotNull { budget ->
-                val status = budgetEngine.statusFor(budget, now)
-                val pacing = BudgetPacer.calculatePacing(
-                    spent = status.spent,
-                    budgetAmount = budget.amount,
-                    period = budget.period,
-                    nowEpochMs = now
-                )
-                Pair(budget.category, pacing.actualPercent)
-            }.maxByOrNull { it.second }
+            val highestPacing = activeBudgets
+                .mapNotNull { budget ->
+                    val status = budgetEngine.statusFor(budget, now)
+                    val pacing = BudgetPacer.calculatePacing(
+                        spent = status.spent,
+                        budgetAmount = budget.amount,
+                        period = budget.period,
+                        nowEpochMs = now
+                    )
+                    Pair(budget.category, pacing.actualPercent)
+                }.maxByOrNull { it.second }
 
             val line2 = when {
                 highestPacing != null && highestPacing.second > 0 -> {
@@ -101,7 +101,8 @@ object QuickGlanceNotification : KoinComponent {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val notification = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_QUICK_GLANCE)
+            val notification = NotificationCompat
+                .Builder(context, NotificationHelper.CHANNEL_QUICK_GLANCE)
                 .setSmallIcon(android.R.drawable.stat_notify_more)
                 .setContentTitle(title)
                 .setContentText(line2)

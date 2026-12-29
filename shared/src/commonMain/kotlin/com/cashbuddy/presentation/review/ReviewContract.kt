@@ -8,12 +8,30 @@ import com.cashbuddy.domain.model.TransactionType
 
 sealed interface ReviewIntent {
     data object LoadPending : ReviewIntent
-    data class ConfirmTransaction(val transactionId: Long) : ReviewIntent
-    data class RejectTransaction(val transactionId: Long) : ReviewIntent
-    data class UndoDiscard(val transactionId: Long) : ReviewIntent
-    data class ModifyCategory(val transactionId: Long, val newCategoryId: Long) : ReviewIntent
-    data class FilterByConfidence(val minConfidence: Float) : ReviewIntent
+
+    data class ConfirmTransaction(
+        val transactionId: Long
+    ) : ReviewIntent
+
+    data class RejectTransaction(
+        val transactionId: Long
+    ) : ReviewIntent
+
+    data class UndoDiscard(
+        val transactionId: Long
+    ) : ReviewIntent
+
+    data class ModifyCategory(
+        val transactionId: Long,
+        val newCategoryId: Long
+    ) : ReviewIntent
+
+    data class FilterByConfidence(
+        val minConfidence: Float
+    ) : ReviewIntent
+
     data object ConfirmAllHighConfidence : ReviewIntent
+
     data class UpdatePendingTransaction(
         val transactionId: Long,
         val amount: Double,
@@ -22,6 +40,7 @@ sealed interface ReviewIntent {
         val categoryId: Long,
         val accountId: Long? = null
     ) : ReviewIntent
+
     data class UpdateAndConfirmTransaction(
         val transactionId: Long,
         val amount: Double,
@@ -52,6 +71,12 @@ data class ReviewState(
 }
 
 sealed interface ReviewEffect {
-    data class ShowSnackbar(val message: String) : ReviewEffect
-    data class ShowUndoDiscardSnackbar(val transactionId: Long, val merchant: String) : ReviewEffect
+    data class ShowSnackbar(
+        val message: String
+    ) : ReviewEffect
+
+    data class ShowUndoDiscardSnackbar(
+        val transactionId: Long,
+        val merchant: String
+    ) : ReviewEffect
 }

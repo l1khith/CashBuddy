@@ -1,5 +1,6 @@
 package com.cashbuddy.presentation.transactions
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cashbuddy.core.prob.Tokenizer
@@ -20,7 +21,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -45,14 +45,16 @@ class TransactionDetailViewModel(
     private val recurringPatternRepository: com.cashbuddy.domain.repository.RecurringPatternRepository? = null,
     private val accountRepository: AccountRepository? = null
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(TransactionDetailUiState())
     val uiState: StateFlow<TransactionDetailUiState> = _uiState.asStateFlow()
 
     private val _navBackEffect = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val navBackEffect: SharedFlow<Unit> = _navBackEffect.asSharedFlow()
 
-    private suspend fun recordTokens(rawText: String, isTransaction: Boolean) {
+    private suspend fun recordTokens(
+        rawText: String,
+        isTransaction: Boolean
+    ) {
         val learnedTokenRepository = learnedTokenRepository ?: return
         val tokens = Tokenizer.tokenize(rawText)
         if (tokens.isNotEmpty()) {

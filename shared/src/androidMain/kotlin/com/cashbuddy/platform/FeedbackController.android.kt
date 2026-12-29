@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
 
-private class AndroidFeedbackController(private val view: View) : FeedbackController {
+private class AndroidFeedbackController(
+    private val view: View
+) : FeedbackController {
     override fun tap() {
         runCatching { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
     }

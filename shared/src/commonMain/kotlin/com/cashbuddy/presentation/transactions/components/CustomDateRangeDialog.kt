@@ -285,6 +285,9 @@ fun CustomDateRangeDialog(
 private fun formatEpochToDate(millis: Long): String {
     val instant = Instant.fromEpochMilliseconds(millis)
     val localDate = instant.toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val monthName = localDate.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+    val monthName = localDate.month.name
+        .take(3)
+        .lowercase()
+        .replaceFirstChar { it.uppercase() }
     return "${localDate.dayOfMonth} $monthName ${localDate.year}"
 }

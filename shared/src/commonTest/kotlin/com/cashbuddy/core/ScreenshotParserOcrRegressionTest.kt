@@ -12,7 +12,6 @@ import kotlin.test.assertNotNull
  * whenever a new currency-glyph or OCR typo is reported.
  */
 class ScreenshotParserOcrRegressionTest {
-
     private fun parseAmount(amountLine: String): ScreenshotTransaction? {
         val text = """
             Google Pay
@@ -23,7 +22,10 @@ class ScreenshotParserOcrRegressionTest {
         return ScreenshotParserEngine().parse(text)
     }
 
-    private fun assertAmount(expected: Double, amountLine: String) {
+    private fun assertAmount(
+        expected: Double,
+        amountLine: String
+    ) {
         val tx = parseAmount(amountLine)
         assertNotNull(tx, "Expected OCR amount line to parse: $amountLine")
         assertEquals(expected, tx.amount, "Unexpected amount parsed from: $amountLine")

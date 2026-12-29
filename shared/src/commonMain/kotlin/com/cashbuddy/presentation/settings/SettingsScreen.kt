@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -55,8 +54,8 @@ import cashbuddy.shared.generated.resources.settings_group_data_about
 import cashbuddy.shared.generated.resources.settings_group_essentials
 import cashbuddy.shared.generated.resources.settings_group_personalisation
 import cashbuddy.shared.generated.resources.settings_reset_dataset_btn
-import com.cashbuddy.presentation.settings.dialogs.SettingsDialogState
 import com.cashbuddy.presentation.components.GenericListSkeleton
+import com.cashbuddy.presentation.settings.dialogs.SettingsDialogState
 import com.cashbuddy.presentation.settings.dialogs.SettingsDialogsHost
 import com.cashbuddy.presentation.settings.sections.AboutSection
 import com.cashbuddy.presentation.settings.sections.AppCustomizationSection
@@ -70,7 +69,6 @@ import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.ExpenseCrimson
 import com.cashbuddy.presentation.theme.RadiusLarge
-import com.cashbuddy.presentation.theme.RadiusMedium
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource

@@ -57,11 +57,17 @@ class GateNgrams private constructor(
          * Parses the artifact. Returns null for any structural problem so the caller can
          * degrade to feature-only scoring instead of scoring garbage.
          */
-        fun parse(bytes: ByteArray, expectedBuckets: Int, scale: Int = NGRAM_SCALE): GateNgrams? {
+        fun parse(
+            bytes: ByteArray,
+            expectedBuckets: Int,
+            scale: Int = NGRAM_SCALE
+        ): GateNgrams? {
             if (scale <= 0) return null
             if (bytes.size < HEADER_BYTES) return null
-            if (bytes[0] != 0x43.toByte() || bytes[1] != 0x42.toByte() ||
-                bytes[2] != 0x47.toByte() || bytes[3] != 0x31.toByte()
+            if (bytes[0] != 0x43.toByte() ||
+                bytes[1] != 0x42.toByte() ||
+                bytes[2] != 0x47.toByte() ||
+                bytes[3] != 0x31.toByte()
             ) {
                 return null
             }
@@ -86,13 +92,18 @@ class GateNgrams private constructor(
         /** Fixed-point divisor used by the trainer (`NGRAM_SCALE`). */
         const val NGRAM_SCALE = 4096
 
-        private fun readUInt32(bytes: ByteArray, offset: Int): Int =
+        private fun readUInt32(
+            bytes: ByteArray,
+            offset: Int
+        ): Int =
             (bytes[offset].toInt() and 0xFF) or
                 ((bytes[offset + 1].toInt() and 0xFF) shl 8) or
                 ((bytes[offset + 2].toInt() and 0xFF) shl 16) or
                 ((bytes[offset + 3].toInt() and 0xFF) shl 24)
 
-        private fun readInt16(bytes: ByteArray, offset: Int): Short =
-            ((bytes[offset].toInt() and 0xFF) or (bytes[offset + 1].toInt() shl 8)).toShort()
+        private fun readInt16(
+            bytes: ByteArray,
+            offset: Int
+        ): Short = ((bytes[offset].toInt() and 0xFF) or (bytes[offset + 1].toInt() shl 8)).toShort()
     }
 }

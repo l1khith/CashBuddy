@@ -19,8 +19,23 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.budget_edit_action
 import cashbuddy.shared.generated.resources.budget_goal_left_days
@@ -30,23 +45,6 @@ import cashbuddy.shared.generated.resources.budget_pace_ahead
 import cashbuddy.shared.generated.resources.budget_pace_on_pace
 import cashbuddy.shared.generated.resources.budget_pace_over
 import cashbuddy.shared.generated.resources.ic_warning
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.cashbuddy.domain.model.AlertState
 import com.cashbuddy.domain.model.BudgetPeriod
 import com.cashbuddy.domain.model.BudgetStatus
@@ -63,6 +61,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -120,8 +120,8 @@ fun BudgetCard(
                 } else {
                     LocalDate(localDate.year, localDate.monthNumber + 1, 1)
                 }
-                val rem = (nextMonth.toEpochDays() - localDate.toEpochDays()).coerceAtLeast(0)
-                val total = (nextMonth.toEpochDays() - startOfMonth.toEpochDays()).coerceAtLeast(1)
+                val rem = (nextMonth.toEpochDays() - localDate.toEpochDays()).toInt().coerceAtLeast(0)
+                val total = (nextMonth.toEpochDays() - startOfMonth.toEpochDays()).toInt().coerceAtLeast(1)
                 rem to total
             }
             BudgetPeriod.WEEKLY -> {
@@ -131,8 +131,8 @@ fun BudgetCard(
             BudgetPeriod.YEARLY -> {
                 val startOfYear = LocalDate(localDate.year, 1, 1)
                 val endOfYear = LocalDate(localDate.year, 12, 31)
-                val rem = (endOfYear.toEpochDays() - localDate.toEpochDays()).coerceAtLeast(0)
-                val total = (endOfYear.toEpochDays() - startOfYear.toEpochDays() + 1).coerceAtLeast(1)
+                val rem = (endOfYear.toEpochDays() - localDate.toEpochDays()).toInt().coerceAtLeast(0)
+                val total = (endOfYear.toEpochDays() - startOfYear.toEpochDays() + 1).toInt().coerceAtLeast(1)
                 rem to total
             }
         }
@@ -179,8 +179,7 @@ fun BudgetCard(
             .combinedClickable(
                 onClick = { if (!isGlobal) onClick() },
                 onLongClick = onLongClick
-            )
-            .semantics {
+            ).semantics {
                 contentDescription = "$title: ${formatCurrency(status.spent, includeSymbol = true)} of ${formatCurrency(budget.amount, includeSymbol = true)} spent. $statusText"
             },
         shape = RadiusLarge,

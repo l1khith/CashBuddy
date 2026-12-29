@@ -11,20 +11,26 @@ package com.cashbuddy.domain.repository
  * driver-level transaction so the batch is all-or-nothing.
  */
 interface MergeTransactionStore {
-
     /**
      * Applies a batch of duplicate merges in ONE commit:
      * for each operation - mark the duplicate merged into its survivor, insert the
      * merge_log audit row, and (when applicable) revert the duplicate's account
      * balance impact.
      */
-    suspend fun applyMerges(operations: List<MergeOperation>, mergedAt: Long)
+    suspend fun applyMerges(
+        operations: List<MergeOperation>,
+        mergedAt: Long
+    )
 
     /**
      * Reverts a batch of merges in ONE commit: unmark the duplicates, restore their
      * account balance impact, and delete the merge_log rows for the given survivors.
      */
-    suspend fun undoMerges(survivorIds: List<Long>, operations: List<UndoMergeOperation>, updatedAt: Long)
+    suspend fun undoMerges(
+        survivorIds: List<Long>,
+        operations: List<UndoMergeOperation>,
+        updatedAt: Long
+    )
 }
 
 /**

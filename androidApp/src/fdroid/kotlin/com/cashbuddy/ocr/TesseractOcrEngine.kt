@@ -21,7 +21,6 @@ import java.io.FileOutputStream
 class TesseractOcrEngine(
     private val context: Context
 ) : OcrEngine {
-
     override val isAvailable: Boolean = true
 
     private val mutex = Mutex()
@@ -32,32 +31,33 @@ class TesseractOcrEngine(
      * Copies bundled `assets/tessdata/` `.traineddata` files into `context.filesDir/tessdata/`
      * if they do not exist or if their file size differs from the bundled asset.
      */
-    suspend fun ensureTessDataCopied(): String = withContext(Dispatchers.IO) {
-        val parentDir = context.filesDir
-        val tessDataDir = File(parentDir, TESSDATA_SUBDIR)
-        if (!tessDataDir.exists()) {
-            tessDataDir.mkdirs()
-        }
-
-        val assetFiles = context.assets.list(TESSDATA_SUBDIR) ?: emptyArray()
-        for (fileName in assetFiles) {
-            if (!fileName.endsWith(".traineddata")) continue
-            val assetPath = "$TESSDATA_SUBDIR/$fileName"
-            val destFile = File(tessDataDir, fileName)
-
-            val assetBytes = context.assets.open(assetPath).use { it.readBytes() }
-            if (!destFile.exists() || destFile.length() != assetBytes.size.toLong()) {
-                FileOutputStream(destFile).use { output ->
-                    output.write(assetBytes)
-                    output.flush()
-                }
-                Log.d(TAG, "Copied $fileName (${assetBytes.size} bytes) to ${destFile.absolutePath}")
+    suspend fun ensureTessDataCopied(): String =
+        withContext(Dispatchers.IO) {
+            val parentDir = context.filesDir
+            val tessDataDir = File(parentDir, TESSDATA_SUBDIR)
+            if (!tessDataDir.exists()) {
+                tessDataDir.mkdirs()
             }
-        }
 
-        // Tesseract expects the parent directory path that CONTAINS the "tessdata" subdirectory
-        parentDir.absolutePath
-    }
+            val assetFiles = context.assets.list(TESSDATA_SUBDIR) ?: emptyArray()
+            for (fileName in assetFiles) {
+                if (!fileName.endsWith(".traineddata")) continue
+                val assetPath = "$TESSDATA_SUBDIR/$fileName"
+                val destFile = File(tessDataDir, fileName)
+
+                val assetBytes = context.assets.open(assetPath).use { it.readBytes() }
+                if (!destFile.exists() || destFile.length() != assetBytes.size.toLong()) {
+                    FileOutputStream(destFile).use { output ->
+                        output.write(assetBytes)
+                        output.flush()
+                    }
+                    Log.d(TAG, "Copied $fileName (${assetBytes.size} bytes) to ${destFile.absolutePath}")
+                }
+            }
+
+            // Tesseract expects the parent directory path that CONTAINS the "tessdata" subdirectory
+            parentDir.absolutePath
+        }
 
     override suspend fun recognizeText(imageBytes: ByteArray): OcrResult {
         val dataPath = try {

@@ -76,8 +76,13 @@ data class DayInsight(
 
 sealed interface StatsSheetType {
     data object TotalSpent : StatsSheetType
+
     data object TotalIncome : StatsSheetType
-    data class Category(val categoryName: String, val categoryId: Long?) : StatsSheetType
+
+    data class Category(
+        val categoryName: String,
+        val categoryId: Long?
+    ) : StatsSheetType
 }
 
 @Immutable
@@ -118,7 +123,6 @@ class StatsViewModel(
     private val categoryRepository: CategoryRepository,
     private val recurringPatternRepository: com.cashbuddy.domain.repository.RecurringPatternRepository? = null
 ) : ViewModel() {
-
     private val _selectedPeriod = MutableStateFlow(TimePeriod.THIS_MONTH)
     private val _customDateRange = MutableStateFlow<DateRange?>(null)
     private val _activeSheetType = MutableStateFlow<StatsSheetType?>(null)
@@ -167,10 +171,11 @@ class StatsViewModel(
 
                     val (prevBreakdowns, actualSpent, cardOutstanding, lentOut) = coroutineScope {
                         val prev = async {
-                            transactionRepository.getCategoryBreakdown(
-                                prevRange.startTimestamp,
-                                prevRange.endTimestamp
-                            ).first()
+                            transactionRepository
+                                .getCategoryBreakdown(
+                                    prevRange.startTimestamp,
+                                    prevRange.endTimestamp
+                                ).first()
                         }
                         val actual = async {
                             transactionRepository.sumActualSpent(range.startTimestamp, range.endTimestamp)
@@ -210,9 +215,10 @@ class StatsViewModel(
                             val catName = tx.categoryName ?: "Uncategorized"
                             catName.equals(cat.categoryName, ignoreCase = true)
                         }
-                        val committedSpend = catTxs.filter { tx ->
-                            recurringMerchants.contains(tx.merchant.lowercase().trim())
-                        }.sumOf { it.amount }
+                        val committedSpend = catTxs
+                            .filter { tx ->
+                                recurringMerchants.contains(tx.merchant.lowercase().trim())
+                            }.sumOf { it.amount }
 
                         CategoryStatsItem(
                             breakdown = cat,
@@ -274,8 +280,7 @@ class StatsViewModel(
                     val highestSpendDay = debitTxs
                         .groupBy { tx ->
                             Instant.fromEpochMilliseconds(tx.timestamp).toLocalDateTime(tz).date
-                        }
-                        .mapValues { (_, list) -> list.sumOf { it.amount } }
+                        }.mapValues { (_, list) -> list.sumOf { it.amount } }
                         .maxByOrNull { it.value }
                         ?.let { (date, amount) ->
                             DayInsight(
@@ -305,9 +310,10 @@ class StatsViewModel(
                             txTypeFilter = TransactionType.CREDIT
                         )
                         is StatsSheetType.Category -> {
-                            val catTxs = debitTxs.filter {
-                                (it.categoryName ?: "General") == activeSheetType.categoryName
-                            }.sortedByDescending { it.timestamp }
+                            val catTxs = debitTxs
+                                .filter {
+                                    (it.categoryName ?: "General") == activeSheetType.categoryName
+                                }.sortedByDescending { it.timestamp }
                             val catTotal = breakdowns
                                 .firstOrNull { it.categoryName == activeSheetType.categoryName }
                                 ?.totalAmount ?: catTxs.sumOf { it.amount }
@@ -355,7 +361,10 @@ class StatsViewModel(
         }
     }
 
-    fun onCustomDateRangeSelected(startMillis: Long, endMillis: Long) {
+    fun onCustomDateRangeSelected(
+        startMillis: Long,
+        endMillis: Long
+    ) {
         val normalizedStart = minOf(startMillis, endMillis)
         val normalizedEnd = maxOf(startMillis, endMillis)
         _customDateRange.value = DateRange(normalizedStart, normalizedEnd)
@@ -420,7 +429,10 @@ class StatsViewModel(
         }
     }
 
-    private fun formatDateRangeLabel(startMillis: Long, endMillis: Long): String {
+    private fun formatDateRangeLabel(
+        startMillis: Long,
+        endMillis: Long
+    ): String {
         if (startMillis <= 0L && endMillis == Long.MAX_VALUE) return "All Time"
         val tz = TimeZone.currentSystemDefault()
         val startDate = Instant.fromEpochMilliseconds(startMillis).toLocalDateTime(tz).date
@@ -433,7 +445,10 @@ class StatsViewModel(
     }
 
     private fun formatMonthDay(date: LocalDate): String {
-        val monthShort = date.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+        val monthShort = date.month.name
+            .take(3)
+            .lowercase()
+            .replaceFirstChar { it.uppercase() }
         return "$monthShort ${date.dayOfMonth}"
     }
 

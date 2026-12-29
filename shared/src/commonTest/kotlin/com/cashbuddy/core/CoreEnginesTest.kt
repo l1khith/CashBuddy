@@ -8,7 +8,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CoreEnginesTest {
-
     // ==========================================
     // CategoryEngine Tests
     // ==========================================
@@ -127,19 +126,23 @@ class CoreEnginesTest {
 
     @Test
     fun testNegativeCurrencyFormatting() {
-        val positive = com.cashbuddy.domain.model.CurrencyRegistry.format(5000.0)
+        val positive = com.cashbuddy.domain.model.CurrencyRegistry
+            .format(5000.0)
         assertEquals("₹5,000", positive)
 
-        val negative = com.cashbuddy.domain.model.CurrencyRegistry.format(-2000.0)
+        val negative = com.cashbuddy.domain.model.CurrencyRegistry
+            .format(-2000.0)
         assertEquals("-₹2,000", negative)
 
-        val negativeNoSymbol = com.cashbuddy.domain.model.CurrencyRegistry.format(-2000.0, includeSymbol = false)
+        val negativeNoSymbol = com.cashbuddy.domain.model.CurrencyRegistry
+            .format(-2000.0, includeSymbol = false)
         assertEquals("-2,000", negativeNoSymbol)
     }
 
     @Test
     fun testReviewReducerUpdateTransaction() {
-        val reducer = com.cashbuddy.presentation.review.ReviewReducer()
+        val reducer = com.cashbuddy.presentation.review
+            .ReviewReducer()
         val initialTx = com.cashbuddy.domain.model.Transaction(
             id = 101L,
             amount = 5000.0,
@@ -163,7 +166,11 @@ class CoreEnginesTest {
             merchant = "Likhith",
             categoryId = 2L
         )
-        val nextState = reducer.reduce(state, com.cashbuddy.presentation.review.ReviewResult.TransactionUpdated(updatedTx))
+        val nextState = reducer.reduce(
+            state,
+            com.cashbuddy.presentation.review.ReviewResult
+                .TransactionUpdated(updatedTx)
+        )
 
         assertEquals(1, nextState.transactions.size)
         assertEquals(com.cashbuddy.domain.model.TransactionType.CREDIT, nextState.transactions[0].type)

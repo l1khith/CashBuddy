@@ -8,7 +8,6 @@ import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 object AssistantWorkManager {
-
     fun scheduleAll(context: Context) {
         val workManager = WorkManager.getInstance(context)
 
@@ -59,10 +58,15 @@ object AssistantWorkManager {
         // NOTE: TokenPurgeWorker is never cancelled here (audit fix 1.4) — see scheduleAll.
     }
 
-    fun scheduleDailyWrapUp(context: Context, hour: Int, minute: Int) {
+    fun scheduleDailyWrapUp(
+        context: Context,
+        hour: Int,
+        minute: Int
+    ) {
         val workManager = WorkManager.getInstance(context)
         val delay = calculateInitialDelay(targetHour = hour, targetMinute = minute, daysInterval = 1)
-        val wrapUpRequest = androidx.work.OneTimeWorkRequestBuilder<DailyWrapUpWorker>()
+        val wrapUpRequest = androidx.work
+            .OneTimeWorkRequestBuilder<DailyWrapUpWorker>()
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
             .build()
         workManager.enqueueUniqueWork(
@@ -84,7 +88,8 @@ object AssistantWorkManager {
      */
     fun scheduleRecurrenceWorker(context: Context) {
         val workManager = WorkManager.getInstance(context)
-        val constraints = androidx.work.Constraints.Builder()
+        val constraints = androidx.work.Constraints
+            .Builder()
             .setRequiresBatteryNotLow(true)
             .build()
         val recurrenceRequest = PeriodicWorkRequestBuilder<RecurrenceWorker>(24, TimeUnit.HOURS)
@@ -108,7 +113,8 @@ object AssistantWorkManager {
             targetHour = 2,
             targetMinute = 0
         )
-        val constraints = androidx.work.Constraints.Builder()
+        val constraints = androidx.work.Constraints
+            .Builder()
             .setRequiresBatteryNotLow(true)
             .build()
         val purgeRequest = PeriodicWorkRequestBuilder<TokenPurgeWorker>(7, TimeUnit.DAYS)
@@ -123,7 +129,11 @@ object AssistantWorkManager {
         )
     }
 
-    private fun calculateInitialDelay(targetHour: Int, targetMinute: Int, daysInterval: Int): Long {
+    private fun calculateInitialDelay(
+        targetHour: Int,
+        targetMinute: Int,
+        daysInterval: Int
+    ): Long {
         val now = System.currentTimeMillis()
         val calendar = Calendar.getInstance().apply {
             timeInMillis = now
@@ -138,7 +148,10 @@ object AssistantWorkManager {
         return calendar.timeInMillis - now
     }
 
-    private fun calculateWeeklySundayDelay(targetHour: Int, targetMinute: Int): Long {
+    private fun calculateWeeklySundayDelay(
+        targetHour: Int,
+        targetMinute: Int
+    ): Long {
         val now = System.currentTimeMillis()
         val calendar = Calendar.getInstance().apply {
             timeInMillis = now

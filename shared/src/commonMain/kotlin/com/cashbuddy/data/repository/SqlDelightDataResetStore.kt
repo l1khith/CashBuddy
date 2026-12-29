@@ -24,24 +24,24 @@ class SqlDelightDataResetStore(
     private val database: AppDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : DataResetStore {
+    override suspend fun clearAllData(): Int =
+        withContext(dispatcher) {
+            database.transactionWithResult {
+                database.transactionsQueries.deleteAll()
+                database.training_dataQueries.clearRaw()
+                database.training_dataQueries.clearCorrections()
+                database.learned_tokenQueries.deleteAll()
 
-    override suspend fun clearAllData(): Int = withContext(dispatcher) {
-        database.transactionWithResult {
-            database.transactionsQueries.deleteAll()
-            database.training_dataQueries.clearRaw()
-            database.training_dataQueries.clearCorrections()
-            database.learned_tokenQueries.deleteAll()
-
-            // Zero every account balance in the same commit.
-            val accounts = database.accountsQueries.getAll().executeAsList()
-            for (account in accounts) {
-                database.accountsQueries.updateBalance(
-                    balance = 0.0,
-                    updated_at = com.cashbuddy.platform.currentTimeMillis(),
-                    id = account.id
-                )
+                // Zero every account balance in the same commit.
+                val accounts = database.accountsQueries.getAll().executeAsList()
+                for (account in accounts) {
+                    database.accountsQueries.updateBalance(
+                        balance = 0.0,
+                        updated_at = com.cashbuddy.platform.currentTimeMillis(),
+                        id = account.id
+                    )
+                }
+                accounts.size
             }
-            accounts.size
         }
-    }
 }

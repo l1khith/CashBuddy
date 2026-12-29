@@ -83,7 +83,10 @@ class GateModel(
         }
     }
 
-    fun score(evidence: Evidence, text: String): GateScore {
+    fun score(
+        evidence: Evidence,
+        text: String
+    ): GateScore {
         var logit = baseLogit
         val contributions = ArrayList<Contribution>(GateSignal.entries.size + 1)
         GateSignal.entries.forEachIndexed { index, signal ->

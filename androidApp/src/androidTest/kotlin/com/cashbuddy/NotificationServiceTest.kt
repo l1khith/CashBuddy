@@ -18,7 +18,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,13 +26,14 @@ import org.koin.core.component.get
 
 @RunWith(AndroidJUnit4::class)
 class NotificationServiceTest : KoinComponent {
-
     private lateinit var context: Context
     private lateinit var listener: TestableNotificationListener
     private lateinit var transactionRepository: TransactionRepository
     private lateinit var rawMessageRepository: RawMessageRepository
 
-    class TestableNotificationListener(context: Context) : TransactionNotificationListener() {
+    class TestableNotificationListener(
+        context: Context
+    ) : TransactionNotificationListener() {
         init {
             attachBaseContext(context)
         }
@@ -75,69 +75,72 @@ class NotificationServiceTest : KoinComponent {
     }
 
     @Test
-    fun test_Notification_ParsesBankSMS(): Unit = runBlocking {
-        val text = "Rs.500 debited from A/c XX1234"
-        val sbn = createMockSbn(
-            packageName = "com.google.android.apps.messaging",
-            title = "VK-HDFCBK",
-            text = text
-        )
+    fun test_Notification_ParsesBankSMS(): Unit =
+        runBlocking {
+            val text = "Rs.500 debited from A/c XX1234"
+            val sbn = createMockSbn(
+                packageName = "com.google.android.apps.messaging",
+                title = "VK-HDFCBK",
+                text = text
+            )
 
-        listener.onNotificationPosted(sbn)
+            listener.onNotificationPosted(sbn)
 
-        // Polling loop to wait for async ingest in serviceScope
-        var detectedTx: Transaction? = null
-        val deadline = System.currentTimeMillis() + 6000L
-        while (System.currentTimeMillis() < deadline) {
-            val all = transactionRepository.getAll().firstOrNull().orEmpty()
-            detectedTx = all.find { it.amount == 500.0 && it.rawText.contains("XX1234") }
-            if (detectedTx != null) break
-            kotlinx.coroutines.delay(100)
+            // Polling loop to wait for async ingest in serviceScope
+            var detectedTx: Transaction? = null
+            val deadline = System.currentTimeMillis() + 6000L
+            while (System.currentTimeMillis() < deadline) {
+                val all = transactionRepository.getAll().firstOrNull().orEmpty()
+                detectedTx = all.find { it.amount == 500.0 && it.rawText.contains("XX1234") }
+                if (detectedTx != null) break
+                kotlinx.coroutines.delay(100)
+            }
+
+            assertNotNull("Expected transaction was not saved to database", detectedTx)
+            assertEquals(500.0, detectedTx!!.amount, 0.01)
+            assertEquals(TransactionType.DEBIT, detectedTx.type)
+
+            // Verify RawMessage is ingested
+            val rawMessages = rawMessageRepository.getRecent(50)
+            val matchingRaw = rawMessages.find { it.text.contains("Rs.500 debited") }
+            assertNotNull("RawMessage was not found in rawMessageRepository", matchingRaw)
         }
 
-        assertNotNull("Expected transaction was not saved to database", detectedTx)
-        assertEquals(500.0, detectedTx!!.amount, 0.01)
-        assertEquals(TransactionType.DEBIT, detectedTx.type)
+    @Test
+    fun test_Notification_IgnoresPromos(): Unit =
+        runBlocking {
+            val countBefore = transactionRepository.getAll().firstOrNull()?.size ?: 0
+            val sbn = createMockSbn(
+                packageName = "com.zomato",
+                title = "Zomato Deals",
+                text = "Get ₹100 off your next order!"
+            )
 
-        // Verify RawMessage is ingested
-        val rawMessages = rawMessageRepository.getRecent(50)
-        val matchingRaw = rawMessages.find { it.text.contains("Rs.500 debited") }
-        assertNotNull("RawMessage was not found in rawMessageRepository", matchingRaw)
-    }
+            listener.onNotificationPosted(sbn)
+
+            // Wait to allow any potential background processing
+            kotlinx.coroutines.delay(1500)
+
+            val countAfter = transactionRepository.getAll().firstOrNull()?.size ?: 0
+            assertEquals("Promo notification must be ignored without creating a transaction", countBefore, countAfter)
+        }
 
     @Test
-    fun test_Notification_IgnoresPromos(): Unit = runBlocking {
-        val countBefore = transactionRepository.getAll().firstOrNull()?.size ?: 0
-        val sbn = createMockSbn(
-            packageName = "com.zomato",
-            title = "Zomato Deals",
-            text = "Get ₹100 off your next order!"
-        )
+    fun test_Notification_IgnoresOTP(): Unit =
+        runBlocking {
+            val countBefore = transactionRepository.getAll().firstOrNull()?.size ?: 0
+            val sbn = createMockSbn(
+                packageName = "com.google.android.apps.messaging",
+                title = "VK-HDFCBK",
+                text = "OTP is 123456"
+            )
 
-        listener.onNotificationPosted(sbn)
+            listener.onNotificationPosted(sbn)
 
-        // Wait to allow any potential background processing
-        kotlinx.coroutines.delay(1500)
+            // Wait to allow any potential background processing
+            kotlinx.coroutines.delay(1500)
 
-        val countAfter = transactionRepository.getAll().firstOrNull()?.size ?: 0
-        assertEquals("Promo notification must be ignored without creating a transaction", countBefore, countAfter)
-    }
-
-    @Test
-    fun test_Notification_IgnoresOTP(): Unit = runBlocking {
-        val countBefore = transactionRepository.getAll().firstOrNull()?.size ?: 0
-        val sbn = createMockSbn(
-            packageName = "com.google.android.apps.messaging",
-            title = "VK-HDFCBK",
-            text = "OTP is 123456"
-        )
-
-        listener.onNotificationPosted(sbn)
-
-        // Wait to allow any potential background processing
-        kotlinx.coroutines.delay(1500)
-
-        val countAfter = transactionRepository.getAll().firstOrNull()?.size ?: 0
-        assertEquals("OTP notification must not create a transaction", countBefore, countAfter)
-    }
+            val countAfter = transactionRepository.getAll().firstOrNull()?.size ?: 0
+            assertEquals("OTP notification must not create a transaction", countBefore, countAfter)
+        }
 }

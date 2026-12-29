@@ -6,6 +6,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -28,7 +29,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class RecompositionTest {
-
     @get:Rule
     val composeTestRule = createComposeRule()
 
@@ -39,6 +39,7 @@ class RecompositionTest {
         var numpadRecompositions = 0
 
         composeTestRule.setContent {
+            val onNumpadRecompose = remember<() -> Unit> { { numpadRecompositions++ } }
             MaterialTheme {
                 Column {
                     OutlinedTextField(
@@ -47,7 +48,7 @@ class RecompositionTest {
                         modifier = Modifier.testTag(TestTags.ADD_TX_MERCHANT_INPUT)
                     )
                     MerchantCounterProbe(merchant) { merchantRecompositions++ }
-                    IsolatedNumpad(onRecompose = { numpadRecompositions++ })
+                    IsolatedNumpad(onRecompose = onNumpadRecompose)
                 }
             }
         }
@@ -72,7 +73,10 @@ class RecompositionTest {
     }
 
     @androidx.compose.runtime.Composable
-    private fun MerchantCounterProbe(text: String, onRecompose: () -> Unit) {
+    private fun MerchantCounterProbe(
+        text: String,
+        onRecompose: () -> Unit
+    ) {
         SideEffect { onRecompose() }
         // Read `text` so this scope subscribes to merchant state changes
         if (text.isEmpty()) Unit

@@ -79,15 +79,21 @@ fun TransactionSearchBar(
                 .size(48.dp)
                 .clip(RadiusMedium)
                 .background(
-                    if (hasActiveFilters) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    if (hasActiveFilters) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    }
                 )
         ) {
             Icon(
                 painter = painterResource(Res.drawable.ic_filter_list),
                 contentDescription = stringResource(Res.string.tx_filter_title),
-                tint = if (hasActiveFilters) MaterialTheme.colorScheme.onPrimaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant
+                tint = if (hasActiveFilters) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
             )
         }
     }

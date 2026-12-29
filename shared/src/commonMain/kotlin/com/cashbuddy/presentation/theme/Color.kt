@@ -44,6 +44,9 @@ val ExpenseCrimson = DangerRed
 val IncomeEmerald = AccentEmerald
 
 fun debitAmountColor(): Color = DangerRed
+
 fun creditAmountColor(): Color = AccentEmerald
 
-fun getCategoryColor(name: String?): Color = com.cashbuddy.domain.model.CategoryRegistry.getColor(name)
+fun getCategoryColor(name: String?): Color =
+    com.cashbuddy.domain.model.CategoryRegistry
+        .getColor(name)

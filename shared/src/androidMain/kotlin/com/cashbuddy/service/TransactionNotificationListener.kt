@@ -26,11 +26,12 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-open class TransactionNotificationListener : NotificationListenerService(), KoinComponent {
-
+open class TransactionNotificationListener :
+    NotificationListenerService(),
+    KoinComponent {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-   // private val transactionRepository: TransactionRepository by inject()
+    // private val transactionRepository: TransactionRepository by inject()
     private val accountRepository: AccountRepository by inject()
     private val categoryRepository: CategoryRepository by inject()
     private val settingsRepository: SettingsRepository by inject()
@@ -45,6 +46,7 @@ open class TransactionNotificationListener : NotificationListenerService(), Koin
         const val REVIEW_CHANNEL_ID = "cashbuddy_review_channel"
         const val REVIEW_CHANNEL_NAME = "Transaction Reviews"
         const val NOTIFICATION_ID_BASE = 1000
+
         // Audit fix P2: bounded notification input (see onNotificationPosted).
         private const val MAX_TEXT_CHARS = 4000
         private const val MAX_TITLE_CHARS = 200
@@ -111,8 +113,16 @@ open class TransactionNotificationListener : NotificationListenerService(), Koin
             rawTitle.isBlank() && !usableSubText.isNullOrBlank() -> usableSubText
             else -> rawTitle
         }
-        val shortText = extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
-        val bigText = extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT)?.toString()?.trim().orEmpty()
+        val shortText = extras
+            .getCharSequence(android.app.Notification.EXTRA_TEXT)
+            ?.toString()
+            ?.trim()
+            .orEmpty()
+        val bigText = extras
+            .getCharSequence(android.app.Notification.EXTRA_BIG_TEXT)
+            ?.toString()
+            ?.trim()
+            .orEmpty()
         var text = when {
             bigText.isNotBlank() && shortText.isNotBlank() && !bigText.contains(shortText, ignoreCase = true) ->
                 "$shortText\n$bigText"
@@ -131,7 +141,8 @@ open class TransactionNotificationListener : NotificationListenerService(), Koin
 
         // Extract from MessagingStyle notifications (e.g. Google Messages, Samsung Messages)
         var senderId: String? = null
-        val messagingStyle = androidx.core.app.NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(activeSbn.notification)
+        val messagingStyle = androidx.core.app.NotificationCompat.MessagingStyle
+            .extractMessagingStyleFromNotification(activeSbn.notification)
         if (messagingStyle != null) {
             val messages = messagingStyle.messages
             if (messages.isNotEmpty()) {
@@ -226,7 +237,8 @@ open class TransactionNotificationListener : NotificationListenerService(), Koin
 
                 // 4. Notify Assistant layer (Glance widget & persistent status) of new transaction
                 if (outcome is com.cashbuddy.core.prob.PipelineOutcome.Logged ||
-                    outcome is com.cashbuddy.core.prob.PipelineOutcome.PendingReview) {
+                    outcome is com.cashbuddy.core.prob.PipelineOutcome.PendingReview
+                ) {
                     try {
                         val updateIntent = Intent("com.cashbuddy.ACTION_TRANSACTIONS_UPDATED").apply {
                             setPackage(applicationContext.packageName)
@@ -256,7 +268,11 @@ open class TransactionNotificationListener : NotificationListenerService(), Koin
         }
     }
 
-    private fun showReviewAlert(transactionId: Long, amount: Double, merchant: String) {
+    private fun showReviewAlert(
+        transactionId: Long,
+        amount: Double,
+        merchant: String
+    ) {
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
 
         // Launch app directly into review flow
@@ -279,7 +295,8 @@ open class TransactionNotificationListener : NotificationListenerService(), Koin
             String.format("%.2f", amount)
         }
 
-        val notification = NotificationCompat.Builder(this, REVIEW_CHANNEL_ID)
+        val notification = NotificationCompat
+            .Builder(this, REVIEW_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_notify_more)
             .setContentTitle("Transaction Review Required")
             .setContentText("$formattedAmount at $merchant needs your confirmation")

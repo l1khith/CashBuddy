@@ -6,6 +6,7 @@ import com.cashbuddy.domain.model.DebugLogFilter
 
 interface DebugLogRepository {
     suspend fun insert(entry: DebugLogEntry)
+
     suspend fun updateClassification(
         id: String,
         detectedSource: String?,
@@ -14,7 +15,12 @@ interface DebugLogRepository {
         contributionsJson: String?,
         fieldConfidencesJson: String?
     )
-    suspend fun updatePolicy(id: String, policyAction: String?)
+
+    suspend fun updatePolicy(
+        id: String,
+        policyAction: String?
+    )
+
     suspend fun updateOutcome(
         id: String,
         policyAction: String?,
@@ -31,8 +37,11 @@ interface DebugLogRepository {
      * attributed back to the classification's per-signal contributions.
      */
     suspend fun getByResultingTxId(txId: String): DebugLogEntry?
+
     suspend fun clearAll()
+
     suspend fun count(): Long
+
     suspend fun filterLogsPage(
         filter: DebugLogFilter,
         cursorTimestamp: Long?,

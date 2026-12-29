@@ -13,8 +13,9 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-class AndroidKeystoreManager(private val context: Context) {
-
+class AndroidKeystoreManager(
+    private val context: Context
+) {
     companion object {
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val MASTER_KEY_ALIAS = "cashbuddy_master_key"
@@ -32,53 +33,55 @@ class AndroidKeystoreManager(private val context: Context) {
      * or generates a new cryptographically random passphrase and encrypts it
      * into the hardware-backed vault if not yet created.
      */
-    fun getOrCreateDatabasePassphrase(): ByteArray = synchronized(lock) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val encryptedBase64 = prefs.getString(KEY_ENCRYPTED_PASSPHRASE, null)
-        val ivBase64 = prefs.getString(KEY_GCM_IV, null)
+    fun getOrCreateDatabasePassphrase(): ByteArray =
+        synchronized(lock) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val encryptedBase64 = prefs.getString(KEY_ENCRYPTED_PASSPHRASE, null)
+            val ivBase64 = prefs.getString(KEY_GCM_IV, null)
 
-        if (encryptedBase64 != null && ivBase64 != null) {
-            try {
-                val encryptedBytes = Base64.decode(encryptedBase64, Base64.NO_WRAP)
-                val iv = Base64.decode(ivBase64, Base64.NO_WRAP)
-                return decryptPassphrase(encryptedBytes, iv)
-            } catch (e: Exception) {
-                // CRITICAL: Never overwrite key if an existing encrypted database exists
-                // Doing so would make the database permanently unreadable
-                val dbFile = context.getDatabasePath("cashbuddy.db")
-                if (dbFile.exists()) {
-                    throw IllegalStateException(
-                        "Hardware Keystore decryption failed for existing database. " +
-                        "Cannot regenerate passphrase without destroying user data.",
-                        e
-                    )
+            if (encryptedBase64 != null && ivBase64 != null) {
+                try {
+                    val encryptedBytes = Base64.decode(encryptedBase64, Base64.NO_WRAP)
+                    val iv = Base64.decode(ivBase64, Base64.NO_WRAP)
+                    return decryptPassphrase(encryptedBytes, iv)
+                } catch (e: Exception) {
+                    // CRITICAL: Never overwrite key if an existing encrypted database exists
+                    // Doing so would make the database permanently unreadable
+                    val dbFile = context.getDatabasePath("cashbuddy.db")
+                    if (dbFile.exists()) {
+                        throw IllegalStateException(
+                            "Hardware Keystore decryption failed for existing database. " +
+                                "Cannot regenerate passphrase without destroying user data.",
+                            e
+                        )
+                    }
+                    // Only fall through to generate fresh key if no database file exists yet
                 }
-                // Only fall through to generate fresh key if no database file exists yet
             }
+
+            // Check if existing database exists before generating new passphrase
+            val dbFile = context.getDatabasePath("cashbuddy.db")
+            if (dbFile.exists() && dbFile.length() > 0) {
+                throw IllegalStateException(
+                    "Encrypted database exists on disk, but keystore vault passphrase was lost or missing. " +
+                        "Refusing to generate a new key to prevent irreversible database corruption."
+                )
+            }
+
+            // Generate cryptographically secure random 32-byte passphrase
+            val freshPassphrase = ByteArray(PASSPHRASE_BYTE_LENGTH)
+            SecureRandom().nextBytes(freshPassphrase)
+
+            // Encrypt with Android Keystore hardware key
+            val (ciphertext, iv) = encryptPassphrase(freshPassphrase)
+            prefs
+                .edit()
+                .putString(KEY_ENCRYPTED_PASSPHRASE, Base64.encodeToString(ciphertext, Base64.NO_WRAP))
+                .putString(KEY_GCM_IV, Base64.encodeToString(iv, Base64.NO_WRAP))
+                .commit()
+
+            return freshPassphrase
         }
-
-        // Check if existing database exists before generating new passphrase
-        val dbFile = context.getDatabasePath("cashbuddy.db")
-        if (dbFile.exists() && dbFile.length() > 0) {
-            throw IllegalStateException(
-                "Encrypted database exists on disk, but keystore vault passphrase was lost or missing. " +
-                "Refusing to generate a new key to prevent irreversible database corruption."
-            )
-        }
-
-        // Generate cryptographically secure random 32-byte passphrase
-        val freshPassphrase = ByteArray(PASSPHRASE_BYTE_LENGTH)
-        SecureRandom().nextBytes(freshPassphrase)
-
-        // Encrypt with Android Keystore hardware key
-        val (ciphertext, iv) = encryptPassphrase(freshPassphrase)
-        prefs.edit()
-            .putString(KEY_ENCRYPTED_PASSPHRASE, Base64.encodeToString(ciphertext, Base64.NO_WRAP))
-            .putString(KEY_GCM_IV, Base64.encodeToString(iv, Base64.NO_WRAP))
-            .commit()
-
-        return freshPassphrase
-    }
 
     private fun getOrCreateMasterKey(): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
@@ -99,14 +102,14 @@ class AndroidKeystoreManager(private val context: Context) {
         )
 
         val hasStrongBox = preferStrongBox &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-                context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
 
-        val builder = KeyGenParameterSpec.Builder(
-            MASTER_KEY_ALIAS,
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-        )
-            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+        val builder = KeyGenParameterSpec
+            .Builder(
+                MASTER_KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)
             .setRandomizedEncryptionRequired(true)
@@ -135,7 +138,10 @@ class AndroidKeystoreManager(private val context: Context) {
         return Pair(ciphertext, iv)
     }
 
-    private fun decryptPassphrase(ciphertext: ByteArray, iv: ByteArray): ByteArray {
+    private fun decryptPassphrase(
+        ciphertext: ByteArray,
+        iv: ByteArray
+    ): ByteArray {
         val masterKey = getOrCreateMasterKey()
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         val spec = GCMParameterSpec(GCM_TAG_LENGTH, iv)

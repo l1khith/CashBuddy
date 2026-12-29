@@ -20,7 +20,9 @@ sealed interface ScreenRoute {
     data object Accounts : ScreenRoute
 
     @Serializable
-    data class TransactionDetail(val transactionId: Long) : ScreenRoute
+    data class TransactionDetail(
+        val transactionId: Long
+    ) : ScreenRoute
 
     @Serializable
     data object ReviewInbox : ScreenRoute
@@ -32,7 +34,10 @@ sealed interface ScreenRoute {
     data object Budgets : ScreenRoute
 
     @Serializable
-    data class BudgetDrilldown(val category: String, val period: String) : ScreenRoute
+    data class BudgetDrilldown(
+        val category: String,
+        val period: String
+    ) : ScreenRoute
 
     @Serializable
     data object Settings : ScreenRoute

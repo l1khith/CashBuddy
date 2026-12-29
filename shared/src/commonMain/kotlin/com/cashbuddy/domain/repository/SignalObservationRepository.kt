@@ -11,7 +11,14 @@ data class SignalObservation(
 
 interface SignalObservationRepository {
     suspend fun get(signal: String): SignalObservation?
+
     suspend fun getAll(): List<SignalObservation>
-    suspend fun updateObservation(signal: String, wasCorrect: Boolean, wasPositive: Boolean)
+
+    suspend fun updateObservation(
+        signal: String,
+        wasCorrect: Boolean,
+        wasPositive: Boolean
+    )
+
     suspend fun reset()
 }

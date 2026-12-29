@@ -69,8 +69,7 @@ private val E2E_TESTS: List<Triple<String, String, String>> = listOf(
 )
 
 /** @return true if the installed APK is debuggable (debug variants + `-g` installs). */
-fun isDebuggableBuild(context: Context): Boolean =
-    (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+fun isDebuggableBuild(context: Context): Boolean = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -89,9 +88,7 @@ fun E2eDebugHarness() {
     var customBody by remember { mutableStateOf("") }
 
     // Single action entry: DRY-RUN evaluates read-only; live mode posts through the listener.
-    val runAction: (String, String, String) -> Unit = @androidx.annotation.RequiresPermission(
-        android.Manifest.permission.POST_NOTIFICATIONS
-    ) { planId, title, body ->
+    val runAction: (String, String, String) -> Unit = { planId, title, body ->
         if (dryRun) {
             scope.launch {
                 sheetReport = try {
@@ -101,12 +98,28 @@ fun E2eDebugHarness() {
                 }
             }
         } else {
-            sheetReport = postE2eNotification(context, planId, title, body)
+            val canPost = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ||
+                androidx.core.content.ContextCompat.checkSelfPermission(
+                    context,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            sheetReport = if (canPost) {
+                try {
+                    postE2eNotification(context, planId, title, body)
+                } catch (e: SecurityException) {
+                    "LIVE POST BLOCKED (SecurityException): ${e.message}"
+                }
+            } else {
+                "LIVE POST BLOCKED: POST_NOTIFICATIONS permission not granted."
+            }
         }
     }
 
     // Discreet floating pill, mid-left edge (avoids status bar and app bottom nav).
-    Box(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
+    Box(
+        modifier = androidx.compose.ui.Modifier
+            .fillMaxSize()
+    ) {
         Surface(
             shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.primaryContainer,
@@ -247,10 +260,16 @@ private fun ListenerStatusRow() {
 }
 
 @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-private fun postE2eNotification(context: Context, planId: String, title: String, body: String): String {
+private fun postE2eNotification(
+    context: Context,
+    planId: String,
+    title: String,
+    body: String
+): String {
     return try {
         ensureE2eChannel(context)
-        val notification = NotificationCompat.Builder(context, E2E_CHANNEL_ID)
+        val notification = NotificationCompat
+            .Builder(context, E2E_CHANNEL_ID)
             .setSmallIcon(context.applicationInfo.icon)
             .setContentTitle(title)
             .setContentText(body)
@@ -265,7 +284,7 @@ private fun postE2eNotification(context: Context, planId: String, title: String,
     }
 }
 
-private fun ensureE2eChannel(context: Context) {    
+private fun ensureE2eChannel(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
@@ -286,8 +305,12 @@ private fun ensureE2eChannel(context: Context) {
  * exactly as production would evaluate them; the report describes what the
  * live path WOULD have stored/ignored/merged.
  */
-private suspend fun runDryRunAnalysis(title: String, body: String): String {
-    val koin = org.koin.core.context.GlobalContext.get()
+private suspend fun runDryRunAnalysis(
+    title: String,
+    body: String
+): String {
+    val koin = org.koin.core.context.GlobalContext
+        .get()
     val sourceDetector = koin.get<com.cashbuddy.core.prob.SourceDetector>()
     val evidenceExtractor = koin.get<com.cashbuddy.core.prob.EvidenceExtractor>()
     val classifier = koin.get<com.cashbuddy.core.prob.ProbabilisticClassifier>()

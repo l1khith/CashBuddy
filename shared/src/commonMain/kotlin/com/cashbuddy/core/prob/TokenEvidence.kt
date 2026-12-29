@@ -56,7 +56,10 @@ class TokenEvidenceExtractor(
         return evaluateWithTokens(messageTokens, significant)
     }
 
-    private fun evaluateWithTokens(tokens: Set<String>, significant: Map<String, TokenStats>): TokenEvidence {
+    private fun evaluateWithTokens(
+        tokens: Set<String>,
+        significant: Map<String, TokenStats>
+    ): TokenEvidence {
         if (tokens.isEmpty() || significant.isEmpty()) {
             return TokenEvidence(
                 tokenLogOdds = 0.0,

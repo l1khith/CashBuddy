@@ -20,7 +20,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ProbabilisticEngineTest {
-
     private val sourceDetector = SourceDetector()
     private val evidenceExtractor = EvidenceExtractor()
     private val classifier = ProbabilisticClassifier(calibrator = NoOpCalibrator)
@@ -217,7 +216,7 @@ class ProbabilisticEngineTest {
         assertNull(evidenceExtractor.extractAmount("Bitcoin hits ₹100k today"))
         assertNull(evidenceExtractor.extractAmount("Funded with $50M round"))
         assertNull(evidenceExtractor.extractAmount("Valuation is INR 10B"))
-        
+
         assertEquals(60.0, evidenceExtractor.extractAmount("Paid $60 to store"))
         assertEquals(60.50, evidenceExtractor.extractAmount("Sent $60.50 via UPI"))
         assertEquals(500.0, evidenceExtractor.extractAmount("Debited ₹500 from A/c"))
@@ -469,11 +468,15 @@ class ProbabilisticEngineTest {
 
     @Test
     fun testRecentStateRepository_IndependentSameAmountNotPenalized() {
-        val repo = com.cashbuddy.core.prob.RecentStateRepository()
+        val repo = com.cashbuddy.core.prob
+            .RecentStateRepository()
         val t0 = 1727600000000L
 
         // Rapido ₹50 transaction recorded
-        repo.record(com.cashbuddy.core.prob.RecentTx(amount = 50.0, merchant = "Rapido", sourcePackage = "com.rapido.passenger", timestamp = t0))
+        repo.record(
+            com.cashbuddy.core.prob
+                .RecentTx(amount = 50.0, merchant = "Rapido", sourcePackage = "com.rapido.passenger", timestamp = t0)
+        )
 
         // 2 minutes later, Zomato ₹50 transaction arrives
         val isDuplicate = repo.recentSimilarAmount(
@@ -488,11 +491,15 @@ class ProbabilisticEngineTest {
 
     @Test
     fun testRecentStateRepository_SameMerchantSameAmountDetected() {
-        val repo = com.cashbuddy.core.prob.RecentStateRepository()
+        val repo = com.cashbuddy.core.prob
+            .RecentStateRepository()
         val t0 = 1727600000000L
 
         // SmartQ ₹130 transaction recorded
-        repo.record(com.cashbuddy.core.prob.RecentTx(amount = 130.0, merchant = "SmartQ", sourcePackage = "com.smartq", timestamp = t0))
+        repo.record(
+            com.cashbuddy.core.prob
+                .RecentTx(amount = 130.0, merchant = "SmartQ", sourcePackage = "com.smartq", timestamp = t0)
+        )
 
         // 30 seconds later, duplicate SmartQ ₹130 arrives
         val isDuplicate = repo.recentSimilarAmount(
@@ -507,7 +514,8 @@ class ProbabilisticEngineTest {
 
     @Test
     fun testRecentStateRepository_BurstDetected() {
-        val repo = com.cashbuddy.core.prob.RecentStateRepository()
+        val repo = com.cashbuddy.core.prob
+            .RecentStateRepository()
         val t0 = 1727600000000L
 
         repo.recordRaw(t0, "com.pkg1")
@@ -772,119 +780,122 @@ class ProbabilisticEngineTest {
     }
 
     @Test
-    fun testClassifyRaw_DropsNoiseBeforeExtractionAndPassesTransactions() = runBlocking {
-        val rawNoise = RawMessage(
-            id = "reddit-news",
-            sourceType = SourceType.NOTIFICATION,
-            packageName = "com.reddit.frontpage",
-            senderId = null,
-            title = "New in r/Polymarket",
-            text = "Bitcoin's November selloff is accelerating. Is $60K next?",
-            timestamp = 1727000000000L
-        )
+    fun testClassifyRaw_DropsNoiseBeforeExtractionAndPassesTransactions() =
+        runBlocking {
+            val rawNoise = RawMessage(
+                id = "reddit-news",
+                sourceType = SourceType.NOTIFICATION,
+                packageName = "com.reddit.frontpage",
+                senderId = null,
+                title = "New in r/Polymarket",
+                text = "Bitcoin's November selloff is accelerating. Is $60K next?",
+                timestamp = 1727000000000L
+            )
 
-        val noiseResult = classifier.classifyRaw(rawNoise)
-        // With default fallback classifier, p is low (< 0.30)
-        assertTrue(noiseResult.pTransaction < 0.30, "Social media news must score below qualification threshold")
-        assertNull(noiseResult.amount, "Unqualified candidate must have null amount")
-        assertNull(noiseResult.merchant, "Unqualified candidate must have null merchant")
+            val noiseResult = classifier.classifyRaw(rawNoise)
+            // With default fallback classifier, p is low (< 0.30)
+            assertTrue(noiseResult.pTransaction < 0.30, "Social media news must score below qualification threshold")
+            assertNull(noiseResult.amount, "Unqualified candidate must have null amount")
+            assertNull(noiseResult.merchant, "Unqualified candidate must have null merchant")
 
-        val rawTx = RawMessage(
-            id = "real-tx",
-            sourceType = SourceType.NOTIFICATION,
-            packageName = "com.google.android.apps.nbu.paisa.user",
-            senderId = null,
-            title = "Google Pay",
-            text = "Paid ₹450 to Chai Point. UPI Ref: 123456789012",
-            timestamp = 1727000000000L
-        )
+            val rawTx = RawMessage(
+                id = "real-tx",
+                sourceType = SourceType.NOTIFICATION,
+                packageName = "com.google.android.apps.nbu.paisa.user",
+                senderId = null,
+                title = "Google Pay",
+                text = "Paid ₹450 to Chai Point. UPI Ref: 123456789012",
+                timestamp = 1727000000000L
+            )
 
-        val txResult = classifier.classifyRaw(rawTx)
-        assertTrue(txResult.pTransaction >= 0.30, "Valid payment must qualify")
-        assertEquals(450.0, txResult.amount)
-        assertEquals("Chai Point", txResult.merchant)
-        assertEquals("123456789012", txResult.utr)
-    }
-
-    @Test
-    fun classifyRaw_merchantAppPaymentConfirmationQualifies() = runBlocking {
-        val classifier = ProbabilisticClassifier()
-        val rawSmartQ = RawMessage(
-            id = "smartq-tx",
-            sourceType = SourceType.NOTIFICATION,
-            packageName = "com.thesmartq.smartq",
-            senderId = null,
-            title = "Payment Successful",
-            text = "Your payment of ₹105.0 was successful. Thank you for ordering!",
-            timestamp = 1727000000000L
-        )
-
-        val result = classifier.classifyRaw(rawSmartQ)
-        assertTrue(result.evidence.hasAmount, "Evidence must detect ₹105.0 amount")
-        assertTrue(result.pTransaction >= 0.30, "Genuine merchant payment confirmation must qualify (got p=${result.pTransaction})")
-        assertEquals(105.0, result.amount)
-    }
+            val txResult = classifier.classifyRaw(rawTx)
+            assertTrue(txResult.pTransaction >= 0.30, "Valid payment must qualify")
+            assertEquals(450.0, txResult.amount)
+            assertEquals("Chai Point", txResult.merchant)
+            assertEquals("123456789012", txResult.utr)
+        }
 
     @Test
-    fun classifyRaw_sbiUpiSmsWithoutCurrencySymbolQualifies() = runBlocking {
-        val classifier = ProbabilisticClassifier()
-        val rawSbi = RawMessage(
-            id = "upi-sms-1500",
-            sourceType = SourceType.NOTIFICATION,
-            packageName = "com.google.android.apps.messaging",
-            senderId = "XX-BANKUPI-S",
-            title = "XX-BANKUPI-S",
-            text = "Dear UPI user A/C X0000 debited by 1500.00 on date 07Dec26 trf to Test Merchant Refno 000000000001 If not u? call-1800000001 for other services-1800000002-BANK",
-            timestamp = 1727000000000L
-        )
+    fun classifyRaw_merchantAppPaymentConfirmationQualifies() =
+        runBlocking {
+            val classifier = ProbabilisticClassifier()
+            val rawSmartQ = RawMessage(
+                id = "smartq-tx",
+                sourceType = SourceType.NOTIFICATION,
+                packageName = "com.thesmartq.smartq",
+                senderId = null,
+                title = "Payment Successful",
+                text = "Your payment of ₹105.0 was successful. Thank you for ordering!",
+                timestamp = 1727000000000L
+            )
 
-        val result = classifier.classifyRaw(rawSbi)
-        assertTrue(result.evidence.hasAmount, "Evidence must detect currency-less 1500.00 amount")
-        assertTrue(result.evidence.amountAndDebitSameSentence, "Evidence must detect debited same sentence")
-        assertTrue(result.evidence.senderLooksBank, "XX-BANKUPI-S must match DLT bank sender check")
-        assertTrue(result.pTransaction >= 0.30, "Genuine UPI SMS must qualify (got p=${result.pTransaction})")
-        assertEquals(1500.0, result.amount)
-        assertEquals(TransactionType.DEBIT, result.type)
-        assertEquals("0000", result.accountLast4)
-        assertEquals("000000000001", result.utr)
-    }
+            val result = classifier.classifyRaw(rawSmartQ)
+            assertTrue(result.evidence.hasAmount, "Evidence must detect ₹105.0 amount")
+            assertTrue(result.pTransaction >= 0.30, "Genuine merchant payment confirmation must qualify (got p=${result.pTransaction})")
+            assertEquals(105.0, result.amount)
+        }
 
     @Test
-    fun classifyRaw_bankEmailNotificationsQualifyAndExtractCleanly() = runBlocking {
-        val classifier = ProbabilisticClassifier()
+    fun classifyRaw_sbiUpiSmsWithoutCurrencySymbolQualifies() =
+        runBlocking {
+            val classifier = ProbabilisticClassifier()
+            val rawSbi = RawMessage(
+                id = "upi-sms-1500",
+                sourceType = SourceType.NOTIFICATION,
+                packageName = "com.google.android.apps.messaging",
+                senderId = "XX-BANKUPI-S",
+                title = "XX-BANKUPI-S",
+                text = "Dear UPI user A/C X0000 debited by 1500.00 on date 07Dec26 trf to Test Merchant Refno 000000000001 If not u? call-1800000001 for other services-1800000002-BANK",
+                timestamp = 1727000000000L
+            )
 
-        val debitEmail = RawMessage(
-            id = "bank-email-300",
-            sourceType = SourceType.NOTIFICATION,
-            packageName = "com.google.android.gm",
-            senderId = null,
-            title = "user@gmail.com · Bank Alerts",
-            text = "Transaction Alert\nDear Customer, Rs.300.00 has been successfully debited from your Bank Account ending 0000 on 13-12-26 to Test Merchant under UPI Reference Number (RRN) 000000000001.",
-            timestamp = 1727000000000L
-        )
-        val debitResult = classifier.classifyRaw(debitEmail)
-        assertTrue(debitResult.pTransaction >= 0.30, "Bank debit email must qualify (got p=${debitResult.pTransaction})")
-        assertEquals(300.0, debitResult.amount)
-        assertEquals(TransactionType.DEBIT, debitResult.type)
-        assertEquals("0000", debitResult.accountLast4)
-        assertEquals("000000000001", debitResult.utr)
-        assertEquals("Test Merchant", debitResult.merchant)
+            val result = classifier.classifyRaw(rawSbi)
+            assertTrue(result.evidence.hasAmount, "Evidence must detect currency-less 1500.00 amount")
+            assertTrue(result.evidence.amountAndDebitSameSentence, "Evidence must detect debited same sentence")
+            assertTrue(result.evidence.senderLooksBank, "XX-BANKUPI-S must match DLT bank sender check")
+            assertTrue(result.pTransaction >= 0.30, "Genuine UPI SMS must qualify (got p=${result.pTransaction})")
+            assertEquals(1500.0, result.amount)
+            assertEquals(TransactionType.DEBIT, result.type)
+            assertEquals("0000", result.accountLast4)
+            assertEquals("000000000001", result.utr)
+        }
 
-        val creditEmail = RawMessage(
-            id = "bank-email-10",
-            sourceType = SourceType.NOTIFICATION,
-            packageName = "com.google.android.gm",
-            senderId = null,
-            title = "user@gmail.com · bankalerts",
-            text = "UPI/IMPS/MB Transaction Alert\nDear Customer, Thanking you for banking with Sample Bank. An amount of INR 10.00 has been CREDITED on 14/12/26 to your account XXX000 from Test Sender with UPI Ref No.:000000000002. Total Available Balance INR 12,345.67.",
-            timestamp = 1727000000000L
-        )
-        val creditResult = classifier.classifyRaw(creditEmail)
-        assertTrue(creditResult.pTransaction >= 0.30, "Bank credit email must qualify (got p=${creditResult.pTransaction})")
-        assertEquals(10.0, creditResult.amount)
-        assertEquals(TransactionType.CREDIT, creditResult.type)
-        assertEquals("000", creditResult.accountLast4)
-        assertEquals("000000000002", creditResult.utr)
-    }
+    @Test
+    fun classifyRaw_bankEmailNotificationsQualifyAndExtractCleanly() =
+        runBlocking {
+            val classifier = ProbabilisticClassifier()
+
+            val debitEmail = RawMessage(
+                id = "bank-email-300",
+                sourceType = SourceType.NOTIFICATION,
+                packageName = "com.google.android.gm",
+                senderId = null,
+                title = "user@gmail.com · Bank Alerts",
+                text = "Transaction Alert\nDear Customer, Rs.300.00 has been successfully debited from your Bank Account ending 0000 on 13-12-26 to Test Merchant under UPI Reference Number (RRN) 000000000001.",
+                timestamp = 1727000000000L
+            )
+            val debitResult = classifier.classifyRaw(debitEmail)
+            assertTrue(debitResult.pTransaction >= 0.30, "Bank debit email must qualify (got p=${debitResult.pTransaction})")
+            assertEquals(300.0, debitResult.amount)
+            assertEquals(TransactionType.DEBIT, debitResult.type)
+            assertEquals("0000", debitResult.accountLast4)
+            assertEquals("000000000001", debitResult.utr)
+            assertEquals("Test Merchant", debitResult.merchant)
+
+            val creditEmail = RawMessage(
+                id = "bank-email-10",
+                sourceType = SourceType.NOTIFICATION,
+                packageName = "com.google.android.gm",
+                senderId = null,
+                title = "user@gmail.com · bankalerts",
+                text = "UPI/IMPS/MB Transaction Alert\nDear Customer, Thanking you for banking with Sample Bank. An amount of INR 10.00 has been CREDITED on 14/12/26 to your account XXX000 from Test Sender with UPI Ref No.:000000000002. Total Available Balance INR 12,345.67.",
+                timestamp = 1727000000000L
+            )
+            val creditResult = classifier.classifyRaw(creditEmail)
+            assertTrue(creditResult.pTransaction >= 0.30, "Bank credit email must qualify (got p=${creditResult.pTransaction})")
+            assertEquals(10.0, creditResult.amount)
+            assertEquals(TransactionType.CREDIT, creditResult.type)
+            assertEquals("000", creditResult.accountLast4)
+            assertEquals("000000000002", creditResult.utr)
+        }
 }
-

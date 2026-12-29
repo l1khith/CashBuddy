@@ -25,8 +25,8 @@ import kotlin.math.roundToLong
 class WeeklyDigestWorker(
     appContext: Context,
     workerParams: WorkerParameters
-) : CoroutineWorker(appContext, workerParams), KoinComponent {
-
+) : CoroutineWorker(appContext, workerParams),
+    KoinComponent {
     private val transactionRepository: TransactionRepository by inject()
     private val categoryRepository: CategoryRepository by inject()
     private val settingsRepository: SettingsRepository by inject()
@@ -48,17 +48,18 @@ class WeeklyDigestWorker(
             val startWindow = now - SEVEN_DAYS_MS
             val txList = transactionRepository.getByDateRange(startWindow, now).firstOrNull() ?: emptyList()
 
-            val debits = txList.filter { 
-                it.type == TransactionType.DEBIT && 
-                it.amount > 0 && 
-                (it.status == com.cashbuddy.domain.model.TransactionStatus.CONFIRMED || it.status == com.cashbuddy.domain.model.TransactionStatus.MODIFIED)
+            val debits = txList.filter {
+                it.type == TransactionType.DEBIT &&
+                    it.amount > 0 &&
+                    (it.status == com.cashbuddy.domain.model.TransactionStatus.CONFIRMED || it.status == com.cashbuddy.domain.model.TransactionStatus.MODIFIED)
             }
             val totalSpent = debits.sumOf { it.amount }
 
             val message = if (debits.isEmpty() || totalSpent <= 0.0) {
                 "Your weekly recap: Spent ₹0. No expenses recorded this week."
             } else {
-                val byCategory = debits.groupBy { it.categoryId }
+                val byCategory = debits
+                    .groupBy { it.categoryId }
                     .mapValues { (_, txs) -> txs.sumOf { it.amount } }
                 val topEntry = byCategory.maxByOrNull { it.value }
 
@@ -92,7 +93,8 @@ class WeeklyDigestWorker(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(applicationContext, NotificationHelper.CHANNEL_WEEKLY_DIGEST)
+        val notification = NotificationCompat
+            .Builder(applicationContext, NotificationHelper.CHANNEL_WEEKLY_DIGEST)
             .setSmallIcon(android.R.drawable.stat_notify_more)
             .setContentTitle("Weekly Spending Recap")
             .setContentText(message)

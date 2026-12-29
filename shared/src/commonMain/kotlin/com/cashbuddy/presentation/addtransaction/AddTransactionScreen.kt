@@ -12,60 +12,54 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import com.cashbuddy.platform.LocalFeedbackController
-import com.cashbuddy.presentation.components.GenericListSkeleton
-import kotlinx.coroutines.delay
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import com.cashbuddy.platform.BackHandler
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import com.cashbuddy.presentation.testing.TestTags
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.action_discard
 import cashbuddy.shared.generated.resources.action_keep_editing
@@ -75,7 +69,6 @@ import cashbuddy.shared.generated.resources.add_tx_choose_account
 import cashbuddy.shared.generated.resources.add_tx_choose_category
 import cashbuddy.shared.generated.resources.add_tx_helper_add_account
 import cashbuddy.shared.generated.resources.add_tx_helper_enter_amount
-import cashbuddy.shared.generated.resources.add_tx_saved
 import cashbuddy.shared.generated.resources.add_tx_loan_checkbox
 import cashbuddy.shared.generated.resources.add_tx_manual_entry
 import cashbuddy.shared.generated.resources.add_tx_merchant_hint
@@ -94,23 +87,23 @@ import cashbuddy.shared.generated.resources.dialog_discard_title
 import cashbuddy.shared.generated.resources.dialog_edit_tx_category_label
 import cashbuddy.shared.generated.resources.tx_type_expense
 import cashbuddy.shared.generated.resources.tx_type_income
-import org.jetbrains.compose.resources.stringResource
 import com.cashbuddy.domain.model.TransactionType
-import com.cashbuddy.presentation.theme.ExpenseCrimson
-import com.cashbuddy.presentation.theme.IncomeEmerald
-import com.cashbuddy.presentation.theme.TrustBluePrimary
-import kotlinx.coroutines.flow.collectLatest
-
+import com.cashbuddy.platform.BackHandler
+import com.cashbuddy.platform.LocalFeedbackController
 import com.cashbuddy.presentation.components.CustomNumpad
+import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
+import com.cashbuddy.presentation.testing.TestTags
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
-import com.cashbuddy.presentation.theme.RadiusSmall
 import com.cashbuddy.presentation.theme.getCategoryColor
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -242,8 +235,7 @@ fun AddTransactionScreen(
                         .background(
                             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             RadiusMedium
-                        )
-                        .padding(4.dp),
+                        ).padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
@@ -402,8 +394,7 @@ fun AddTransactionScreen(
                                         if (suggestedId != null) {
                                             selectedCategoryId = suggestedId
                                         }
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                                    }.padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
                                 Text(
                                     text = m,
@@ -733,14 +724,15 @@ fun AddTransactionScreen(
                                 .fillMaxWidth()
                                 .clip(RadiusMedium)
                                 .background(
-                                    if (isSelected) catColor.copy(alpha = 0.16f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                                )
-                                .clickable {
+                                    if (isSelected) {
+                                        catColor.copy(alpha = 0.16f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                    }
+                                ).clickable {
                                     selectedCategoryId = cat.id
                                     showCategorySheet = false
-                                }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                }.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -800,14 +792,15 @@ fun AddTransactionScreen(
                                 .fillMaxWidth()
                                 .clip(RadiusMedium)
                                 .background(
-                                    if (isSelected) PrimaryIndigo.copy(alpha = 0.16f)
-                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                                )
-                                .clickable {
+                                    if (isSelected) {
+                                        PrimaryIndigo.copy(alpha = 0.16f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                    }
+                                ).clickable {
                                     selectedAccountId = acc.id
                                     showAccountSheet = false
-                                }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                }.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {

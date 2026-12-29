@@ -41,21 +41,24 @@ class BatchCategorizeUseCase(
 
         // 2. Sync clean rules to CategoryEngine
         categoryEngine?.let { engine ->
-            engine.loadUserRules(validRules.map {
-                com.cashbuddy.core.MerchantRuleEntry(
-                    merchant = it.pattern,
-                    category = it.categoryName ?: "Unknown"
-                )
-            })
+            engine.loadUserRules(
+                validRules.map {
+                    com.cashbuddy.core.MerchantRuleEntry(
+                        merchant = it.pattern,
+                        category = it.categoryName ?: "Unknown"
+                    )
+                }
+            )
         }
 
         // 3. Candidates: all pending + confirmed transactions with no category / Uncategorized / Unknown
         val uncategorizedConfirmed = allTxs.filter { tx ->
-            tx.status == TransactionStatus.CONFIRMED && (
-                tx.categoryName.isNullOrBlank() ||
-                tx.categoryName.equals("Uncategorized", ignoreCase = true) ||
-                tx.categoryName.equals("Unknown", ignoreCase = true)
-            )
+            tx.status == TransactionStatus.CONFIRMED &&
+                (
+                    tx.categoryName.isNullOrBlank() ||
+                        tx.categoryName.equals("Uncategorized", ignoreCase = true) ||
+                        tx.categoryName.equals("Unknown", ignoreCase = true)
+                )
         }
 
         val candidates = (pendingTxs + uncategorizedConfirmed).distinctBy { it.id }
@@ -79,8 +82,12 @@ class BatchCategorizeUseCase(
                     !catMatch.category.equals("Uncategorized", ignoreCase = true)
                 ) {
                     allCategories.find { it.name.equals(catMatch.category, ignoreCase = true) }
-                } else null
-            } else null
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
 
             if (category == null) continue
 

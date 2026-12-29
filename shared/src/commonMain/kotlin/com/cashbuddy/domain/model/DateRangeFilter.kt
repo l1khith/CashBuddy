@@ -13,7 +13,9 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
-enum class TimePeriod(val displayName: String) {
+enum class TimePeriod(
+    val displayName: String
+) {
     TODAY("Today"),
     THIS_WEEK("This Week"),
     THIS_MONTH("This Month"),
@@ -29,7 +31,6 @@ data class DateRangeSummary(
 )
 
 object DateRangeHelper {
-
     fun calculateDateRange(
         period: TimePeriod,
         customStart: Long? = null,

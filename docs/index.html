@@ -5,19 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="rNg8xMVY9C1fuRPrlIPwCIYdym6BOrwT3FyHUgDSXbo">
   <title>CashBuddy — Offline UPI &amp; Bank Expense Tracker for Android</title>
-  <meta name="description" content="CashBuddy is a 100% offline UPI and bank expense tracker for Android. Auto-tracks payment notifications with zero internet permission, zero SMS access, and AES-256 SQLCipher encryption.">
+  <meta name="description" content="100% offline UPI &amp; bank expense tracker for Android. Auto-tracks payment notifications with zero internet permission, zero SMS access, and AES-256 SQLCipher.">
+  <meta name="author" content="Likhith">
   <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#08090A">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="canonical" href="https://l1khith.github.io/CashBuddy/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CashBuddy">
+  <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://l1khith.github.io/CashBuddy/">
   <meta property="og:title" content="CashBuddy — Offline UPI &amp; Bank Expense Tracker for Android">
-  <meta property="og:description" content="100% offline, privacy-first UPI &amp; bank expense tracker for Android. Zero internet permission, zero SMS access, and hardware-backed SQLCipher encryption.">
-  <meta property="og:image" content="https://l1khith.github.io/CashBuddy/assets/logo-512.png">
+  <meta property="og:description" content="100% offline UPI &amp; bank expense tracker for Android. Auto-tracks payment notifications with zero internet permission, zero SMS access, and AES-256 SQLCipher.">
+  <meta property="og:image" content="https://l1khith.github.io/CashBuddy/assets/og-banner.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="CashBuddy — offline UPI and bank expense tracker for Android, with ASCII money motif">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CashBuddy — Offline UPI &amp; Bank Expense Tracker for Android">
-  <meta name="twitter:description" content="100% offline, privacy-first UPI &amp; bank expense tracker for Android with zero internet permission and zero SMS access.">
-  <meta name="twitter:image" content="https://l1khith.github.io/CashBuddy/assets/logo-512.png">
+  <meta name="twitter:description" content="100% offline UPI &amp; bank expense tracker for Android with zero internet permission, zero SMS access, and AES-256 SQLCipher encryption.">
+  <meta name="twitter:image" content="https://l1khith.github.io/CashBuddy/assets/og-banner.png">
+  <meta name="twitter:image:alt" content="CashBuddy — offline UPI and bank expense tracker for Android, with ASCII money motif">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -29,7 +38,16 @@
     "downloadUrl": "https://play.google.com/store/apps/details?id=com.cashbuddy",
     "installUrl": "https://play.google.com/store/apps/details?id=com.cashbuddy",
     "image": "https://l1khith.github.io/CashBuddy/assets/logo-512.png",
+    "screenshot": [
+      "https://l1khith.github.io/CashBuddy/screenshots/1_home.jpg",
+      "https://l1khith.github.io/CashBuddy/screenshots/2_stats.jpg",
+      "https://l1khith.github.io/CashBuddy/screenshots/3_add.jpg",
+      "https://l1khith.github.io/CashBuddy/screenshots/4_settings.jpg"
+    ],
     "description": "100% offline, privacy-first UPI and bank expense tracker for Android with passive notification parsing, offline OCR, zero internet permission, zero SMS access, and AES-256 SQLCipher encryption.",
+    "softwareRequirements": "Android 8.0 or later; Notification Listener access for automatic tracking. No internet or SMS permission required.",
+    "isAccessibleForFree": true,
+    "inLanguage": "en",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -38,16 +56,18 @@
     "author": {
       "@type": "Person",
       "name": "Likhith",
-      "email": "likid2d21@gmail.com"
+      "email": "likid2d21@gmail.com",
+      "url": "https://github.com/l1khith"
     }
   }
   </script>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <style>
 /* ── Design Tokens ── */
 :root {
@@ -60,7 +80,7 @@
   --border-hover: rgba(255, 255, 255, 0.14);
   --text-primary: #F7F8F8;
   --text-secondary: #8A8F98;
-  --text-tertiary: #62666D;
+  --text-tertiary: #7E848E;
   --brand-accent: #5E6AD2;
   --brand-hover: #6E7BE2;
 }
@@ -110,15 +130,20 @@ img {
 }
 
 /* ── Navigation ── */
+@view-transition { navigation: auto; }
 .nav {
   position: sticky;
   top: 0;
   z-index: 100;
   height: 56px;
-  background: rgba(8, 9, 10, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(8, 9, 10, 0.96);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  view-transition-name: site-nav;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nav > .container {
@@ -166,7 +191,8 @@ img {
   transition: color 150ms ease;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.is-active {
   color: #F7F8F8;
 }
 
@@ -184,12 +210,26 @@ img {
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: opacity 150ms ease, background-color 150ms ease;
+  transition: opacity 150ms ease, background-color 150ms ease, transform 150ms ease-out;
   box-shadow: none;
 }
 
 .btn-primary:hover {
   opacity: 0.88;
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-ghost:active {
+  transform: scale(0.98);
+  transition-duration: 90ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #7B85E6;
+  outline-offset: 2px;
 }
 
 .btn-brand,
@@ -218,7 +258,7 @@ img {
   border: 1px solid rgba(255, 255, 255, 0.1);
   cursor: pointer;
   text-decoration: none;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition: color 150ms ease, border-color 150ms ease, transform 150ms ease-out;
 }
 
 .btn-ghost:hover,
@@ -256,7 +296,7 @@ img {
 
 /* ── Typography Helpers ── */
 .text-muted {
-  color: #62666D;
+  color: #7E848E;
 }
 
 .overline {
@@ -265,26 +305,28 @@ img {
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #62666D;
+  color: #7E848E;
   margin-bottom: 12px;
 }
 
 /* ── Hero ── */
 .hero {
-  position: relative;
   padding: 80px 0 48px;
-  text-align: center;
 }
 
-.hero::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  background: radial-gradient(ellipse 60% 40% at 50% -10%, rgba(94, 106, 210, 0.08), transparent);
-  pointer-events: none;
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: center;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  min-width: 0;
 }
 
 .hero h1 {
@@ -298,7 +340,7 @@ img {
 }
 
 .hero h1 .text-muted {
-  color: #62666D;
+  color: #7E848E;
   font-weight: 500;
 }
 
@@ -339,7 +381,7 @@ img {
 }
 
 .section-header h2 .text-muted {
-  color: #62666D;
+  color: #7E848E;
   font-weight: 500;
 }
 
@@ -395,7 +437,7 @@ img {
 .pillar-num {
   font-family: "SF Mono", ui-monospace, Consolas, monospace;
   font-size: 0.8125rem;
-  color: #62666D;
+  color: #7E848E;
   margin-bottom: 16px;
   display: block;
 }
@@ -464,7 +506,7 @@ img {
 .tech-row span + span::before {
   content: "·";
   margin-right: 24px;
-  color: #62666D;
+  color: #7E848E;
 }
 
 /* ── Legal & Policy ── */
@@ -498,7 +540,7 @@ img {
 }
 
 .legal h2 .text-muted {
-  color: #62666D;
+  color: #7E848E;
   font-weight: 500;
 }
 
@@ -549,7 +591,7 @@ img {
 }
 
 .legal a:hover {
-  color: #5E6AD2;
+  color: #7B85E6;
 }
 
 .legal table {
@@ -609,7 +651,24 @@ img {
   gap: 32px;
 }
 
-.footer-col h4 {
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 1000;
+  background: #F7F8F8;
+  color: #08090A;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.skip-link:focus-visible {
+  left: 16px;
+}
+
+.footer-col .footer-heading {
   font-size: 0.8125rem;
   font-weight: 500;
   text-transform: uppercase;
@@ -645,10 +704,21 @@ img {
   margin-top: 48px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 0.8125rem;
-  color: #62666D;
+  color: #7E848E;
 }
 
 /* ── Responsive Queries ── */
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .ascii-mascot-frame {
+    font-size: clamp(0.5rem, 2.6vw, 0.6875rem);
+  }
+}
+
 @media (max-width: 768px) {
   .nav-links {
     display: none;
@@ -734,6 +804,279 @@ img {
     text-align: center;
   }
 }
+
+/* ── ASCII additions (monochrome, original palette & Inter) ── */
+/* ── Inline orb mascot (replaces the “o” in “on your device”) ── */
+.word-orb {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.16em;
+}
+.word-orb::before {
+  content: "";
+  position: absolute;
+  left: -0.08em;
+  top: 0.22em;
+  width: 0.76em;
+  height: 0.76em;
+  border-radius: 50%;
+  background: #F7F8F8;
+  z-index: 1;
+}
+.word-orb::after {
+  content: "";
+  position: absolute;
+  left: 0.17em;
+  top: 0.515em;
+  width: 0.09em;
+  height: 0.17em;
+  border-radius: 999px;
+  background: #08090A;
+  box-shadow: 0.17em 0 0 #08090A;
+  translate: 0 0;
+  scale: 1 1;
+  z-index: 2;
+  animation: inline-orb-look 5.2s infinite, inline-orb-blink 5.2s infinite;
+}
+@keyframes inline-orb-look {
+  0%, 24% { translate: -0.065em 0; }
+  25%, 49% { translate: 0.065em 0; }
+  50%, 71% { translate: 0 0; }
+  72%, 85% { translate: 0 0; }
+  86%, 100% { translate: -0.065em 0; }
+}
+@keyframes inline-orb-blink {
+  0%, 71%, 78%, 100% { scale: 1 1; }
+  73%, 76% { scale: 1 0.12; }
+}
+.ascii-mascot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.hero-dot-canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-grid.js-canvas .hero-dot-canvas { display: block; }
+.hero-grid.js-canvas .ascii-mascot-frame { display: none; }
+.ascii-mascot-stage {
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 360 / 320;
+}
+.ascii-mascot-frame {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem;
+  line-height: 1.22;
+  color: #8A8F98;
+  white-space: pre;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  height: calc(20 * 1.22em);
+}
+.ascii-mascot-frame .ascii-hi { color: #F7F8F8; }
+.ascii-ticker {
+  margin-top: 0;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.ascii-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ascii-move-left 36s linear infinite;
+}
+.ascii-ticker:hover .ascii-ticker-track { animation-play-state: paused; }
+.ascii-ticker pre {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: #7E848E;
+  white-space: pre;
+}
+@keyframes ascii-move-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100% / 6)); }
+}
+/* ── Screenshot Lightbox, Copy Button & Scroll Reveals ── */
+.shot-trigger {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: zoom-in;
+  border-radius: 12px;
+  display: block;
+}
+.shot-trigger img {
+  transition: border-color 150ms ease;
+}
+.shot-trigger:hover img {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.shot-dialog {
+  margin: auto;
+  padding: 20px;
+  background: #0E1011;
+  color: #F7F8F8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  max-width: min(92vw, 480px);
+  width: fit-content;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1), overlay 200ms allow-discrete, display 200ms allow-discrete;
+}
+.shot-dialog[open] {
+  opacity: 1;
+  transform: scale(1);
+}
+@starting-style {
+  .shot-dialog[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.shot-dialog::backdrop {
+  background: rgba(8, 9, 10, 0.84);
+}
+.shot-dialog-img {
+  max-height: 72vh;
+  width: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #141516;
+}
+.shot-dialog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.shot-dialog-caption {
+  font-size: 0.875rem;
+  color: #8A8F98;
+}
+.shot-dialog-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shot-icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #141516;
+  color: #F7F8F8;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.shot-icon-btn:hover {
+  background: #191A1B;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.copy-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: 2px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #7E848E;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: color 150ms ease, background-color 150ms ease, transform 100ms ease;
+}
+.copy-icon-btn:hover {
+  color: #F7F8F8;
+  background: rgba(255, 255, 255, 0.08);
+}
+.copy-icon-btn:active {
+  transform: scale(0.92);
+}
+.copy-icon-btn .icon-check {
+  display: none;
+  color: #4ade80;
+}
+.copy-icon-btn.copied .icon-copy {
+  display: none;
+}
+.copy-icon-btn.copied .icon-check {
+  display: block;
+}
+.contact-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+html.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1), transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.js-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (max-width: 768px) {
+  html.js-reveal [data-reveal] {
+    transform: translateY(10px);
+  }
+  .shot-icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  html { scroll-behavior: auto; }
+  html.js-reveal [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-ghost:active,
+  .copy-icon-btn:active {
+    transform: none;
+  }
+  .shot-dialog {
+    transition: none;
+    transform: none;
+  }
+  .ascii-ticker-track {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+  .ascii-ticker pre { white-space: pre-wrap; text-align: center; padding: 0 16px; }
+  .ascii-ticker pre + pre { display: none; }
+  .word-orb::after { animation: none; }
+}
 </style>
 
 <header class="nav">
@@ -755,31 +1098,72 @@ img {
   </a>
 </header>
 
-<main>
+<main id="main">
   <!-- Hero Section -->
   <section class="hero">
     <div class="container">
-      <h1>
-        Track every rupee, entirely on your device.<br>
-        <span class="text-muted">No servers, no SMS, no compromises.</span>
-      </h1>
-      <p class="hero-sub">
-        CashBuddy parses payment notifications locally, categorizes spending with on-device ML, and encrypts everything with hardware-backed AES-256.
-      </p>
-      <div class="hero-actions">
-        <a href="https://play.google.com/store/apps/details?id=com.cashbuddy" class="btn-primary" target="_blank" rel="noopener" style="gap: 8px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.517.224-.998.609-1.33zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
-          Get it on Google Play
-        </a>
-        <a href="https://github.com/l1khith/CashBuddy/releases" class="btn-secondary" target="_blank" rel="noopener">
-          Download APK ↗
-        </a>
-        <a href="https://github.com/l1khith/CashBuddy" class="btn-link" target="_blank" rel="noopener">
-          Source on GitHub <span class="arrow">&rarr;</span>
-        </a>
+      <div class="hero-grid">
+        <canvas class="hero-dot-canvas" aria-hidden="true"></canvas>
+        <div class="hero-copy">
+          <h1>
+            Track every rupee, entirely <span class="word-orb">o</span>n your device.<br>
+            <span class="text-muted">No servers, no SMS, no compromises.</span>
+          </h1>
+          <p class="hero-sub">
+            CashBuddy parses payment notifications locally, categorizes spending with on-device ML, and encrypts everything with hardware-backed AES-256.
+          </p>
+          <div class="hero-actions">
+            <a href="https://play.google.com/store/apps/details?id=com.cashbuddy" class="btn-primary" target="_blank" rel="noopener" style="gap: 8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.517.224-.998.609-1.33zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+              Get it on Google Play
+            </a>
+            <a href="https://github.com/l1khith/CashBuddy/releases" class="btn-secondary" target="_blank" rel="noopener">
+              Download APK ↗
+            </a>
+            <a href="https://github.com/l1khith/CashBuddy" class="btn-link" target="_blank" rel="noopener">
+              Source on GitHub <span class="arrow">&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="ascii-mascot" role="img" aria-label="Animated mascot: a rotating globe made of tiny monochrome dots without a face. Dots stream leftward from the globe into the orb forming the letter o in the headline phrase on your device, illustrating data tracked locally on-device.">
+          <div class="ascii-mascot-stage" aria-hidden="true"></div>
+          <pre class="ascii-mascot-frame" aria-hidden="true">                                              
+                                              
+                                              
+                                              
+                                              
+                                              
+              <span class="ascii-hi">*</span>            ·                  
+    <span class="ascii-hi">*</span>                     ·                   
+                   <span class="ascii-hi">*</span>    ··+*                  
+                        · +                   
+         <span class="ascii-hi">*</span>              ++ *                  
+                        ·+ *                  
+                ·       ··+                   
+      ·                   ·+                  
+                      <span class="ascii-hi">+</span>    ·                  
+            <span class="ascii-hi">+</span>                                 
+  <span class="ascii-hi">+</span>                                           
+                                              
+                                              
+                                              </pre>
+        </div>
       </div>
     </div>
   </section>
+
+  <!-- Moving ASCII ticker (monochrome, Prosby-inspired rightward motion) -->
+  <div class="ascii-ticker" role="img" aria-label="Moving ASCII ticker of CashBuddy local-only ledger terms: zero SMS, zero servers, AES-256 SQLCipher, one hundred percent offline, open source.">
+    <div class="ascii-ticker-track" aria-hidden="true">
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+      <pre>  ·  ₹  ───  [ CASHBUDDY ]  ───  ●  0 SMS  ───  0 SERVERS  ───  AES-256 SQLCIPHER  ───  100% OFFLINE  ───  ₹  ───  </pre>
+    </div>
+  </div>
 
   <!-- Screenshot Showcase -->
   <section class="section" id="screenshots">
@@ -788,9 +1172,15 @@ img {
         <div class="overline">THE INTERFACE</div>
       </div>
       <div class="screenshot-row">
-        <img src="screenshots/1_home.jpg" alt="CashBuddy Home Ledger" width="458" height="1024" />
-        <img src="screenshots/2_stats.jpg" alt="CashBuddy Spending Analytics" width="458" height="1024" />
-        <img src="screenshots/3_add.jpg" alt="CashBuddy Manual Entry" width="458" height="1024" />
+        <button type="button" class="shot-trigger" data-shot="0" data-reveal style="--reveal-delay: 0ms" aria-label="View Home Ledger screenshot full size">
+          <picture><source srcset="screenshots/1_home.webp" type="image/webp"><img src="screenshots/1_home.jpg" alt="CashBuddy Home Ledger" width="458" height="1024" loading="lazy" decoding="async" /></picture>
+        </button>
+        <button type="button" class="shot-trigger" data-shot="1" data-reveal style="--reveal-delay: 60ms" aria-label="View Spending Analytics screenshot full size">
+          <picture><source srcset="screenshots/2_stats.webp" type="image/webp"><img src="screenshots/2_stats.jpg" alt="CashBuddy Spending Analytics" width="458" height="1024" loading="lazy" decoding="async" /></picture>
+        </button>
+        <button type="button" class="shot-trigger" data-shot="2" data-reveal style="--reveal-delay: 120ms" aria-label="View Manual Entry screenshot full size">
+          <picture><source srcset="screenshots/3_add.webp" type="image/webp"><img src="screenshots/3_add.jpg" alt="CashBuddy Manual Entry" width="458" height="1024" loading="lazy" decoding="async" /></picture>
+        </button>
       </div>
     </div>
   </section>
@@ -806,17 +1196,17 @@ img {
         </h2>
       </div>
       <div class="pillars-grid">
-        <div class="pillar-card">
+        <div class="pillar-card" data-reveal style="--reveal-delay: 0ms">
           <div class="pillar-num">01</div>
           <h3>Passive capture</h3>
           <p>Reads incoming banking and UPI alerts at the OS barrier using Android's notification listener without requesting SMS permissions.</p>
         </div>
-        <div class="pillar-card">
+        <div class="pillar-card" data-reveal style="--reveal-delay: 60ms">
           <div class="pillar-num">02</div>
           <h3>On-device intelligence</h3>
           <p>Categorizes transactions using an on-device Bayesian engine that learns locally from your confirmations and corrections.</p>
         </div>
-        <div class="pillar-card">
+        <div class="pillar-card" data-reveal style="--reveal-delay: 120ms">
           <div class="pillar-num">03</div>
           <h3>Encrypted storage</h3>
           <p>Stores every record in an AES-256 SQLCipher encrypted database with cryptographic keys protected by the Android Keystore.</p>
@@ -836,27 +1226,27 @@ img {
         </h2>
       </div>
       <div class="feature-list">
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 0ms">
           <h3>Notification listener</h3>
           <p>Captures UPI and banking alerts via Android's notification listener with zero SMS permissions requested.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 40ms">
           <h3>Bayesian classifier</h3>
           <p>Categorizes transactions with on-device probabilistic models that learn and adapt from your corrections.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 0ms">
           <h3>Review inbox</h3>
           <p>Flags low-confidence or high-value transactions for manual verification before committing them to your ledger.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 40ms">
           <h3>Screenshot OCR</h3>
           <p>Extracts transaction details locally from shared receipt screenshots and discards image data immediately.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 0ms">
           <h3>Budgets &amp; deduplication</h3>
           <p>Maintains monthly category spending limits while automatically reconciling duplicate alerts from banks and payment apps.</p>
         </div>
-        <div class="feature-item">
+        <div class="feature-item" data-reveal style="--reveal-delay: 40ms">
           <h3>CSV export</h3>
           <p>Exports your complete financial history to standard RFC-4180 CSV via Android's Storage Access Framework with zero lock-in.</p>
         </div>
@@ -874,7 +1264,7 @@ img {
           <span class="text-muted">No servers, no native bridges, no network dependencies.</span>
         </h2>
       </div>
-      <div class="tech-row">
+      <div class="tech-row" data-reveal style="--reveal-delay: 0ms">
         <span>Kotlin Multiplatform</span>
         <span>Compose Multiplatform</span>
         <span>SQLDelight + SQLCipher</span>
@@ -989,12 +1379,12 @@ img {
   </p>
   <p>
     <strong>Developer:</strong> Likhith<br>
-    <strong>Email:</strong> <a href="mailto:likid2d21@gmail.com" style="color: #F7F8F8; text-decoration: underline; text-underline-offset: 2px;">likid2d21@gmail.com</a><br>
+    <span class="contact-inline"><strong>Email:</strong> <a href="mailto:likid2d21@gmail.com" style="color: #F7F8F8; text-decoration: underline; text-underline-offset: 2px;">likid2d21@gmail.com</a> <button type="button" class="copy-icon-btn" data-copy="likid2d21@gmail.com" aria-label="Copy email address" title="Copy email"><svg class="icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button></span><br>
     <strong>Source Code:</strong> <a href="https://github.com/l1khith/CashBuddy" target="_blank" rel="noopener" style="color: #F7F8F8; text-decoration: underline; text-underline-offset: 2px;">https://github.com/l1khith/CashBuddy</a><br>
     <strong>Documentation:</strong> <a href="https://l1khith.github.io/CashBuddy" target="_blank" rel="noopener" style="color: #F7F8F8; text-decoration: underline; text-underline-offset: 2px;">https://l1khith.github.io/CashBuddy</a>
   </p>
-  <p style="font-size: 0.8125rem; color: #62666D; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
-    Last Updated: November 21, 2026 &bull; Strict Local-Only Execution Architecture
+  <p style="font-size: 0.8125rem; color: #7E848E; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
+    Last Updated: December 23, 2026 &bull; Strict Local-Only Execution Architecture
   </p>
 </section>
 </main>
@@ -1012,7 +1402,7 @@ img {
       </div>
 
       <div class="footer-col">
-        <h4>Product</h4>
+        <p class="footer-heading">Product</p>
         <a href="https://play.google.com/store/apps/details?id=com.cashbuddy" target="_blank" rel="noopener">Google Play Store ↗</a>
         <a href="https://github.com/l1khith/CashBuddy/releases" target="_blank" rel="noopener">Download APK</a>
         <a href="#how-it-works">How It Works</a>
@@ -1021,7 +1411,7 @@ img {
       </div>
 
       <div class="footer-col">
-        <h4>Guides</h4>
+        <p class="footer-heading">Guides</p>
         <a href="track-upi-without-sms-permission.html">Track UPI Without SMS</a>
         <a href="offline-alternative-to-cloud-expense-trackers.html">Offline Cloud Alternative</a>
         <a href="best-offline-upi-expense-trackers-india.html">Best Offline Trackers</a>
@@ -1029,7 +1419,7 @@ img {
       </div>
 
       <div class="footer-col">
-        <h4>Legal</h4>
+        <p class="footer-heading">Legal</p>
         <a href="#privacy">Privacy Policy</a>
         <a href="#terms">Terms of Service</a>
         <a href="mailto:likid2d21@gmail.com">Contact Developer</a>
@@ -1043,6 +1433,244 @@ img {
     </div>
   </div>
 </footer>
+<script>
+  // Dot globe mascot: eyeless monochrome globe streams particles into the inline “No” orb receiver.
+  (function () {
+    var grid = document.querySelector('.hero-grid');
+    var wrap = document.querySelector('.ascii-mascot');
+    var stage = document.querySelector('.ascii-mascot-stage');
+    var canvas = document.querySelector('.hero-dot-canvas');
+    var orbWord = document.querySelector('.word-orb');
+    if (!grid || !wrap || !stage || !canvas || !orbWord) return;
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return;
+    grid.classList.add('js-canvas');
+
+    var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function gauss() {
+      var u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    function makePoint(lat, lon, rFactor, arm) {
+      var cl = Math.cos(lat);
+      var x = cl * Math.cos(lon) * rFactor;
+      var y = Math.sin(lat) * rFactor;
+      var z = cl * Math.sin(lon) * rFactor;
+      var bright = arm ? rand(0.55, 1.0) : rand(0.28, 0.72);
+      if (arm) bright = Math.min(1, bright * (0.8 + 0.3 * Math.random()));
+      var size = arm ? rand(0.85, 1.95) : rand(0.65, 1.45);
+      if (rFactor > 1.0) { bright *= 0.4; size *= 0.85; }
+      return { x: x, y: y, z: z, b: bright, s: size, tw: rand(0, Math.PI * 2), sp: rand(0.7, 1.9) };
+    }
+
+    var points = [];
+    var arms = 5;
+    var perArm = 220;
+    for (var a = 0; a < arms; a++) {
+      for (var i = 0; i < perArm; i++) {
+        var t = rand(-1, 1);
+        var lat = Math.asin(t) + gauss() * 0.16;
+        lat = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, lat));
+        var lon = a * (Math.PI * 2 / arms) + t * 2.9 + gauss() * 0.22;
+        points.push(makePoint(lat, lon, 0.93 + Math.random() * 0.11, true));
+      }
+    }
+    for (var j = 0; j < 480; j++) {
+      var u = rand(-1, 1);
+      points.push(makePoint(Math.asin(u), rand(0, Math.PI * 2), 0.9 + Math.random() * 0.13, false));
+    }
+    for (var k = 0; k < 120; k++) {
+      var u2 = rand(-1, 1);
+      points.push(makePoint(Math.asin(u2), rand(0, Math.PI * 2), 1.06 + Math.random() * 0.15, false));
+    }
+
+    var W = 0, H = 0, DPR = 1;
+    var CX = 0, CY = 0, R = 120, TX = 0, TY = 0, ORB_R = 20;
+
+    function refreshGeometry() {
+      var gr = grid.getBoundingClientRect();
+      var sr = stage.getBoundingClientRect();
+      var nr = orbWord.getBoundingClientRect();
+      var gW = Math.max(1, Math.round(gr.width));
+      var gH = Math.max(1, Math.round(gr.height));
+      if (gW !== W || gH !== H) {
+        W = gW; H = gH;
+        DPR = Math.min(1.75, window.devicePixelRatio || 1);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      CX = sr.left - gr.left + sr.width / 2;
+      CY = sr.top - gr.top + sr.height / 2;
+      R = Math.min(sr.width, sr.height) * 0.47;
+      var fs = parseFloat(getComputedStyle(orbWord).fontSize) || 40;
+      TX = nr.left - gr.left + fs * 0.30;
+      TY = nr.top - gr.top + fs * 0.60;
+      ORB_R = fs * 0.38;
+    }
+
+    var stream = [];
+    function spawnStream(p, initial) {
+      var a = Math.PI + rand(-0.68, 0.68);
+      var rr = R * rand(0.84, 0.97);
+      p.x0 = CX + Math.cos(a) * rr;
+      p.y0 = CY + Math.sin(a) * rr;
+      p.x1 = TX + rand(-0.55, 0.55) * ORB_R;
+      p.y1 = TY + rand(-0.55, 0.55) * ORB_R;
+      var dx = p.x1 - p.x0, dy = p.y1 - p.y0;
+      var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      var bend = rand(-0.14, 0.14) * dist;
+      p.cx = (p.x0 + p.x1) / 2 + (-dy / dist) * bend;
+      p.cy = (p.y0 + p.y1) / 2 + (dx / dist) * bend;
+      p.t = initial ? rand(0.04, 0.94) : 0;
+      p.sp = rand(0.16, 0.28);
+      p.size = rand(1.1, 2.6);
+      p.alpha = rand(0.5, 1.0);
+    }
+    refreshGeometry();
+    for (var m = 0; m < 64; m++) {
+      var q = {};
+      spawnStream(q, true);
+      stream.push(q);
+    }
+
+    var angle = 0.9;
+    var lastDt = 0.033;
+    var bucketCount = 9;
+    var buckets = [];
+    for (var b = 0; b <= bucketCount; b++) buckets.push([]);
+    function draw(nowMs, still) {
+      var time = nowMs / 1000;
+      ctx.clearRect(0, 0, W, H);
+      for (var bi = 0; bi < buckets.length; bi++) buckets[bi].length = 0;
+
+      var cosA = Math.cos(angle), sinA = Math.sin(angle);
+      var tilt = 0.34, cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+      for (var i = 0; i < points.length; i++) {
+        var pt = points[i];
+        var x1 = pt.x * cosA + pt.z * sinA;
+        var z1 = -pt.x * sinA + pt.z * cosA;
+        var y2 = pt.y * cosT - z1 * sinT;
+        var z2 = pt.y * sinT + z1 * cosT;
+        var depth = Math.max(0, Math.min(1, (z2 + 1.25) / 2.5));
+        var twinkle = still ? 1 : (0.78 + 0.22 * Math.sin(time * pt.sp + pt.tw));
+        var alpha = Math.min(1, pt.b * (0.42 + 0.58 * depth) * twinkle);
+        var bucket = Math.round(alpha * bucketCount);
+        if (bucket < 1) continue;
+        var px = CX + x1 * R;
+        var py = CY - y2 * R;
+        if (px < -4 || px > W + 4 || py < -4 || py > H + 4) continue;
+        var size = pt.s * (0.82 + 0.38 * depth);
+        var arr = buckets[bucket];
+        arr.push(px, py, size);
+      }
+      for (var bi2 = 1; bi2 <= bucketCount; bi2++) {
+        var arr2 = buckets[bi2];
+        if (!arr2.length) continue;
+        ctx.fillStyle = 'rgba(247,248,248,' + (bi2 / bucketCount).toFixed(2) + ')';
+        for (var qi = 0; qi < arr2.length; qi += 3) {
+          var s2 = arr2[qi + 2];
+          ctx.fillRect(arr2[qi] - s2 * 0.5, arr2[qi + 1] - s2 * 0.5, s2, s2);
+        }
+      }
+
+      // Stream dots leave the globe and converge into the inline orb in “on your device”.
+      for (var si = 0; si < stream.length; si++) {
+        var q = stream[si];
+        if (!still) {
+          q.t += q.sp * lastDt;
+          if (q.t >= 1) {
+            spawnStream(q, false);
+          }
+        }
+        var t = q.t;
+        if (t < 0 || t > 1) continue;
+        var omt = 1 - t;
+        var px2 = omt * omt * q.x0 + 2 * omt * t * q.cx + t * t * q.x1;
+        var py2 = omt * omt * q.y0 + 2 * omt * t * q.cy + t * t * q.y1;
+        var edge = Math.min(1, t / 0.08) * Math.min(1, (1 - t) / 0.05);
+        var al = q.alpha * edge;
+        if (al <= 0.01) continue;
+        ctx.fillStyle = 'rgba(247,248,248,' + al.toFixed(2) + ')';
+        ctx.fillRect(px2 - q.size * 0.5, py2 - q.size * 0.5, q.size, q.size);
+      }
+    }
+
+    var running = false, rafId = 0, lastTs = 0, lastGeo = 0, inView = true;
+
+    function loop(ts) {
+      if (!running) return;
+      rafId = requestAnimationFrame(loop);
+      if (document.hidden || !inView) return;
+      if (ts - lastGeo > 600) { refreshGeometry(); lastGeo = ts; }
+      if (ts - lastTs < 33) return;
+      lastDt = lastTs ? Math.min((ts - lastTs) / 1000, 0.08) : 0.033;
+      lastTs = ts;
+      angle += lastDt * 0.18;
+      draw(ts, false);
+    }
+
+    function start() {
+      if (running || (reduceQuery && reduceQuery.matches)) return;
+      running = true;
+      lastTs = 0;
+      lastGeo = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+    function stop() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+    }
+    function drawStill() {
+      refreshGeometry();
+      angle = 0.9;
+      draw(0, true);
+    }
+    function applyMotionPreference() {
+      stop();
+      if (reduceQuery && reduceQuery.matches) {
+        drawStill();
+      } else {
+        refreshGeometry();
+        draw(0, false);
+        if (inView) start();
+      }
+    }
+    if (reduceQuery) {
+      if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', applyMotionPreference);
+      else if (reduceQuery.addListener) reduceQuery.addListener(applyMotionPreference);
+    }
+    function handleResize() {
+      refreshGeometry();
+      if (reduceQuery && reduceQuery.matches) draw(0, true);
+    }
+    window.addEventListener('resize', handleResize);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(handleResize).observe(grid);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(handleResize);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else if (inView && !(reduceQuery && reduceQuery.matches)) start();
+    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        if (inView && !(reduceQuery && reduceQuery.matches)) start();
+        else stop();
+      }, { threshold: 0.05 });
+      io.observe(grid);
+    }
+    applyMotionPreference();
+  })();
+</script>
 <script>
   // Guarantee exact scroll alignment on initial direct link load with anchors
   (function() {
@@ -1064,5 +1692,131 @@ img {
     }
   })();
 </script>
+<dialog class="shot-dialog" id="shotDialog" aria-label="App screenshot preview">
+  <picture id="shotDialogPicture">
+    <source id="shotDialogWebp" srcset="screenshots/1_home.webp" type="image/webp">
+    <img id="shotDialogImg" class="shot-dialog-img" src="screenshots/1_home.jpg" alt="CashBuddy Home Ledger" width="458" height="1024">
+  </picture>
+  <div class="shot-dialog-bar">
+    <span id="shotDialogCaption" class="shot-dialog-caption">Home Ledger</span>
+    <div class="shot-dialog-controls">
+      <button type="button" class="shot-icon-btn" id="shotPrev" aria-label="Previous screenshot">&larr;</button>
+      <button type="button" class="shot-icon-btn" id="shotNext" aria-label="Next screenshot">&rarr;</button>
+      <button type="button" class="shot-icon-btn" id="shotClose" aria-label="Close screenshot viewer">&times;</button>
+    </div>
+  </div>
+</dialog>
+<script>
+  // Phase 1, 3 & 4: Active nav highlight, email copy, scroll reveals, and screenshot lightbox.
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Active nav section indicator
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+    var navMap = {};
+    navLinks.forEach(function (a) { navMap[a.getAttribute('href').slice(1)] = a; });
+    if ('IntersectionObserver' in window && navLinks.length) {
+      var navIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach(function (a) { a.classList.remove('is-active'); });
+          var match = navMap[entry.target.id];
+          if (match) match.classList.add('is-active');
+        });
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+      Object.keys(navMap).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) navIo.observe(el);
+      });
+    }
+
+    // One-click email copy (icon-only toggle)
+    var copyBtns = document.querySelectorAll('.copy-icon-btn[data-copy]');
+    copyBtns.forEach(function (btn) {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        btn.style.display = 'none';
+        return;
+      }
+      var timer = 0;
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-copy');
+        navigator.clipboard.writeText(text).then(function () {
+          btn.classList.add('copied');
+          btn.setAttribute('aria-label', 'Copied');
+          btn.setAttribute('title', 'Copied');
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            btn.classList.remove('copied');
+            btn.setAttribute('aria-label', 'Copy email address');
+            btn.setAttribute('title', 'Copy email');
+          }, 1800);
+        }).catch(function () {});
+      });
+    });
+
+    // Single-shot scroll reveals (progressive enhancement via html.js-reveal)
+    var revealEls = document.querySelectorAll('[data-reveal]');
+    if (!reduce && 'IntersectionObserver' in window && revealEls.length) {
+      document.documentElement.classList.add('js-reveal');
+      var revIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          revIo.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      revealEls.forEach(function (el) { revIo.observe(el); });
+    }
+
+    // Native <dialog> screenshot lightbox
+    var dialog = document.getElementById('shotDialog');
+    var triggers = Array.prototype.slice.call(document.querySelectorAll('.shot-trigger[data-shot]'));
+    if (dialog && typeof dialog.showModal === 'function' && triggers.length) {
+      var shots = [
+        { webp: 'screenshots/1_home.webp', jpg: 'screenshots/1_home.jpg', alt: 'CashBuddy Home Ledger', caption: 'Home Ledger' },
+        { webp: 'screenshots/2_stats.webp', jpg: 'screenshots/2_stats.jpg', alt: 'CashBuddy Spending Analytics', caption: 'Spending Analytics' },
+        { webp: 'screenshots/3_add.webp', jpg: 'screenshots/3_add.jpg', alt: 'CashBuddy Manual Entry', caption: 'Manual Entry' }
+      ];
+      var srcWebp = document.getElementById('shotDialogWebp');
+      var imgEl = document.getElementById('shotDialogImg');
+      var capEl = document.getElementById('shotDialogCaption');
+      var currentIdx = 0;
+      var lastTrigger = null;
+
+      function showShot(idx) {
+        currentIdx = (idx + shots.length) % shots.length;
+        var s = shots[currentIdx];
+        srcWebp.srcset = s.webp;
+        imgEl.src = s.jpg;
+        imgEl.alt = s.alt;
+        capEl.textContent = s.caption;
+      }
+
+      triggers.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          lastTrigger = btn;
+          showShot(parseInt(btn.getAttribute('data-shot'), 10) || 0);
+          dialog.showModal();
+        });
+      });
+
+      document.getElementById('shotPrev').addEventListener('click', function () { showShot(currentIdx - 1); });
+      document.getElementById('shotNext').addEventListener('click', function () { showShot(currentIdx + 1); });
+      document.getElementById('shotClose').addEventListener('click', function () { dialog.close(); });
+
+      dialog.addEventListener('click', function (e) {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') showShot(currentIdx - 1);
+        else if (e.key === 'ArrowRight') showShot(currentIdx + 1);
+      });
+      dialog.addEventListener('close', function () {
+        if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+      });
+    }
+  })();
+</script>
+<script src="assets/smooth-scroll.js" defer></script>
 </body>
 </html>

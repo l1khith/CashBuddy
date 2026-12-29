@@ -25,7 +25,6 @@ import org.jetbrains.compose.resources.DrawableResource
  * Budget lists, Stats charts, and Custom Domain management.
  */
 object CategoryVisuals {
-
     val PRESET_COLORS = listOf(
         "#10B981", // Emerald
         "#14B8A6", // Teal
@@ -38,7 +37,7 @@ object CategoryVisuals {
         "#F97316", // Coral
         "#F59E0B", // Amber
         "#84CC16", // Lime
-        "#64748B"  // Slate
+        "#64748B" // Slate
     )
 
     val PRESET_ICONS = listOf(
@@ -75,7 +74,10 @@ object CategoryVisuals {
         }
     }
 
-    fun getDrawable(categoryName: String?, isDebit: Boolean = true): DrawableResource {
+    fun getDrawable(
+        categoryName: String?,
+        isDebit: Boolean = true
+    ): DrawableResource {
         if (categoryName.isNullOrBlank()) {
             return if (isDebit) Res.drawable.ic_trending_down else Res.drawable.ic_trending_up
         }

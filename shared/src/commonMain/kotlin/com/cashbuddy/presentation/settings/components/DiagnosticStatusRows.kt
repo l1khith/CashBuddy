@@ -71,8 +71,11 @@ fun DiagnosticStatusRow(
                     .size(36.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(
-                        if (isHealthy) AccentEmerald.copy(alpha = 0.12f)
-                        else WarningAmber.copy(alpha = 0.15f)
+                        if (isHealthy) {
+                            AccentEmerald.copy(alpha = 0.12f)
+                        } else {
+                            WarningAmber.copy(alpha = 0.15f)
+                        }
                     ),
                 contentAlignment = Alignment.Center
             ) {

@@ -16,19 +16,49 @@ import kotlin.test.assertTrue
  * Reproducible via fixed [SEED]. Zero external dependencies.
  */
 class ParserFuzzTest {
-
     companion object {
         private const val SEED = 42
         private const val ITERATIONS = 1000
     }
 
     private val alphabet = listOf(
-        "₹", "Rs.", "INR", "rupees", "rupess", "0", "1", "9", ",", ".", " ", "\n",
-        "debited", "credited", "paid", "received", "from", "to", "A/c", "XX1234",
-        "UTR", "UPI", "OTP", "cashback", "@okaxis", "😀", "रुपये", "\u200B", "/", "-", ":"
+        "₹",
+        "Rs.",
+        "INR",
+        "rupees",
+        "rupess",
+        "0",
+        "1",
+        "9",
+        ",",
+        ".",
+        " ",
+        "\n",
+        "debited",
+        "credited",
+        "paid",
+        "received",
+        "from",
+        "to",
+        "A/c",
+        "XX1234",
+        "UTR",
+        "UPI",
+        "OTP",
+        "cashback",
+        "@okaxis",
+        "😀",
+        "रुपये",
+        "\u200B",
+        "/",
+        "-",
+        ":"
     )
 
-    private fun randomString(rng: Random, maxTokens: Int): String {
+    private fun randomString(
+        rng: Random,
+        maxTokens: Int
+    ): String {
         val count = rng.nextInt(0, maxTokens + 1)
         val sb = StringBuilder(count * 6)
         repeat(count) {
@@ -46,7 +76,10 @@ class ParserFuzzTest {
             val bytes = rng.nextBytes(len)
             // Occasionally stamp valid magic header to exercise inner parsing branches
             if (len >= 4 && rng.nextInt(3) == 0) {
-                bytes[0] = 0x43; bytes[1] = 0x42; bytes[2] = 0x47; bytes[3] = 0x31
+                bytes[0] = 0x43
+                bytes[1] = 0x42
+                bytes[2] = 0x47
+                bytes[3] = 0x31
             }
             val expectedBuckets = when (rng.nextInt(4)) {
                 0 -> 0

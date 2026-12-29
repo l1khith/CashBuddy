@@ -4,7 +4,6 @@ import com.cashbuddy.core.CategoryEngine
 import com.cashbuddy.core.DuplicateReconciler
 import com.cashbuddy.core.ScreenshotParserEngine
 import com.cashbuddy.data.repository.AccountRepositoryImpl
-import com.cashbuddy.data.repository.SqlDelightBudgetRepository
 import com.cashbuddy.data.repository.CategoryRepositoryImpl
 import com.cashbuddy.data.repository.DebugLogRepositoryImpl
 import com.cashbuddy.data.repository.LearnedTokenRepositoryImpl
@@ -12,6 +11,7 @@ import com.cashbuddy.data.repository.MerchantRuleRepositoryImpl
 import com.cashbuddy.data.repository.RawMessageRepositoryImpl
 import com.cashbuddy.data.repository.SettingsRepositoryImpl
 import com.cashbuddy.data.repository.SignalObservationRepositoryImpl
+import com.cashbuddy.data.repository.SqlDelightBudgetRepository
 import com.cashbuddy.data.repository.TrainingDataRepositoryImpl
 import com.cashbuddy.data.repository.TransactionRepositoryImpl
 import com.cashbuddy.debug.DebugConfig
@@ -19,12 +19,11 @@ import com.cashbuddy.debug.DebugLogger
 import com.cashbuddy.domain.repository.AccountRepository
 import com.cashbuddy.domain.repository.BudgetRepository
 import com.cashbuddy.domain.repository.CategoryRepository
+import com.cashbuddy.domain.repository.DataResetStore
 import com.cashbuddy.domain.repository.DebugLogRepository
 import com.cashbuddy.domain.repository.LearnedTokenRepository
-import com.cashbuddy.presentation.debug.DebugLogViewModel
 import com.cashbuddy.domain.repository.MerchantRuleRepository
 import com.cashbuddy.domain.repository.MergeTransactionStore
-import com.cashbuddy.domain.repository.DataResetStore
 import com.cashbuddy.domain.repository.RawMessageRepository
 import com.cashbuddy.domain.repository.SettingsRepository
 import com.cashbuddy.domain.repository.SignalObservationRepository
@@ -35,11 +34,11 @@ import com.cashbuddy.domain.usecase.CalculateBalanceUseCase
 import com.cashbuddy.domain.usecase.ConfirmTransactionUseCase
 import com.cashbuddy.domain.usecase.DetectAndStoreRecurrencesUseCase
 import com.cashbuddy.domain.usecase.ExportDataUseCase
-import com.cashbuddy.domain.usecase.ImportDataUseCase
 import com.cashbuddy.domain.usecase.GetDateRangeSummaryUseCase
 import com.cashbuddy.domain.usecase.GetRecentTransactionsUseCase
 import com.cashbuddy.domain.usecase.GetTransactionsByDateRangeWithLimitUseCase
 import com.cashbuddy.domain.usecase.GetUnreviewedCountUseCase
+import com.cashbuddy.domain.usecase.ImportDataUseCase
 import com.cashbuddy.domain.usecase.ManualAddTransactionUseCase
 import com.cashbuddy.domain.usecase.MergeAccountsUseCase
 import com.cashbuddy.domain.usecase.ModifyTransactionUseCase
@@ -47,12 +46,13 @@ import com.cashbuddy.domain.usecase.RejectTransactionUseCase
 import com.cashbuddy.domain.usecase.SaveAccountUseCase
 import com.cashbuddy.domain.usecase.SetPrimaryAccountUseCase
 import com.cashbuddy.presentation.accounts.AccountsViewModel
-import com.cashbuddy.presentation.review.ReviewReducer
 import com.cashbuddy.presentation.addtransaction.AddTransactionViewModel
 import com.cashbuddy.presentation.budget.BudgetViewModel
 import com.cashbuddy.presentation.categories.ManageCategoriesViewModel
+import com.cashbuddy.presentation.debug.DebugLogViewModel
 import com.cashbuddy.presentation.home.HomeViewModel
 import com.cashbuddy.presentation.personalization.PersonalizationViewModel
+import com.cashbuddy.presentation.review.ReviewReducer
 import com.cashbuddy.presentation.review.ReviewViewModel
 import com.cashbuddy.presentation.settings.SettingsViewModel
 import com.cashbuddy.presentation.stats.StatsViewModel
@@ -76,31 +76,76 @@ val appModule = module {
     // Pure Kotlin Core Engines (Multiplatform)
     single { CategoryEngine() }
     single { ScreenshotParserEngine(get()) }
-    single { com.cashbuddy.core.prob.SourceDetector() }
-    single { com.cashbuddy.core.prob.RecentStateRepository() }
-    single { com.cashbuddy.core.prob.TokenEvidenceExtractor(get()) }
-    single { com.cashbuddy.core.prob.gate.GateModelProvider() }
-    single { com.cashbuddy.core.prob.EvidenceExtractor(recentStateRepository = get(), tokenEvidenceExtractor = get()) }
-    single { com.cashbuddy.core.prob.FieldConfidenceEstimator() }
-    single { com.cashbuddy.core.prob.PolicyEngine() }
+    single {
+        com.cashbuddy.core.prob
+            .SourceDetector()
+    }
+    single {
+        com.cashbuddy.core.prob
+            .RecentStateRepository()
+    }
+    single {
+        com.cashbuddy.core.prob
+            .TokenEvidenceExtractor(get())
+    }
+    single {
+        com.cashbuddy.core.prob.gate
+            .GateModelProvider()
+    }
+    single {
+        com.cashbuddy.core.prob
+            .EvidenceExtractor(recentStateRepository = get(), tokenEvidenceExtractor = get())
+    }
+    single {
+        com.cashbuddy.core.prob
+            .FieldConfidenceEstimator()
+    }
+    single {
+        com.cashbuddy.core.prob
+            .PolicyEngine()
+    }
     single { com.cashbuddy.core.prob.DedupEngine }
     // Atomic duplicate-merge writes (audit fix B1/B2): mark-merged + merge_log + balance
     // revert must be one driver-level transaction.
-    single<MergeTransactionStore> { com.cashbuddy.data.repository.SqlDelightMergeStore(database = get(), dispatcher = get()) }
+    single<MergeTransactionStore> {
+        com.cashbuddy.data.repository
+            .SqlDelightMergeStore(database = get(), dispatcher = get())
+    }
     // Atomic clear-all writes (audit fix P1-C).
-    single<DataResetStore> { com.cashbuddy.data.repository.SqlDelightDataResetStore(database = get(), dispatcher = get()) }
+    single<DataResetStore> {
+        com.cashbuddy.data.repository
+            .SqlDelightDataResetStore(database = get(), dispatcher = get())
+    }
     single { DuplicateReconciler(get(), get()) }
-    single { com.cashbuddy.core.prob.AccountRegistry(get()) }
-    single<com.cashbuddy.domain.repository.RecurringPatternRepository> { com.cashbuddy.data.repository.RecurringPatternRepositoryImpl(db = get(), dispatcher = get()) }
-    single { com.cashbuddy.core.budget.BudgetEngine(transactionRepository = get(), recurringPatternRepository = getOrNull()) }
-    single { com.cashbuddy.core.budget.BudgetAlertScheduler(get(), get(), getOrNull()) }
+    single {
+        com.cashbuddy.core.prob
+            .AccountRegistry(get())
+    }
+    single<com.cashbuddy.domain.repository.RecurringPatternRepository> {
+        com.cashbuddy.data.repository
+            .RecurringPatternRepositoryImpl(db = get(), dispatcher = get())
+    }
+    single {
+        com.cashbuddy.core.budget
+            .BudgetEngine(transactionRepository = get(), recurringPatternRepository = getOrNull())
+    }
+    single {
+        com.cashbuddy.core.budget
+            .BudgetAlertScheduler(get(), get(), getOrNull())
+    }
     singleOf(::SignalObservationRepositoryImpl) bind SignalObservationRepository::class
     singleOf(::RawMessageRepositoryImpl) bind RawMessageRepository::class
     single<DebugLogRepository> { DebugLogRepositoryImpl(database = get(), dispatcher = get()) }
     single { DebugConfig(isDebugBuild = false, settingsRepository = get()) }
     single { DebugLogger(repository = get(), config = get()) }
-    single<com.cashbuddy.core.prob.Calibrator> { com.cashbuddy.core.prob.LikelihoodCalibrator(get()) }
-    single { com.cashbuddy.core.prob.ProbabilisticClassifier(get(), get(), get(), get()) }
+    single<com.cashbuddy.core.prob.Calibrator> {
+        com.cashbuddy.core.prob
+            .LikelihoodCalibrator(get())
+    }
+    single {
+        com.cashbuddy.core.prob
+            .ProbabilisticClassifier(get(), get(), get(), get())
+    }
     single {
         com.cashbuddy.core.prob.MessagePipeline(
             sourceDetector = get(),
@@ -120,7 +165,8 @@ val appModule = module {
             recurringPatternRepo = getOrNull(),
             anomalyNotifier = getOrNull(),
             calibrator = getOrNull(),
-            ingestStore = com.cashbuddy.data.repository.TransactionIngestStore(database = get(), dispatcher = get()),
+            ingestStore = com.cashbuddy.data.repository
+                .TransactionIngestStore(database = get(), dispatcher = get()),
             learnedTokenRepository = getOrNull()
         )
     }

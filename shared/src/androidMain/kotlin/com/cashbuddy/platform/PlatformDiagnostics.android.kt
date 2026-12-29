@@ -7,7 +7,6 @@ import androidx.core.app.NotificationManagerCompat
 import com.cashbuddy.domain.model.SystemDiagnostics
 
 actual class PlatformDiagnosticsProvider actual constructor() {
-
     actual fun checkDiagnostics(lastSyncTimestamp: Long): SystemDiagnostics {
         val ctx = getAppContext() ?: return SystemDiagnostics(lastSyncTimestamp = lastSyncTimestamp)
         val isNotif = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
@@ -30,7 +29,10 @@ actual class PlatformDiagnosticsProvider actual constructor() {
         }
     }
 
-    actual fun scheduleDailyWrapUp(hour: Int, minute: Int) {
+    actual fun scheduleDailyWrapUp(
+        hour: Int,
+        minute: Int
+    ) {
         val ctx = getAppContext() ?: return
         try {
             val clazz = Class.forName("com.cashbuddy.worker.AssistantWorkManager")

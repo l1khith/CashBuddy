@@ -6,10 +6,8 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 class BudgetNavigationTest {
-
     @Test
     fun testBudgetDrilldownRouteSerialization() {
         val route = ScreenRoute.BudgetDrilldown(category = "Food & Dining", period = "MONTHLY")

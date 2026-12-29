@@ -10,18 +10,44 @@ sealed interface ReviewResult {
         val categories: List<Category>,
         val accounts: List<Account> = emptyList()
     ) : ReviewResult
-    data class TransactionConfirmed(val transactionId: Long) : ReviewResult
-    data class TransactionRejected(val transactionId: Long) : ReviewResult
-    data class TransactionRestored(val transactionId: Long) : ReviewResult
-    data class CategoryModified(val transactionId: Long, val newCategoryId: Long) : ReviewResult
-    data class TransactionUpdated(val transaction: Transaction) : ReviewResult
-    data class ConfidenceFilterChanged(val minConfidence: Float) : ReviewResult
+
+    data class TransactionConfirmed(
+        val transactionId: Long
+    ) : ReviewResult
+
+    data class TransactionRejected(
+        val transactionId: Long
+    ) : ReviewResult
+
+    data class TransactionRestored(
+        val transactionId: Long
+    ) : ReviewResult
+
+    data class CategoryModified(
+        val transactionId: Long,
+        val newCategoryId: Long
+    ) : ReviewResult
+
+    data class TransactionUpdated(
+        val transaction: Transaction
+    ) : ReviewResult
+
+    data class ConfidenceFilterChanged(
+        val minConfidence: Float
+    ) : ReviewResult
+
     data object AllHighConfidenceConfirmed : ReviewResult
-    data class Error(val message: String) : ReviewResult
+
+    data class Error(
+        val message: String
+    ) : ReviewResult
 }
 
 class ReviewReducer {
-    fun reduce(currentState: ReviewState, result: ReviewResult): ReviewState {
+    fun reduce(
+        currentState: ReviewState,
+        result: ReviewResult
+    ): ReviewState {
         return when (result) {
             is ReviewResult.Loaded -> {
                 val reviewed = currentState.sessionConfirmedCount + currentState.sessionDiscardedCount

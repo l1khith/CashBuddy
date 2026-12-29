@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class PaiseTest {
-
     @Test
     fun testFromRupeesRoundsCorrectly() {
         assertEquals(1050L, Paise.fromRupees(10.50).value)

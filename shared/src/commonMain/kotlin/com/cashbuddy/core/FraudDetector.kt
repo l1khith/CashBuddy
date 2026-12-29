@@ -175,7 +175,11 @@ class FraudDetector(
         )
     }
 
-    private fun buildWarningMessage(merchant: String, amount: Double, p50: Double): String {
+    private fun buildWarningMessage(
+        merchant: String,
+        amount: Double,
+        p50: Double
+    ): String {
         val ratio = if (p50 > 0.0) (amount / p50).roundToInt() else 0
         return if (ratio >= 2) {
             "Unusual spend at $merchant: ₹${amount.toInt()} is ${ratio}x your normal order."
@@ -184,7 +188,10 @@ class FraudDetector(
         }
     }
 
-    fun computePercentile(sortedValues: List<Double>, p: Double): Double {
+    fun computePercentile(
+        sortedValues: List<Double>,
+        p: Double
+    ): Double {
         if (sortedValues.isEmpty()) return 0.0
         if (sortedValues.size == 1) return sortedValues[0]
         val clampedP = p.coerceIn(0.0, 100.0)

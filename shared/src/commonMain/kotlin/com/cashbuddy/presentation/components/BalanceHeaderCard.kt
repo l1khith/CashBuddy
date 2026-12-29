@@ -1,32 +1,23 @@
 package com.cashbuddy.presentation.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.balance_action_hide
-import cashbuddy.shared.generated.resources.balance_action_show
-import cashbuddy.shared.generated.resources.balance_period_in
-import cashbuddy.shared.generated.resources.balance_period_out
-import cashbuddy.shared.generated.resources.balance_total_active
-import cashbuddy.shared.generated.resources.ic_trending_down
-import cashbuddy.shared.generated.resources.ic_trending_up
-import cashbuddy.shared.generated.resources.ic_visibility
-import cashbuddy.shared.generated.resources.ic_visibility_off
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -40,28 +31,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.cashbuddy.presentation.theme.ExpenseCrimson
-import com.cashbuddy.presentation.theme.IncomeEmerald
-import com.cashbuddy.presentation.theme.TrustBlueDark
-import com.cashbuddy.presentation.theme.TrustBluePrimary
-
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.CircleShape
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.balance_action_hide
+import cashbuddy.shared.generated.resources.balance_action_show
+import cashbuddy.shared.generated.resources.balance_period_in
+import cashbuddy.shared.generated.resources.balance_period_out
+import cashbuddy.shared.generated.resources.balance_total_active
+import cashbuddy.shared.generated.resources.ic_trending_down
+import cashbuddy.shared.generated.resources.ic_trending_up
+import cashbuddy.shared.generated.resources.ic_visibility
+import cashbuddy.shared.generated.resources.ic_visibility_off
+import com.cashbuddy.domain.model.TimePeriod
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyEasing
-import com.cashbuddy.domain.model.TimePeriod
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusXLarge
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun BalanceHeader(
@@ -100,8 +94,7 @@ fun BalanceHeader(
                             MaterialTheme.colorScheme.surfaceVariant
                         )
                     )
-                )
-                .padding(horizontal = 22.dp, vertical = 24.dp)
+                ).padding(horizontal = 22.dp, vertical = 24.dp)
         ) {
             Column {
                 Row(
@@ -139,8 +132,7 @@ fun BalanceHeader(
                                 } else {
                                     internalVisible = !internalVisible
                                 }
-                            }
-                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                            }.padding(horizontal = 8.dp, vertical = 6.dp)
                     ) {
                         val visibilityDesc = stringResource(if (effectiveVisible) Res.string.balance_action_hide else Res.string.balance_action_show)
                         Icon(
@@ -208,13 +200,11 @@ private fun BalanceMetricCard(
             .background(
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
                 shape = RadiusLarge
-            )
-            .border(
+            ).border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
                 shape = RadiusLarge
-            )
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            ).padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically

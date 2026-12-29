@@ -26,7 +26,6 @@ class DuplicateReconciler(
     private val transactionRepository: TransactionRepository,
     private val mergeStore: MergeTransactionStore
 ) {
-
     data class DuplicateGroup(
         val fingerprint: String,
         val survivor: Transaction,
@@ -81,8 +80,7 @@ class DuplicateReconciler(
                     survivor = survivor,
                     duplicates = duplicates
                 )
-            }
-            .sortedByDescending { it.survivor.timestamp }
+            }.sortedByDescending { it.survivor.timestamp }
     }
 
     /**
@@ -127,11 +125,13 @@ class DuplicateReconciler(
     private val COMPANY_SUFFIX_REGEX = Regex("""(?i)\b(?:private\s+limited|pvt\s+ltd|pvt|ltd|limited)\b""")
 
     private fun hasDetailedLayout(tx: Transaction): Boolean {
-        return com.cashbuddy.core.prob.Regexes.UTR.containsMatchIn(tx.rawText)
+        return com.cashbuddy.core.prob.Regexes.UTR
+            .containsMatchIn(tx.rawText)
     }
 
     private fun extractUtr(text: String): String? {
-        val match = com.cashbuddy.core.prob.Regexes.UTR.find(text) ?: return null
+        val match = com.cashbuddy.core.prob.Regexes.UTR
+            .find(text) ?: return null
         return match.groups[1]?.value?.trim()
     }
 
@@ -156,7 +156,8 @@ class DuplicateReconciler(
     }
 
     private fun normalizeMerchant(s: String): String {
-        return s.trim()
+        return s
+            .trim()
             .lowercase()
             .replace(COMPANY_SUFFIX_REGEX, "")
             .trim()

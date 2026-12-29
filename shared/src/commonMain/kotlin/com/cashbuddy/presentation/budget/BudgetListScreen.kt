@@ -10,22 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.ic_add
-import cashbuddy.shared.generated.resources.budget_add_action
-import cashbuddy.shared.generated.resources.budget_category_budgets_header
-import cashbuddy.shared.generated.resources.budget_empty_subtitle
-import cashbuddy.shared.generated.resources.budget_empty_title
-import cashbuddy.shared.generated.resources.budget_set_first_action
-import cashbuddy.shared.generated.resources.budget_unbudgeted_desc
-import cashbuddy.shared.generated.resources.budget_unbudgeted_header
-import cashbuddy.shared.generated.resources.budget_unbudgeted_title
-import cashbuddy.shared.generated.resources.ic_pie_chart
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +32,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.budget_add_action
+import cashbuddy.shared.generated.resources.budget_category_budgets_header
+import cashbuddy.shared.generated.resources.budget_empty_subtitle
+import cashbuddy.shared.generated.resources.budget_empty_title
+import cashbuddy.shared.generated.resources.budget_set_first_action
+import cashbuddy.shared.generated.resources.budget_unbudgeted_desc
+import cashbuddy.shared.generated.resources.budget_unbudgeted_header
+import cashbuddy.shared.generated.resources.budget_unbudgeted_title
+import cashbuddy.shared.generated.resources.ic_add
+import cashbuddy.shared.generated.resources.ic_pie_chart
 import com.cashbuddy.domain.model.Budget
 import com.cashbuddy.domain.model.BudgetStatus
 import com.cashbuddy.presentation.components.EmptyStateView
@@ -55,6 +51,8 @@ import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.TrustBluePrimary
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun BudgetListScreen(

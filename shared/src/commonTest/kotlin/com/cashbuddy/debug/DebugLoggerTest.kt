@@ -16,20 +16,19 @@ import com.cashbuddy.core.prob.RawMessage
 import com.cashbuddy.core.prob.SourceDetector
 import com.cashbuddy.core.prob.SourceType
 import com.cashbuddy.domain.model.Account
+import com.cashbuddy.domain.model.AccountType
 import com.cashbuddy.domain.model.Category
+import com.cashbuddy.domain.model.CategoryType
 import com.cashbuddy.domain.model.DebugLogEntry
-import com.cashbuddy.domain.model.DebugLogFilter
 import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionStatus
 import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.domain.repository.AccountRepository
+import com.cashbuddy.domain.repository.CategoryBreakdown
 import com.cashbuddy.domain.repository.CategoryRepository
 import com.cashbuddy.domain.repository.DebugLogRepository
 import com.cashbuddy.domain.repository.RawMessageRepository
 import com.cashbuddy.domain.repository.TransactionRepository
-import com.cashbuddy.domain.model.AccountType
-import com.cashbuddy.domain.model.CategoryType
-import com.cashbuddy.domain.repository.CategoryBreakdown
 import com.cashbuddy.presentation.debug.DebugLogViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -41,8 +40,9 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class DebugLoggerTest {
-
-    private class TestDebugLogRepository(private val maxRows: Long = 5000L) : DebugLogRepository {
+    private class TestDebugLogRepository(
+        private val maxRows: Long = 5000L
+    ) : DebugLogRepository {
         val entries = mutableListOf<DebugLogEntry>()
 
         override suspend fun insert(entry: DebugLogEntry) {
@@ -76,7 +76,10 @@ class DebugLoggerTest {
             }
         }
 
-        override suspend fun updatePolicy(id: String, policyAction: String?) {
+        override suspend fun updatePolicy(
+            id: String,
+            policyAction: String?
+        ) {
             val idx = entries.indexOfFirst { it.id == id }
             if (idx != -1) {
                 val old = entries[idx]
@@ -108,77 +111,152 @@ class DebugLoggerTest {
         }
 
         override suspend fun getByResultingTxId(txId: String): DebugLogEntry? = entries.find { it.resultingTxId == txId }
-        override suspend fun clearAll() { entries.clear() }
+
+        override suspend fun clearAll() {
+            entries.clear()
+        }
+
         override suspend fun count(): Long = entries.size.toLong()
     }
 
     private class TestRawMessageRepository : RawMessageRepository {
         val messages = mutableListOf<RawMessage>()
-        override suspend fun insert(rawMessage: RawMessage) { messages.add(rawMessage) }
+
+        override suspend fun insert(rawMessage: RawMessage) {
+            messages.add(rawMessage)
+        }
+
         override suspend fun getRecent(limit: Long): List<RawMessage> = messages.takeLast(limit.toInt())
+
         override suspend fun getById(id: String): RawMessage? = messages.find { it.id == id }
-        override suspend fun updateResultingTx(rawMessageId: String, txId: String) {}
+
+        override suspend fun updateResultingTx(
+            rawMessageId: String,
+            txId: String
+        ) {}
     }
 
     private class TestTransactionRepository : TransactionRepository {
         val txs = mutableListOf<Transaction>()
+
         override fun getAll(): Flow<List<Transaction>> = flowOf(txs)
+
         override fun getById(id: Long): Flow<Transaction?> = flowOf(txs.find { it.id == id })
+
         override fun getPending(): Flow<List<Transaction>> = flowOf(txs.filter { it.status == TransactionStatus.PENDING })
+
         override fun getRecent(limit: Long): Flow<List<Transaction>> = flowOf(txs.takeLast(limit.toInt()))
-        override fun getByDateRange(start: Long, end: Long): Flow<List<Transaction>> = flowOf(txs.filter { it.timestamp in start..end })
-        override fun getByDateRangeWithLimit(start: Long, end: Long, limit: Long): Flow<List<Transaction>> =
-            flowOf(txs.filter { it.timestamp in start..end }.take(limit.toInt()))
-        override fun getSummaryByDateRange(start: Long, end: Long): Flow<com.cashbuddy.domain.model.DateRangeSummary> {
+
+        override fun getByDateRange(
+            start: Long,
+            end: Long
+        ): Flow<List<Transaction>> = flowOf(txs.filter { it.timestamp in start..end })
+
+        override fun getByDateRangeWithLimit(
+            start: Long,
+            end: Long,
+            limit: Long
+        ): Flow<List<Transaction>> = flowOf(txs.filter { it.timestamp in start..end }.take(limit.toInt()))
+
+        override fun getSummaryByDateRange(
+            start: Long,
+            end: Long
+        ): Flow<com.cashbuddy.domain.model.DateRangeSummary> {
             val inRange = txs.filter { it.timestamp in start..end }
             val debit = inRange.filter { it.type == TransactionType.DEBIT && it.status == TransactionStatus.CONFIRMED }.sumOf { it.amount }
             val credit = inRange.filter { it.type == TransactionType.CREDIT && it.status == TransactionStatus.CONFIRMED }.sumOf { it.amount }
-            return flowOf(com.cashbuddy.domain.model.DateRangeSummary(debit, credit, inRange.size.toLong()))
+            return flowOf(
+                com.cashbuddy.domain.model
+                    .DateRangeSummary(debit, credit, inRange.size.toLong())
+            )
         }
-        override fun getCategoryBreakdown(start: Long, end: Long): Flow<List<CategoryBreakdown>> = flowOf(emptyList())
+
+        override fun getCategoryBreakdown(
+            start: Long,
+            end: Long
+        ): Flow<List<CategoryBreakdown>> = flowOf(emptyList())
+
         override suspend fun insert(transaction: Transaction): Long {
             val id = (txs.size + 1).toLong()
             txs.add(transaction.copy(id = id))
             return id
         }
+
         override suspend fun update(transaction: Transaction) {}
-        override suspend fun updateStatus(id: Long, status: TransactionStatus) {}
+
+        override suspend fun updateStatus(
+            id: Long,
+            status: TransactionStatus
+        ) {}
+
         override suspend fun deleteById(id: Long) {}
+
         override fun getBalance(): Flow<Double> = flowOf(0.0)
+
         override fun getCount(): Flow<Long> = flowOf(txs.size.toLong())
+
         override suspend fun findDuplicateCandidates(): List<Transaction> = txs.filter { !it.isMerged }
-        override suspend fun markMerged(id: Long, survivorId: Long) {
+
+        override suspend fun markMerged(
+            id: Long,
+            survivorId: Long
+        ) {
             val idx = txs.indexOfFirst { it.id == id }
             if (idx != -1) txs[idx] = txs[idx].copy(isMerged = true, mergedIntoId = survivorId)
         }
+
         override suspend fun unmarkMerged(id: Long) {
             val idx = txs.indexOfFirst { it.id == id }
             if (idx != -1) txs[idx] = txs[idx].copy(isMerged = false, mergedIntoId = null)
         }
+
         override suspend fun getMergedTransactions(survivorId: Long): List<Transaction> = txs.filter { it.mergedIntoId == survivorId }
+
         override suspend fun getRecentMergeLogs(): List<com.cashbuddy.domain.repository.MergeLogEntry> = emptyList()
+
         override suspend fun getMergeLogCount(): Long = 0L
-        override fun getByCategoryAndPeriod(category: String, startTime: Long, endTime: Long): Flow<List<Transaction>> = flowOf(emptyList())
+
+        override fun getByCategoryAndPeriod(
+            category: String,
+            startTime: Long,
+            endTime: Long
+        ): Flow<List<Transaction>> = flowOf(emptyList())
     }
 
     private class TestCategoryRepository : CategoryRepository {
         val categories = listOf(Category(id = 1L, name = "Food & Dining", type = CategoryType.EXPENSE, icon = "food", color = "#FF0000", isDefault = true))
+
         override fun getAll(): Flow<List<Category>> = flowOf(categories)
+
         override fun getByType(type: CategoryType): Flow<List<Category>> = flowOf(categories.filter { it.type == type })
+
         override fun getById(id: Long): Flow<Category?> = flowOf(categories.find { it.id == id })
+
         override suspend fun seedDefaults(currentTimestamp: Long) {}
     }
 
     private class TestAccountRepository : AccountRepository {
         val accounts = listOf(Account(id = 1L, name = "Primary Bank", type = AccountType.BANK, number = "1234", balance = 5000.0, createdAt = 0L, updatedAt = 0L))
+
         override fun getAll(): Flow<List<Account>> = flowOf(accounts)
+
         override fun getById(id: Long): Flow<Account?> = flowOf(accounts.find { it.id == id })
+
         override fun getByType(type: AccountType): Flow<List<Account>> = flowOf(accounts.filter { it.type == type })
+
         override suspend fun insert(account: Account): Long = 1L
+
         override suspend fun update(account: Account) {}
-        override suspend fun updateBalance(id: Long, balance: Double) {}
+
+        override suspend fun updateBalance(
+            id: Long,
+            balance: Double
+        ) {}
+
         override suspend fun deleteById(id: Long) {}
+
         override suspend fun seedDefaults(currentTimestamp: Long) {}
+
         override fun getCount(): Flow<Long> = flowOf(accounts.size.toLong())
     }
 

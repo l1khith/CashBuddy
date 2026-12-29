@@ -29,10 +29,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.diagnostics_action_fix
 import cashbuddy.shared.generated.resources.diagnostics_last_sync_never
@@ -103,15 +101,21 @@ fun DiagnosticBottomSheet(
                             .size(36.dp)
                             .clip(CircleShape)
                             .background(
-                                if (diagnostics.isFullyHealthy) AccentEmerald.copy(alpha = 0.15f)
-                                else DangerRed.copy(alpha = 0.15f)
+                                if (diagnostics.isFullyHealthy) {
+                                    AccentEmerald.copy(alpha = 0.15f)
+                                } else {
+                                    DangerRed.copy(alpha = 0.15f)
+                                }
                             ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             painter = painterResource(
-                                if (diagnostics.isFullyHealthy) Res.drawable.ic_shield
-                                else Res.drawable.ic_warning
+                                if (diagnostics.isFullyHealthy) {
+                                    Res.drawable.ic_shield
+                                } else {
+                                    Res.drawable.ic_warning
+                                }
                             ),
                             contentDescription = null,
                             tint = if (diagnostics.isFullyHealthy) AccentEmerald else DangerRed,
@@ -131,20 +135,24 @@ fun DiagnosticBottomSheet(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(
-                            if (diagnostics.isFullyHealthy) AccentEmerald.copy(alpha = 0.12f)
-                            else WarningAmber.copy(alpha = 0.15f)
-                        )
-                        .border(
+                            if (diagnostics.isFullyHealthy) {
+                                AccentEmerald.copy(alpha = 0.12f)
+                            } else {
+                                WarningAmber.copy(alpha = 0.15f)
+                            }
+                        ).border(
                             width = 1.dp,
                             color = if (diagnostics.isFullyHealthy) AccentEmerald.copy(alpha = 0.35f) else WarningAmber.copy(alpha = 0.45f),
                             shape = CircleShape
-                        )
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        ).padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = stringResource(
-                            if (diagnostics.isFullyHealthy) Res.string.diagnostics_sheet_all_healthy
-                            else Res.string.diagnostics_sheet_attention_needed
+                            if (diagnostics.isFullyHealthy) {
+                                Res.string.diagnostics_sheet_all_healthy
+                            } else {
+                                Res.string.diagnostics_sheet_attention_needed
+                            }
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
@@ -159,8 +167,11 @@ fun DiagnosticBottomSheet(
                 title = stringResource(Res.string.diagnostics_notif_access_title),
                 subtitle = stringResource(Res.string.diagnostics_notif_access_desc),
                 statusLabel = stringResource(
-                    if (diagnostics.isNotificationAccessGranted) Res.string.diagnostics_notif_access_enabled
-                    else Res.string.diagnostics_notif_access_disabled
+                    if (diagnostics.isNotificationAccessGranted) {
+                        Res.string.diagnostics_notif_access_enabled
+                    } else {
+                        Res.string.diagnostics_notif_access_disabled
+                    }
                 ),
                 isHealthy = diagnostics.isNotificationAccessGranted,
                 actionText = if (!diagnostics.isNotificationAccessGranted) stringResource(Res.string.diagnostics_action_fix) else null,
@@ -239,8 +250,11 @@ private fun DiagnosticMetricCard(
                         .size(34.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(
-                            if (isHealthy) AccentEmerald.copy(alpha = 0.12f)
-                            else WarningAmber.copy(alpha = 0.15f)
+                            if (isHealthy) {
+                                AccentEmerald.copy(alpha = 0.12f)
+                            } else {
+                                WarningAmber.copy(alpha = 0.15f)
+                            }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -265,8 +279,11 @@ private fun DiagnosticMetricCard(
                         )
                         Icon(
                             painter = painterResource(
-                                if (isHealthy) Res.drawable.ic_check_circle
-                                else Res.drawable.ic_warning
+                                if (isHealthy) {
+                                    Res.drawable.ic_check_circle
+                                } else {
+                                    Res.drawable.ic_warning
+                                }
                             ),
                             contentDescription = null,
                             tint = if (isHealthy) AccentEmerald else DangerRed,
@@ -303,7 +320,8 @@ private fun DiagnosticMetricCard(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                    contentPadding = androidx.compose.foundation.layout
+                        .PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = actionText,

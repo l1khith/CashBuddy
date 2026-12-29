@@ -14,7 +14,10 @@ class AccountRegistry(
      * auto-creating "Account ••XXXX" rows. Unmatched notifications fall back to
      * the user's Primary Account.
      */
-    suspend fun findOrCreate(last4: String, bankHint: String?): Long {
+    suspend fun findOrCreate(
+        last4: String,
+        bankHint: String?
+    ): Long {
         val accounts = accountRepository.getAll().firstOrNull() ?: emptyList()
         val existing = accounts.find { it.isActive && it.number?.takeLast(4) == last4 }
         if (existing != null) return existing.id
@@ -31,8 +34,7 @@ class AccountRegistry(
         return resolvePrimaryAccountId(accounts)
     }
 
-    suspend fun getActiveAccounts(): List<Account> =
-        (accountRepository.getAll().firstOrNull() ?: emptyList()).filter { it.isActive }
+    suspend fun getActiveAccounts(): List<Account> = (accountRepository.getAll().firstOrNull() ?: emptyList()).filter { it.isActive }
 
     suspend fun resolvePrimaryAccountId(cachedAccounts: List<Account>? = null): Long {
         val accounts = cachedAccounts ?: (accountRepository.getAll().firstOrNull() ?: emptyList())

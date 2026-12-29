@@ -11,7 +11,11 @@ interface LearnedTokenRepository {
      * or rejected/ignored ([isTransaction] = false) message.
      * When [rawId] is provided, recording is idempotent per message.
      */
-    suspend fun record(isTransaction: Boolean, tokens: Set<String>, rawId: String? = null)
+    suspend fun record(
+        isTransaction: Boolean,
+        tokens: Set<String>,
+        rawId: String? = null
+    )
 
     /**
      * Returns all tokens that have at least 5 total observations,

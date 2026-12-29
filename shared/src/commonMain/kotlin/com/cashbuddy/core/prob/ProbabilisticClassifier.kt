@@ -3,12 +3,11 @@ package com.cashbuddy.core.prob
 
 import com.cashbuddy.core.prob.gate.GateModelProvider
 import com.cashbuddy.domain.model.TransactionType
-import kotlin.math.exp
-import kotlin.math.ln
-
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlin.math.exp
+import kotlin.math.ln
 
 @Serializable
 data class Contribution(
@@ -19,9 +18,15 @@ data class Contribution(
     fun toJson(): String = jsonInstance.encodeToString(this)
 
     companion object {
-        private val jsonInstance = Json { ignoreUnknownKeys = true; prettyPrint = false }
+        private val jsonInstance = Json {
+            ignoreUnknownKeys = true
+            prettyPrint = false
+        }
+
         fun fromJson(json: String): Contribution = jsonInstance.decodeFromString(json)
+
         fun listToJson(list: List<Contribution>): String = jsonInstance.encodeToString(list)
+
         fun listFromJson(json: String): List<Contribution> = jsonInstance.decodeFromString(json)
     }
 }
@@ -52,7 +57,6 @@ class ProbabilisticClassifier(
      */
     private val gateModelProvider: GateModelProvider? = null
 ) {
-
     /**
      * Synchronous convenience wrapper for TESTS and debug harnesses only (audit fix P3:
      * this used to duplicate the entire scoring body, so the calibrated path and the
@@ -65,9 +69,10 @@ class ProbabilisticClassifier(
         rawText: String = "",
         source: NotificationSource = NotificationSource.UNKNOWN,
         packageName: String? = null
-    ): ClassificationResult = kotlinx.coroutines.runBlocking {
-        classifySuspending(evidence, rawText, source, packageName)
-    }
+    ): ClassificationResult =
+        kotlinx.coroutines.runBlocking {
+            classifySuspending(evidence, rawText, source, packageName)
+        }
 
     /**
      * Qualification-first pipeline entry point:
@@ -93,9 +98,10 @@ class ProbabilisticClassifier(
         raw: RawMessage,
         fullText: String = if (raw.title.isNotBlank()) "${raw.title} ${raw.text}" else raw.text,
         source: NotificationSource = NotificationSource.UNKNOWN
-    ): ClassificationResult = kotlinx.coroutines.runBlocking {
-        classifyRaw(raw, fullText, source)
-    }
+    ): ClassificationResult =
+        kotlinx.coroutines.runBlocking {
+            classifyRaw(raw, fullText, source)
+        }
 
     suspend fun classifySuspending(
         evidence: Evidence,
@@ -116,7 +122,11 @@ class ProbabilisticClassifier(
             logit = gateScore.logit
             contributions.addAll(gateScore.contributions)
         } else {
-            suspend fun apply(name: String, present: Boolean, baseLR: Double) {
+            suspend fun apply(
+                name: String,
+                present: Boolean,
+                baseLR: Double
+            ) {
                 if (!present) return
                 val lr = calibrator.calibratedLR(name, baseLR)
                 val delta = ln(lr)

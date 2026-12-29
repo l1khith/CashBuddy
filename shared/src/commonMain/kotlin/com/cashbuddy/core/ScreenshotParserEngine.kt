@@ -1,7 +1,6 @@
 // NO-NETWORK
 package com.cashbuddy.core
 
-
 /**
  * Screenshot Parser for CashBuddy.
  * Parses OCR text extracted from Indian UPI payment screens.
@@ -26,7 +25,6 @@ class ScreenshotParserEngine(
         private const val MIN_AMOUNT = 1.0
         private const val MAX_AMOUNT = 500_000.0
     }
-
 
     private val amountRegex = Regex(
         """(?i)(?:₹|Rs[.:]?|INR:?|\brupees?[:\s]*|\brupess?[:\s]*)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)"""
@@ -189,15 +187,25 @@ class ScreenshotParserEngine(
 
         // Strategy 5: Standalone line with a numeric amount (with or without comma separators e.g. "1,149" or "1,149.00")
         val lower = text.lowercase()
-        val hasPaymentContext = com.cashbuddy.core.prob.Regexes.SUCCESS.containsMatchIn(lower) ||
-                com.cashbuddy.core.prob.Regexes.DEBIT.containsMatchIn(lower) ||
-                com.cashbuddy.core.prob.Regexes.CREDIT.containsMatchIn(lower) ||
-                com.cashbuddy.core.prob.Regexes.UTR.containsMatchIn(lower) ||
-                lower.contains("upi")
+        val hasPaymentContext = com.cashbuddy.core.prob.Regexes.SUCCESS
+            .containsMatchIn(lower) ||
+            com.cashbuddy.core.prob.Regexes.DEBIT
+                .containsMatchIn(lower) ||
+            com.cashbuddy.core.prob.Regexes.CREDIT
+                .containsMatchIn(lower) ||
+            com.cashbuddy.core.prob.Regexes.UTR
+                .containsMatchIn(lower) ||
+            lower.contains("upi")
         if (hasPaymentContext) {
             for (line in lines) {
-                val clean = line.removePrefix("?").removePrefix("=").removePrefix("*")
-                    .removePrefix("M").removePrefix("m").removePrefix("₹").trim()
+                val clean = line
+                    .removePrefix("?")
+                    .removePrefix("=")
+                    .removePrefix("*")
+                    .removePrefix("M")
+                    .removePrefix("m")
+                    .removePrefix("₹")
+                    .trim()
                 if (clean.isNotEmpty() && clean.all { it.isDigit() || it == ',' || it == '.' }) {
                     val num = clean.replace(",", "").toDoubleOrNull()
                     if (num != null && num in MIN_AMOUNT..MAX_AMOUNT) {
@@ -211,7 +219,11 @@ class ScreenshotParserEngine(
     }
 
     private fun detectTxTypeWithCertainty(text: String): Pair<TransactionType, Boolean> {
-        return when (com.cashbuddy.core.prob.EvidenceExtractor().extractType(text)) {
+        return when (
+            com.cashbuddy.core.prob
+                .EvidenceExtractor()
+                .extractType(text)
+        ) {
             com.cashbuddy.domain.model.TransactionType.CREDIT -> TransactionType.CREDIT to false
             com.cashbuddy.domain.model.TransactionType.DEBIT -> TransactionType.DEBIT to false
             null -> TransactionType.DEBIT to true
@@ -322,19 +334,26 @@ class ScreenshotParserEngine(
 
     private fun isSystemLabel(s: String): Boolean {
         val lower = s.lowercase().trim()
-        return com.cashbuddy.core.prob.Regexes.SUCCESS.containsMatchIn(lower) ||
+        return com.cashbuddy.core.prob.Regexes.SUCCESS
+            .containsMatchIn(lower) ||
             lower == "failed" ||
             lower == "pending" ||
             lower.contains("details") ||
             lower.contains("history") ||
             lower.contains("receipt") ||
             lower.startsWith("powered by") ||
-            com.cashbuddy.core.prob.Regexes.UTR.containsMatchIn(lower) ||
-            com.cashbuddy.core.prob.Regexes.ACCOUNT.containsMatchIn(lower) ||
-            com.cashbuddy.core.prob.Regexes.DEBIT.containsMatchIn(lower) ||
-            com.cashbuddy.core.prob.Regexes.CREDIT.containsMatchIn(lower) ||
-            com.cashbuddy.core.prob.Regexes.AMOUNT.containsMatchIn(lower) ||
-            com.cashbuddy.core.prob.Regexes.AMOUNT_SUFFIX.containsMatchIn(lower)
+            com.cashbuddy.core.prob.Regexes.UTR
+                .containsMatchIn(lower) ||
+            com.cashbuddy.core.prob.Regexes.ACCOUNT
+                .containsMatchIn(lower) ||
+            com.cashbuddy.core.prob.Regexes.DEBIT
+                .containsMatchIn(lower) ||
+            com.cashbuddy.core.prob.Regexes.CREDIT
+                .containsMatchIn(lower) ||
+            com.cashbuddy.core.prob.Regexes.AMOUNT
+                .containsMatchIn(lower) ||
+            com.cashbuddy.core.prob.Regexes.AMOUNT_SUFFIX
+                .containsMatchIn(lower)
     }
 }
 

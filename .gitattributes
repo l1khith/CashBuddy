@@ -1,0 +1,5 @@
+.agents/** linguist-vendored
+.skills/** linguist-vendored
+trainingdata/** linguist-vendored
+docs/** linguist-documentation
+tools/** linguist-vendored

@@ -73,17 +73,22 @@ class DebugLogger(
                 contributionsJson = Contribution.listToJson(contributions),
                 fieldConfidencesJson = fieldConfidences.toJson()
             )
-        } catch (_: Throwable) { }
+        } catch (_: Throwable) {
+        }
     }
 
-    suspend fun recordPolicy(logId: String, action: String) {
+    suspend fun recordPolicy(
+        logId: String,
+        action: String
+    ) {
         if (!config.enabled || logId.isBlank()) return
         try {
             repository.updatePolicy(
                 id = logId,
                 policyAction = action
             )
-        } catch (_: Throwable) { }
+        } catch (_: Throwable) {
+        }
     }
 
     suspend fun recordOutcome(
@@ -105,6 +110,7 @@ class DebugLogger(
                 errorMessage = error,
                 rawText = rawText
             )
-        } catch (_: Throwable) { }
+        } catch (_: Throwable) {
+        }
     }
 }

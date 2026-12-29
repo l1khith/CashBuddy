@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -18,21 +18,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Public
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.action_delete
-import cashbuddy.shared.generated.resources.budget_edit_edit_title
-import cashbuddy.shared.generated.resources.budget_edit_new_title
-import cashbuddy.shared.generated.resources.budget_global_all_spending
-import cashbuddy.shared.generated.resources.budget_limit_amount_hint
-import cashbuddy.shared.generated.resources.budget_limit_amount_label
-import cashbuddy.shared.generated.resources.budget_period_label
-import cashbuddy.shared.generated.resources.budget_save_button
-import cashbuddy.shared.generated.resources.budget_update_button
-import cashbuddy.shared.generated.resources.dialog_edit_tx_category_label
-import cashbuddy.shared.generated.resources.ic_delete_forever
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
-import com.cashbuddy.domain.model.BudgetCategories
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,26 +34,38 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import cashbuddy.shared.generated.resources.action_cancel
-import cashbuddy.shared.generated.resources.budget_delete_confirm_msg
-import cashbuddy.shared.generated.resources.budget_delete_confirm_title
-import cashbuddy.shared.generated.resources.budget_suggested_amount
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.action_cancel
+import cashbuddy.shared.generated.resources.action_delete
+import cashbuddy.shared.generated.resources.budget_delete_confirm_msg
+import cashbuddy.shared.generated.resources.budget_delete_confirm_title
+import cashbuddy.shared.generated.resources.budget_edit_edit_title
+import cashbuddy.shared.generated.resources.budget_edit_new_title
+import cashbuddy.shared.generated.resources.budget_global_all_spending
+import cashbuddy.shared.generated.resources.budget_limit_amount_hint
+import cashbuddy.shared.generated.resources.budget_limit_amount_label
+import cashbuddy.shared.generated.resources.budget_period_label
+import cashbuddy.shared.generated.resources.budget_save_button
+import cashbuddy.shared.generated.resources.budget_suggested_amount
+import cashbuddy.shared.generated.resources.budget_update_button
+import cashbuddy.shared.generated.resources.dialog_edit_tx_category_label
+import cashbuddy.shared.generated.resources.ic_delete_forever
 import com.cashbuddy.domain.model.Budget
+import com.cashbuddy.domain.model.BudgetCategories
 import com.cashbuddy.domain.model.BudgetPeriod
 import com.cashbuddy.domain.model.BudgetStatus
 import com.cashbuddy.domain.model.Category
@@ -78,6 +75,9 @@ import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.TrustBluePrimary
 import com.cashbuddy.presentation.theme.getCategoryColor
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -257,7 +257,8 @@ fun BudgetEditSheet(
                     Text(
                         text = stringResource(
                             Res.string.budget_suggested_amount,
-                            com.cashbuddy.presentation.components.formatCurrency(suggestedDefaultAmount, includeSymbol = true)
+                            com.cashbuddy.presentation.components
+                                .formatCurrency(suggestedDefaultAmount, includeSymbol = true)
                         ),
                         style = CashBuddyTypography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -407,8 +408,8 @@ fun validateBudgetInput(
     } else {
         existingBudgets.any {
             it.budget.id != currentBudgetId &&
-            it.budget.category.equals(category, ignoreCase = true) &&
-            it.budget.period == period
+                it.budget.category.equals(category, ignoreCase = true) &&
+                it.budget.period == period
         }
     }
 
@@ -416,8 +417,11 @@ fun validateBudgetInput(
         category.isBlank() -> "Please select a category"
         amount == null || amount <= 0.0 -> "Please enter an amount greater than ₹0"
         hasDuplicate -> {
-            if (isGlobal) "A global budget for this period already exists"
-            else "A ${period.name.lowercase()} budget for $category already exists"
+            if (isGlobal) {
+                "A global budget for this period already exists"
+            } else {
+                "A ${period.name.lowercase()} budget for $category already exists"
+            }
         }
         else -> null
     }

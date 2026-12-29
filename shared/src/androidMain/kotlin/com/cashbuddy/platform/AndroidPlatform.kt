@@ -13,7 +13,10 @@ fun setAppContext(context: Context) {
 
 fun getAppContext(): Context? = appContext
 
-fun setAppVersionInfo(versionName: String, versionCode: Int) {
+fun setAppVersionInfo(
+    versionName: String,
+    versionCode: Int
+) {
     androidVersionName = versionName
     androidVersionCode = versionCode
 }

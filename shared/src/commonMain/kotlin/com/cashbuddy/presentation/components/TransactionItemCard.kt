@@ -1,6 +1,7 @@
 package com.cashbuddy.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,42 +10,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import cashbuddy.shared.generated.resources.Res
-import cashbuddy.shared.generated.resources.action_edit
-import cashbuddy.shared.generated.resources.tx_actions_cd
-import cashbuddy.shared.generated.resources.time_days_ago
-import cashbuddy.shared.generated.resources.time_hours_ago
-import cashbuddy.shared.generated.resources.time_just_now
-import cashbuddy.shared.generated.resources.time_minutes_ago
-import cashbuddy.shared.generated.resources.time_yesterday
-import cashbuddy.shared.generated.resources.tx_general_category
-import cashbuddy.shared.generated.resources.tx_tag_loan
-import cashbuddy.shared.generated.resources.tx_unknown_merchant
-import org.jetbrains.compose.resources.stringResource
-import cashbuddy.shared.generated.resources.ic_account_balance_wallet
-import cashbuddy.shared.generated.resources.ic_attach_money
-import cashbuddy.shared.generated.resources.ic_category
-import cashbuddy.shared.generated.resources.ic_directions_bus
-import cashbuddy.shared.generated.resources.ic_home
-import cashbuddy.shared.generated.resources.ic_payments
-import cashbuddy.shared.generated.resources.ic_receipt_long
-import cashbuddy.shared.generated.resources.ic_refresh
-import cashbuddy.shared.generated.resources.ic_restaurant
-import cashbuddy.shared.generated.resources.ic_shield
-import cashbuddy.shared.generated.resources.ic_shopping_bag
-import cashbuddy.shared.generated.resources.ic_trending_down
-import cashbuddy.shared.generated.resources.ic_trending_up
-import cashbuddy.shared.generated.resources.ic_two_wheeler
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
@@ -60,31 +31,33 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import cashbuddy.shared.generated.resources.Res
+import cashbuddy.shared.generated.resources.action_edit
+import cashbuddy.shared.generated.resources.time_days_ago
+import cashbuddy.shared.generated.resources.time_hours_ago
+import cashbuddy.shared.generated.resources.time_just_now
+import cashbuddy.shared.generated.resources.time_minutes_ago
+import cashbuddy.shared.generated.resources.time_yesterday
+import cashbuddy.shared.generated.resources.tx_actions_cd
+import cashbuddy.shared.generated.resources.tx_tag_loan
+import cashbuddy.shared.generated.resources.tx_unknown_merchant
 import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionStatus
 import com.cashbuddy.domain.model.TransactionType
-import com.cashbuddy.presentation.theme.ExpenseCrimson
-import com.cashbuddy.presentation.theme.IncomeEmerald
-
-import androidx.compose.foundation.border
-import androidx.compose.ui.text.style.TextOverflow
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyTypography
-import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.RadiusLarge
-import com.cashbuddy.presentation.theme.TextPrimaryDark
 import com.cashbuddy.presentation.theme.WarningAmber
 import com.cashbuddy.presentation.theme.getCategoryColor
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -259,15 +232,20 @@ fun TransactionItemCard(
     )
 }
 
-fun getCategoryDrawable(categoryName: String, isDebit: Boolean = true): DrawableResource =
-    com.cashbuddy.presentation.theme.CategoryVisuals.getDrawable(categoryName, isDebit)
+fun getCategoryDrawable(
+    categoryName: String,
+    isDebit: Boolean = true
+): DrawableResource =
+    com.cashbuddy.presentation.theme.CategoryVisuals
+        .getDrawable(categoryName, isDebit)
 
 fun formatCurrency(
     amount: Double,
     currencyCode: String? = null,
     includeSymbol: Boolean = false
 ): String {
-    return com.cashbuddy.domain.model.CurrencyRegistry.format(amount, currencyCode, includeSymbol)
+    return com.cashbuddy.domain.model.CurrencyRegistry
+        .format(amount, currencyCode, includeSymbol)
 }
 
 @Composable

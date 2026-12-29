@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -168,7 +167,10 @@ fun TimePickerSelectionDialog(
     )
 }
 
-fun formatTime12Hour(hour24: Int, minute: Int): String {
+fun formatTime12Hour(
+    hour24: Int,
+    minute: Int
+): String {
     val isPm = hour24 >= 12
     val hour12 = when {
         hour24 == 0 -> 12

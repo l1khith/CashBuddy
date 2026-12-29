@@ -10,8 +10,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DebugLogPagerTest {
-
-    private fun createLog(id: String, timestamp: Long): DebugLogEntry {
+    private fun createLog(
+        id: String,
+        timestamp: Long
+    ): DebugLogEntry {
         return DebugLogEntry(
             id = id,
             timestamp = timestamp,
@@ -34,13 +36,39 @@ class DebugLogPagerTest {
         )
     }
 
-    private class FakeDebugLogRepo(private val allLogs: List<DebugLogEntry>) : DebugLogRepository {
+    private class FakeDebugLogRepo(
+        private val allLogs: List<DebugLogEntry>
+    ) : DebugLogRepository {
         override suspend fun insert(entry: DebugLogEntry) {}
-        override suspend fun updateClassification(id: String, detectedSource: String?, evidenceJson: String?, pTransaction: Double?, contributionsJson: String?, fieldConfidencesJson: String?) {}
-        override suspend fun updatePolicy(id: String, policyAction: String?) {}
-        override suspend fun updateOutcome(id: String, policyAction: String?, pipelineOutcome: String?, resultingTxId: String?, mergeTargetId: String?, errorMessage: String?, rawText: String?) {}
+
+        override suspend fun updateClassification(
+            id: String,
+            detectedSource: String?,
+            evidenceJson: String?,
+            pTransaction: Double?,
+            contributionsJson: String?,
+            fieldConfidencesJson: String?
+        ) {}
+
+        override suspend fun updatePolicy(
+            id: String,
+            policyAction: String?
+        ) {}
+
+        override suspend fun updateOutcome(
+            id: String,
+            policyAction: String?,
+            pipelineOutcome: String?,
+            resultingTxId: String?,
+            mergeTargetId: String?,
+            errorMessage: String?,
+            rawText: String?
+        ) {}
+
         override suspend fun getByResultingTxId(txId: String): DebugLogEntry? = allLogs.find { it.resultingTxId == txId }
+
         override suspend fun clearAll() {}
+
         override suspend fun count(): Long = allLogs.size.toLong()
 
         override suspend fun filterLogsPage(
@@ -56,50 +84,50 @@ class DebugLogPagerTest {
                         if (log.timestamp == cursorTimestamp && log.id >= cursorId) return@filter false
                     }
                     true
-                }
-                .sortedWith(compareByDescending<DebugLogEntry> { it.timestamp }.thenByDescending { it.id })
+                }.sortedWith(compareByDescending<DebugLogEntry> { it.timestamp }.thenByDescending { it.id })
                 .take(limit.toInt())
         }
     }
 
     @Test
-    fun testDebugLogKeysetPagination() = runBlocking {
-        val items = (1..12).map { id -> createLog("id_$id", timestamp = id * 1000L) }
-        val repo = FakeDebugLogRepo(items)
-        val pager = DebugLogPager(repo, pageSize = 5L)
+    fun testDebugLogKeysetPagination() =
+        runBlocking {
+            val items = (1..12).map { id -> createLog("id_$id", timestamp = id * 1000L) }
+            val repo = FakeDebugLogRepo(items)
+            val pager = DebugLogPager(repo, pageSize = 5L)
 
-        // Page 1: 5 items
-        val page1 = pager.loadNextPage()
-        assertEquals(5, page1.size)
-        assertEquals("id_12", page1.first().id)
-        assertEquals("id_8", page1.last().id)
-        assertFalse(pager.isEndReached)
-        assertEquals(8000L, pager.cursorTimestamp)
-        assertEquals("id_8", pager.cursorId)
+            // Page 1: 5 items
+            val page1 = pager.loadNextPage()
+            assertEquals(5, page1.size)
+            assertEquals("id_12", page1.first().id)
+            assertEquals("id_8", page1.last().id)
+            assertFalse(pager.isEndReached)
+            assertEquals(8000L, pager.cursorTimestamp)
+            assertEquals("id_8", pager.cursorId)
 
-        // Page 2: 5 items
-        val page2 = pager.loadNextPage()
-        assertEquals(5, page2.size)
-        assertEquals("id_7", page2.first().id)
-        assertEquals("id_3", page2.last().id)
-        assertFalse(pager.isEndReached)
+            // Page 2: 5 items
+            val page2 = pager.loadNextPage()
+            assertEquals(5, page2.size)
+            assertEquals("id_7", page2.first().id)
+            assertEquals("id_3", page2.last().id)
+            assertFalse(pager.isEndReached)
 
-        // Page 3: 2 items -> end reached
-        val page3 = pager.loadNextPage()
-        assertEquals(2, page3.size)
-        assertEquals("id_2", page3.first().id)
-        assertEquals("id_1", page3.last().id)
-        assertTrue(pager.isEndReached)
+            // Page 3: 2 items -> end reached
+            val page3 = pager.loadNextPage()
+            assertEquals(2, page3.size)
+            assertEquals("id_2", page3.first().id)
+            assertEquals("id_1", page3.last().id)
+            assertTrue(pager.isEndReached)
 
-        // Page 4: empty
-        val page4 = pager.loadNextPage()
-        assertTrue(page4.isEmpty())
+            // Page 4: empty
+            val page4 = pager.loadNextPage()
+            assertTrue(page4.isEmpty())
 
-        // Reset
-        pager.reset()
-        assertFalse(pager.isEndReached)
-        val page1Reset = pager.loadNextPage()
-        assertEquals(5, page1Reset.size)
-        assertEquals("id_12", page1Reset.first().id)
-    }
+            // Reset
+            pager.reset()
+            assertFalse(pager.isEndReached)
+            val page1Reset = pager.loadNextPage()
+            assertEquals(5, page1Reset.size)
+            assertEquals("id_12", page1Reset.first().id)
+        }
 }

@@ -13,7 +13,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class AccuracyHarnessTest {
-
     data class LabeledSample(
         val id: Int,
         val sourceType: SourceType,

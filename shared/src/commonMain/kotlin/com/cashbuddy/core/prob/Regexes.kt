@@ -5,9 +5,10 @@ object Regexes {
     const val CURRENCY_PREFIX = """(?:₹|Rs[.:]?|INR|[$€£¥]|USD|EUR|GBP|CAD|AUD|AED|SGD|JPY|C\$|A\$|S\$)"""
     const val CURRENCY_SUFFIX = """(?:₹|Rs[.:]?|INR|[$€£¥]|USD|EUR|GBP|CAD|AUD|AED|SGD|JPY)"""
 
-        val AMOUNT = Regex("""(?i)$CURRENCY_PREFIX\s*(\d+(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?!\w)""")
+    val AMOUNT = Regex("""(?i)$CURRENCY_PREFIX\s*(\d+(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?!\w)""")
     val AMOUNT_SUFFIX = Regex("""(?i)\b(\d+(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*$CURRENCY_SUFFIX(?!\w)""")
     val ACCOUNT = Regex("""(?i)\b(?:a/c|ac|acct|account|card)\s*(?:no\.?)?\s*(?:ending\s+)?(?:with\s+)?(?:[*xX.]*)(\d{3,4})\b""")
+
     // Word-boundary anchored + separator required (audit fix 1.3): prevents mid-word
     // keyword matches (e.g. "myreference12345678" capturing "erence12345678") that used
     // to feed false UTRs into the 24h dedup window and Tier-1 UTR merging.

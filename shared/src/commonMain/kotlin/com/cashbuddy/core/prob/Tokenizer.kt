@@ -10,20 +10,69 @@ package com.cashbuddy.core.prob
  * and closed-set English function words ([GRAMMAR]).
  */
 object Tokenizer {
-
     /**
      * Closed-set English grammar words (articles, prepositions, pronouns,
      * conjunctions, and auxiliary verbs).
      */
     internal val GRAMMAR = setOf(
-        "the", "a", "an", "and", "or", "but", "if", "then",
-        "to", "from", "at", "for", "by", "on", "in", "with",
-        "via", "towards", "into", "of", "as", "is", "are",
-        "was", "were", "be", "been", "being", "has", "have",
-        "had", "do", "does", "did", "will", "would", "can",
-        "could", "should", "may", "might", "must", "not",
-        "no", "yes", "you", "me", "us", "we", "they", "their",
-        "this", "that", "these", "those", "your", "my", "our"
+        "the",
+        "a",
+        "an",
+        "and",
+        "or",
+        "but",
+        "if",
+        "then",
+        "to",
+        "from",
+        "at",
+        "for",
+        "by",
+        "on",
+        "in",
+        "with",
+        "via",
+        "towards",
+        "into",
+        "of",
+        "as",
+        "is",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "being",
+        "has",
+        "have",
+        "had",
+        "do",
+        "does",
+        "did",
+        "will",
+        "would",
+        "can",
+        "could",
+        "should",
+        "may",
+        "might",
+        "must",
+        "not",
+        "no",
+        "yes",
+        "you",
+        "me",
+        "us",
+        "we",
+        "they",
+        "their",
+        "this",
+        "that",
+        "these",
+        "those",
+        "your",
+        "my",
+        "our"
     )
 
     private val CURRENCY_MARKER = Regex("""(?:₹|\brs\.?\b|\brs\.|\binr\b|[$€£¥])""")
@@ -64,7 +113,8 @@ object Tokenizer {
         text = NON_ALPHA.replace(text, " ")
 
         // 5–10. Split on whitespace, filter length/hex/grammar, and return deduplicated set
-        return text.split(WHITESPACE)
+        return text
+            .split(WHITESPACE)
             .asSequence()
             .map { it.trim() }
             .filter { it.length >= 3 }

@@ -37,7 +37,6 @@ private data class DialogState(
 class ManageCategoriesViewModel(
     private val categoryRepository: CategoryRepository
 ) : ViewModel() {
-
     private val _filterType = MutableStateFlow<CategoryType?>(null)
     private val _dialogState = MutableStateFlow(DialogState())
 

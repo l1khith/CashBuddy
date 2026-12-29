@@ -23,13 +23,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -46,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,7 +56,6 @@ import cashbuddy.shared.generated.resources.date_range_from
 import cashbuddy.shared.generated.resources.date_range_title
 import cashbuddy.shared.generated.resources.date_range_to
 import cashbuddy.shared.generated.resources.dialog_ok
-import cashbuddy.shared.generated.resources.ic_calendar_today
 import cashbuddy.shared.generated.resources.ic_monitoring
 import cashbuddy.shared.generated.resources.stats_budget_exceeded
 import cashbuddy.shared.generated.resources.stats_budget_progress
@@ -75,6 +71,7 @@ import cashbuddy.shared.generated.resources.stats_insights_title
 import cashbuddy.shared.generated.resources.stats_lent_out
 import cashbuddy.shared.generated.resources.stats_no_budget_set
 import cashbuddy.shared.generated.resources.stats_no_insights
+import cashbuddy.shared.generated.resources.stats_on_device_provenance
 import cashbuddy.shared.generated.resources.stats_outstanding_cards
 import cashbuddy.shared.generated.resources.stats_period_last_month
 import cashbuddy.shared.generated.resources.stats_period_last_week
@@ -82,7 +79,6 @@ import cashbuddy.shared.generated.resources.stats_period_last_year
 import cashbuddy.shared.generated.resources.stats_period_prev_period
 import cashbuddy.shared.generated.resources.stats_see_more
 import cashbuddy.shared.generated.resources.stats_set_budget
-import cashbuddy.shared.generated.resources.stats_on_device_provenance
 import cashbuddy.shared.generated.resources.stats_spending_by_category
 import cashbuddy.shared.generated.resources.stats_title
 import cashbuddy.shared.generated.resources.stats_top_merchant
@@ -92,9 +88,9 @@ import cashbuddy.shared.generated.resources.stats_tx_count_avg
 import cashbuddy.shared.generated.resources.stats_tx_count_total_committed
 import com.cashbuddy.domain.model.DateRangeHelper
 import com.cashbuddy.domain.model.TimePeriod
-import com.cashbuddy.presentation.components.StatsSkeleton
 import com.cashbuddy.presentation.components.CategoryPieChart
 import com.cashbuddy.presentation.components.EmptyStateView
+import com.cashbuddy.presentation.components.StatsSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.stats.components.TransactionDetailSheet
 import com.cashbuddy.presentation.theme.CashBuddyTypography
@@ -103,7 +99,6 @@ import com.cashbuddy.presentation.theme.IncomeEmerald
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.RadiusSmall
-import com.cashbuddy.presentation.theme.WarningAmber
 import com.cashbuddy.presentation.theme.getCategoryColor
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -196,7 +191,8 @@ fun StatsContent(
     onAccountClick: (Long) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val bottomClearance = com.cashbuddy.presentation.components.floatingBottomBarBottomPadding()
+    val bottomClearance = com.cashbuddy.presentation.components
+        .floatingBottomBarBottomPadding()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -1097,6 +1093,9 @@ private fun StatsCustomDateRangeDialog(
 private fun formatEpochToDate(millis: Long): String {
     val instant = Instant.fromEpochMilliseconds(millis)
     val localDate = instant.toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val monthName = localDate.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+    val monthName = localDate.month.name
+        .take(3)
+        .lowercase()
+        .replaceFirstChar { it.uppercase() }
     return "${localDate.dayOfMonth} $monthName ${localDate.year}"
 }

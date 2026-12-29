@@ -46,7 +46,11 @@ object CurrencyRegistry {
      * High performance, zero-allocation number formatter supporting both Indian (3-2-2)
      * and International (3-3-3) numbering systems.
      */
-    fun format(amount: Double, currencyCode: String? = null, includeSymbol: Boolean = true): String {
+    fun format(
+        amount: Double,
+        currencyCode: String? = null,
+        includeSymbol: Boolean = true
+    ): String {
         val config = getCurrency(currencyCode)
         val isNegative = amount < 0.0
         val absAmount = kotlin.math.abs(amount)

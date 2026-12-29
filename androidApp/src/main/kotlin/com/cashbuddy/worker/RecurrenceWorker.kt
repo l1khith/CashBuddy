@@ -10,8 +10,8 @@ import org.koin.core.component.inject
 class RecurrenceWorker(
     appContext: Context,
     workerParams: WorkerParameters
-) : CoroutineWorker(appContext, workerParams), KoinComponent {
-
+) : CoroutineWorker(appContext, workerParams),
+    KoinComponent {
     private val detectAndStoreRecurrencesUseCase: DetectAndStoreRecurrencesUseCase by inject()
 
     companion object {

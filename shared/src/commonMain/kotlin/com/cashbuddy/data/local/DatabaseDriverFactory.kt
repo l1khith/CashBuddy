@@ -28,12 +28,13 @@ fun createDatabase(driver: SqlDriver): AppDatabase {
  */
 private fun verifyPragmas(driver: SqlDriver) {
     try {
-        val journalMode = driver.executeQuery(
-            identifier = null,
-            sql = "PRAGMA journal_mode;",
-            mapper = { cursor -> QueryResult.Value(if (cursor.next().value) cursor.getString(0) else null) },
-            parameters = 0
-        ).value
+        val journalMode = driver
+            .executeQuery(
+                identifier = null,
+                sql = "PRAGMA journal_mode;",
+                mapper = { cursor -> QueryResult.Value(if (cursor.next().value) cursor.getString(0) else null) },
+                parameters = 0
+            ).value
         if (journalMode == null || !journalMode.equals("wal", ignoreCase = true)) {
             println("[DatabaseDriverFactory] WARNING: journal_mode=$journalMode (expected wal)")
         }
@@ -41,15 +42,16 @@ private fun verifyPragmas(driver: SqlDriver) {
         println("[DatabaseDriverFactory] WARNING: could not read journal_mode: ${e.message}")
     }
     try {
-        val foreignKeys = driver.executeQuery(
-            identifier = null,
-            sql = "PRAGMA foreign_keys;",
-            mapper = { cursor ->
-                val value = if (cursor.next().value) cursor.getLong(0) else null
-                QueryResult.Value(value)
-            },
-            parameters = 0
-        ).value
+        val foreignKeys = driver
+            .executeQuery(
+                identifier = null,
+                sql = "PRAGMA foreign_keys;",
+                mapper = { cursor ->
+                    val value = if (cursor.next().value) cursor.getLong(0) else null
+                    QueryResult.Value(value)
+                },
+                parameters = 0
+            ).value
         if (foreignKeys != 1L) {
             println("[DatabaseDriverFactory] WARNING: foreign_keys=$foreignKeys (expected 1) — referential enforcement may be OFF")
         }
@@ -58,7 +60,11 @@ private fun verifyPragmas(driver: SqlDriver) {
     }
 }
 
-private fun executeDdl(driver: SqlDriver, sql: String, logError: Boolean = true) {
+private fun executeDdl(
+    driver: SqlDriver,
+    sql: String,
+    logError: Boolean = true
+) {
     try {
         driver.execute(null, sql, 0)
     } catch (e: Throwable) {
@@ -68,22 +74,26 @@ private fun executeDdl(driver: SqlDriver, sql: String, logError: Boolean = true)
     }
 }
 
-private fun executeQuietly(driver: SqlDriver, sql: String) {
+private fun executeQuietly(
+    driver: SqlDriver,
+    sql: String
+) {
     executeDdl(driver, sql, logError = false)
 }
 
 fun ensureSchema(driver: SqlDriver) {
     // Fast path: if critical tables are already present, avoid re-executing DDL operations
     val alreadyCreated = try {
-        driver.executeQuery(
-            identifier = null,
-            sql = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('transactions', 'debug_log', 'accounts', 'budgets', 'categories', 'merchant_rules', 'recurring_pattern', 'merge_log');",
-            mapper = { cursor ->
-                val count = if (cursor.next().value) cursor.getLong(0) ?: 0L else 0L
-                QueryResult.Value(count >= 8L)
-            },
-            parameters = 0
-        ).value
+        driver
+            .executeQuery(
+                identifier = null,
+                sql = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('transactions', 'debug_log', 'accounts', 'budgets', 'categories', 'merchant_rules', 'recurring_pattern', 'merge_log');",
+                mapper = { cursor ->
+                    val count = if (cursor.next().value) cursor.getLong(0) ?: 0L else 0L
+                    QueryResult.Value(count >= 8L)
+                },
+                parameters = 0
+            ).value
     } catch (_: Throwable) {
         false
     }
@@ -408,7 +418,9 @@ private fun runMigrations(driver: SqlDriver) {
         println("[DatabaseDriverFactory] patching schema: transactions.is_loan_given")
         executeDdl(driver, "ALTER TABLE transactions ADD COLUMN is_loan_given INTEGER NOT NULL DEFAULT 0;")
     }
-    executeDdl(driver, """
+    executeDdl(
+        driver,
+        """
         CREATE TABLE IF NOT EXISTS merge_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             survivor_id INTEGER NOT NULL,
@@ -417,28 +429,30 @@ private fun runMigrations(driver: SqlDriver) {
             FOREIGN KEY (survivor_id) REFERENCES transactions(id) ON DELETE CASCADE,
             FOREIGN KEY (merged_id) REFERENCES transactions(id) ON DELETE CASCADE
         );
-    """.trimIndent())
+        """.trimIndent()
+    )
     executeDdl(driver, "CREATE INDEX IF NOT EXISTS idx_transactions_is_merged ON transactions(is_merged);")
     executeDdl(driver, "CREATE INDEX IF NOT EXISTS idx_transactions_merged_into ON transactions(merged_into_id);")
     executeDdl(driver, "CREATE INDEX IF NOT EXISTS idx_merge_log_survivor ON merge_log(survivor_id);")
     executeDdl(driver, "CREATE INDEX IF NOT EXISTS idx_merge_log_merged ON merge_log(merged_id);")
 
     val needsBudgetMigration = try {
-        driver.executeQuery(
-            identifier = null,
-            sql = "PRAGMA table_info(budgets);",
-            mapper = { cursor ->
-                var hasCategory = false
-                var hasLastAlertState = false
-                while (cursor.next().value) {
-                    val colName = cursor.getString(1)
-                    if (colName == "category") hasCategory = true
-                    if (colName == "last_alert_state") hasLastAlertState = true
-                }
-                QueryResult.Value(!hasCategory || !hasLastAlertState)
-            },
-            parameters = 0
-        ).value
+        driver
+            .executeQuery(
+                identifier = null,
+                sql = "PRAGMA table_info(budgets);",
+                mapper = { cursor ->
+                    var hasCategory = false
+                    var hasLastAlertState = false
+                    while (cursor.next().value) {
+                        val colName = cursor.getString(1)
+                        if (colName == "category") hasCategory = true
+                        if (colName == "last_alert_state") hasLastAlertState = true
+                    }
+                    QueryResult.Value(!hasCategory || !hasLastAlertState)
+                },
+                parameters = 0
+            ).value
     } catch (_: Throwable) {
         false
     }
@@ -447,7 +461,9 @@ private fun runMigrations(driver: SqlDriver) {
         executeDdl(driver, "ALTER TABLE budgets ADD COLUMN category TEXT NOT NULL DEFAULT 'Global';")
         executeDdl(driver, "ALTER TABLE budgets ADD COLUMN last_alert_state TEXT;")
         executeDdl(driver, "ALTER TABLE budgets ADD COLUMN last_alert_at INTEGER;")
-        executeDdl(driver, """
+        executeDdl(
+            driver,
+            """
             CREATE TABLE IF NOT EXISTS budgets (
                 id TEXT PRIMARY KEY NOT NULL,
                 category TEXT NOT NULL,
@@ -460,12 +476,15 @@ private fun runMigrations(driver: SqlDriver) {
                 created_at INTEGER NOT NULL,
                 updated_at INTEGER NOT NULL
             );
-        """.trimIndent())
+            """.trimIndent()
+        )
         executeDdl(driver, "CREATE INDEX IF NOT EXISTS idx_budgets_category ON budgets(category);")
         executeDdl(driver, "CREATE INDEX IF NOT EXISTS idx_budgets_is_active ON budgets(is_active);")
     }
 
-    executeDdl(driver, """
+    executeDdl(
+        driver,
+        """
         CREATE TABLE IF NOT EXISTS learned_token (
             token TEXT PRIMARY KEY NOT NULL,
             transaction_count INTEGER NOT NULL DEFAULT 0,
@@ -473,10 +492,13 @@ private fun runMigrations(driver: SqlDriver) {
             first_seen INTEGER NOT NULL,
             last_updated INTEGER NOT NULL
         );
-    """.trimIndent())
+        """.trimIndent()
+    )
     executeDdl(driver, "CREATE INDEX IF NOT EXISTS idx_learned_token_counts ON learned_token(transaction_count, non_transaction_count);")
 
-    executeDdl(driver, """
+    executeDdl(
+        driver,
+        """
         CREATE TABLE IF NOT EXISTS recurring_pattern (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             merchant_normalized TEXT NOT NULL,
@@ -491,15 +513,19 @@ private fun runMigrations(driver: SqlDriver) {
             last_updated INTEGER NOT NULL,
             UNIQUE(merchant_normalized, amount_paise)
         );
-    """.trimIndent())
+        """.trimIndent()
+    )
     executeDdl(driver, "CREATE INDEX IF NOT EXISTS idx_pattern_merchant ON recurring_pattern(merchant_normalized);")
     executeDdl(driver, "CREATE INDEX IF NOT EXISTS idx_pattern_amount ON recurring_pattern(amount_paise);")
 
-    executeDdl(driver, """
+    executeDdl(
+        driver,
+        """
         CREATE TABLE IF NOT EXISTS ignored_packages (
             package_name TEXT PRIMARY KEY NOT NULL
         );
-    """.trimIndent())
+        """.trimIndent()
+    )
 
     // Audit fix: Drop orphaned goals table
     executeDdl(driver, "DROP TABLE IF EXISTS goals;")
@@ -510,23 +536,27 @@ private fun runMigrations(driver: SqlDriver) {
  * probe failure so the (idempotent, IF-NOT-EXISTS-free) ALTER is still attempted — and
  * its failure, if any, is now logged loudly instead of swallowed.
  */
-private fun columnExists(driver: SqlDriver, table: String, column: String): Boolean {
+private fun columnExists(
+    driver: SqlDriver,
+    table: String,
+    column: String
+): Boolean {
     return try {
-        driver.executeQuery(
-            identifier = null,
-            sql = "PRAGMA table_info($table);",
-            mapper = { cursor ->
-                var found = false
-                while (cursor.next().value) {
-                    if (cursor.getString(1) == column) found = true
-                }
-                QueryResult.Value(found)
-            },
-            parameters = 0
-        ).value
+        driver
+            .executeQuery(
+                identifier = null,
+                sql = "PRAGMA table_info($table);",
+                mapper = { cursor ->
+                    var found = false
+                    while (cursor.next().value) {
+                        if (cursor.getString(1) == column) found = true
+                    }
+                    QueryResult.Value(found)
+                },
+                parameters = 0
+            ).value
     } catch (e: Throwable) {
         println("[DatabaseDriverFactory] schema probe failed for $table.$column: ${e.message}")
         false
     }
 }
-

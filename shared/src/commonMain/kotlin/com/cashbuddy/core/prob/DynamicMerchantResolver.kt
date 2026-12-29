@@ -21,10 +21,14 @@ package com.cashbuddy.core.prob
  * - Formats cleaned merchant strings into title-case canonical names.
  */
 object DynamicMerchantResolver {
-
     // Standard internet domain segments to skip when parsing package names
     private val IGNORED_PACKAGE_SEGMENTS = setOf(
-        "com", "in", "org", "net", "io", "co"
+        "com",
+        "in",
+        "org",
+        "net",
+        "io",
+        "co"
     )
 
     /**
@@ -36,7 +40,8 @@ object DynamicMerchantResolver {
      */
     fun extractBrandFromPackage(packageName: String): String? {
         if (packageName.isBlank()) return null
-        val segments = packageName.lowercase()
+        val segments = packageName
+            .lowercase()
             .split('.', '_', '-')
             .filter { it.length >= 3 && !IGNORED_PACKAGE_SEGMENTS.contains(it) }
 
@@ -47,7 +52,8 @@ object DynamicMerchantResolver {
     }
 
     fun formatTitleCase(input: String): String {
-        return input.split(" ")
+        return input
+            .split(" ")
             .filter { it.isNotBlank() }
             .joinToString(" ") { word ->
                 if (word.all { it.isLetter() && it.isUpperCase() }) {

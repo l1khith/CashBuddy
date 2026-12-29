@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.cashbuddy.presentation.testing.TestTags
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cashbuddy.shared.generated.resources.Res
@@ -39,6 +38,7 @@ import cashbuddy.shared.generated.resources.ic_refresh
 import com.cashbuddy.presentation.settings.components.DailyWrapUpTimePickerRow
 import com.cashbuddy.presentation.settings.components.DiagnosticStatusRow
 import com.cashbuddy.presentation.settings.components.DiagnosticSyncRow
+import com.cashbuddy.presentation.testing.TestTags
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
 import org.jetbrains.compose.resources.painterResource
@@ -110,8 +110,11 @@ fun DiagnosticsSection(
                     title = stringResource(Res.string.diagnostics_notif_access_title),
                     subtitle = stringResource(Res.string.diagnostics_notif_access_desc),
                     statusLabel = stringResource(
-                        if (isNotificationAccessGranted) Res.string.diagnostics_notif_access_enabled
-                        else Res.string.diagnostics_notif_access_disabled
+                        if (isNotificationAccessGranted) {
+                            Res.string.diagnostics_notif_access_enabled
+                        } else {
+                            Res.string.diagnostics_notif_access_disabled
+                        }
                     ),
                     isHealthy = isNotificationAccessGranted,
                     actionText = if (!isNotificationAccessGranted) stringResource(Res.string.diagnostics_action_fix) else null,

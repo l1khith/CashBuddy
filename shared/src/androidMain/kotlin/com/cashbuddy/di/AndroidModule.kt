@@ -14,4 +14,3 @@ val androidModule = module {
     single<SqlDriver> { get<DatabaseDriverFactory>().createDriver() }
     single<AppDatabase> { createDatabase(get<SqlDriver>()) }
 }
-

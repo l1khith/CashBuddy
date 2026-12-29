@@ -25,8 +25,10 @@ class SqlDelightMergeStore(
     private val database: AppDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : MergeTransactionStore {
-
-    override suspend fun applyMerges(operations: List<MergeOperation>, mergedAt: Long): Unit =
+    override suspend fun applyMerges(
+        operations: List<MergeOperation>,
+        mergedAt: Long
+    ): Unit =
         withContext(dispatcher) {
             if (operations.isEmpty()) return@withContext
             database.transaction {
@@ -57,26 +59,27 @@ class SqlDelightMergeStore(
         survivorIds: List<Long>,
         operations: List<UndoMergeOperation>,
         updatedAt: Long
-    ): Unit = withContext(dispatcher) {
-        if (survivorIds.isEmpty() && operations.isEmpty()) return@withContext
-        database.transaction {
-            for (op in operations) {
-                // Arg order per transactions.sq `unmarkMerged`: (updated_at, id)
-                database.transactionsQueries.unmarkMerged(
-                    updated_at = updatedAt,
-                    id = op.duplicateId
-                )
-                if (op.balanceAccountId != null && op.balanceDelta != 0.0) {
-                    database.accountsQueries.applyBalanceDelta(
-                        delta = op.balanceDelta,
-                        updatedAt = updatedAt,
-                        id = op.balanceAccountId
+    ): Unit =
+        withContext(dispatcher) {
+            if (survivorIds.isEmpty() && operations.isEmpty()) return@withContext
+            database.transaction {
+                for (op in operations) {
+                    // Arg order per transactions.sq `unmarkMerged`: (updated_at, id)
+                    database.transactionsQueries.unmarkMerged(
+                        updated_at = updatedAt,
+                        id = op.duplicateId
                     )
+                    if (op.balanceAccountId != null && op.balanceDelta != 0.0) {
+                        database.accountsQueries.applyBalanceDelta(
+                            delta = op.balanceDelta,
+                            updatedAt = updatedAt,
+                            id = op.balanceAccountId
+                        )
+                    }
+                }
+                for (survivorId in survivorIds) {
+                    database.transactionsQueries.deleteMergeLogForSurvivor(survivor_id = survivorId)
                 }
             }
-            for (survivorId in survivorIds) {
-                database.transactionsQueries.deleteMergeLogForSurvivor(survivor_id = survivorId)
-            }
         }
-    }
 }

@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class JaroWinklerTest {
-
     @Test
     fun testWinklerReferenceOracles() {
         val marthaSim = JaroWinkler.similarity("MARTHA", "MARHTA")

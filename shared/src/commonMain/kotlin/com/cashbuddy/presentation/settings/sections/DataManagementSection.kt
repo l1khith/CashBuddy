@@ -26,13 +26,13 @@ import cashbuddy.shared.generated.resources.ic_download
 import cashbuddy.shared.generated.resources.ic_file_download
 import cashbuddy.shared.generated.resources.ic_merge_type
 import cashbuddy.shared.generated.resources.ic_undo
-import cashbuddy.shared.generated.resources.settings_section_data_mgmt
+import cashbuddy.shared.generated.resources.settings_clean_duplicates_btn
+import cashbuddy.shared.generated.resources.settings_clear_all_data_btn
 import cashbuddy.shared.generated.resources.settings_export_csv_btn
 import cashbuddy.shared.generated.resources.settings_import_csv_btn
-import cashbuddy.shared.generated.resources.settings_clean_duplicates_btn
 import cashbuddy.shared.generated.resources.settings_scanning_duplicates
+import cashbuddy.shared.generated.resources.settings_section_data_mgmt
 import cashbuddy.shared.generated.resources.settings_undo_merge_btn
-import cashbuddy.shared.generated.resources.settings_clear_all_data_btn
 import com.cashbuddy.presentation.theme.ExpenseCrimson
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -109,8 +109,11 @@ fun DataManagementSection(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        if (isScanningDuplicates) stringResource(Res.string.settings_scanning_duplicates)
-                        else stringResource(Res.string.settings_clean_duplicates_btn)
+                        if (isScanningDuplicates) {
+                            stringResource(Res.string.settings_scanning_duplicates)
+                        } else {
+                            stringResource(Res.string.settings_clean_duplicates_btn)
+                        }
                     )
                 }
 

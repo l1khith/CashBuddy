@@ -14,34 +14,39 @@ import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.AccountType
 
 object AccountUiUtils {
-
-    fun iconFor(type: AccountType): ImageVector = when (type) {
-        AccountType.BANK -> Icons.Default.AccountBalance
-        AccountType.CREDIT_CARD -> Icons.Default.CreditCard
-        AccountType.WALLET -> Icons.Default.AccountBalanceWallet
-        AccountType.CASH -> Icons.Default.Payments
-        AccountType.INVESTMENT -> Icons.AutoMirrored.Filled.TrendingUp
-    }
+    fun iconFor(type: AccountType): ImageVector =
+        when (type) {
+            AccountType.BANK -> Icons.Default.AccountBalance
+            AccountType.CREDIT_CARD -> Icons.Default.CreditCard
+            AccountType.WALLET -> Icons.Default.AccountBalanceWallet
+            AccountType.CASH -> Icons.Default.Payments
+            AccountType.INVESTMENT -> Icons.AutoMirrored.Filled.TrendingUp
+        }
 
     @Composable
-    fun accentColorFor(type: AccountType): Color = when (type) {
-        AccountType.BANK -> MaterialTheme.colorScheme.primary
-        AccountType.CREDIT_CARD -> MaterialTheme.colorScheme.tertiary
-        AccountType.WALLET -> MaterialTheme.colorScheme.secondary
-        AccountType.CASH -> MaterialTheme.colorScheme.secondary
-        AccountType.INVESTMENT -> MaterialTheme.colorScheme.primary
-    }
+    fun accentColorFor(type: AccountType): Color =
+        when (type) {
+            AccountType.BANK -> MaterialTheme.colorScheme.primary
+            AccountType.CREDIT_CARD -> MaterialTheme.colorScheme.tertiary
+            AccountType.WALLET -> MaterialTheme.colorScheme.secondary
+            AccountType.CASH -> MaterialTheme.colorScheme.secondary
+            AccountType.INVESTMENT -> MaterialTheme.colorScheme.primary
+        }
 
-    fun typeLabel(type: AccountType): String = when (type) {
-        AccountType.BANK -> "Bank"
-        AccountType.CREDIT_CARD -> "Credit Card"
-        AccountType.WALLET -> "Wallet"
-        AccountType.CASH -> "Cash"
-        AccountType.INVESTMENT -> "Investment"
-    }
+    fun typeLabel(type: AccountType): String =
+        when (type) {
+            AccountType.BANK -> "Bank"
+            AccountType.CREDIT_CARD -> "Credit Card"
+            AccountType.WALLET -> "Wallet"
+            AccountType.CASH -> "Cash"
+            AccountType.INVESTMENT -> "Investment"
+        }
 
     fun last4Label(account: Account): String? =
-        account.number?.takeLast(4)?.takeIf { it.length == 4 }?.let { "••$it" }
+        account.number
+            ?.takeLast(4)
+            ?.takeIf { it.length == 4 }
+            ?.let { "••$it" }
 
     fun shortTag(account: Account): String {
         val last4 = last4Label(account)

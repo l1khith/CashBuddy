@@ -12,7 +12,6 @@ package com.cashbuddy.domain.repository
  * wipe in a single driver-level transaction so the reset is all-or-nothing.
  */
 interface DataResetStore {
-
     /**
      * Wipes transactions, raw training samples, corrections, learned tokens, and
      * zeroes every account balance — all in ONE commit. Returns the number of

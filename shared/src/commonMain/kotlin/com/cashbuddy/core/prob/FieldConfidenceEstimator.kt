@@ -2,7 +2,6 @@
 package com.cashbuddy.core.prob
 
 import com.cashbuddy.domain.model.TransactionType
-
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -17,7 +16,11 @@ data class FieldConfidences(
     fun toJson(): String = jsonInstance.encodeToString(this)
 
     companion object {
-        private val jsonInstance = Json { ignoreUnknownKeys = true; prettyPrint = false }
+        private val jsonInstance = Json {
+            ignoreUnknownKeys = true
+            prettyPrint = false
+        }
+
         fun fromJson(json: String): FieldConfidences = jsonInstance.decodeFromString(json)
     }
 }

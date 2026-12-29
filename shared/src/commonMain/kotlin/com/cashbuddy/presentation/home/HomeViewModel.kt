@@ -38,7 +38,6 @@ class HomeViewModel(
     private val transactionRepository: com.cashbuddy.domain.repository.TransactionRepository? = null,
     private val accountRepository: AccountRepository? = null
 ) : ViewModel() {
-
     init {
         viewModelScope.launch(com.cashbuddy.platform.ioDispatcher) {
             if (recurringPatternRepository != null && transactionRepository != null) {
@@ -49,7 +48,8 @@ class HomeViewModel(
                     if (now - lastUpdated > 24L * 3600_000L || patterns.isEmpty()) {
                         val allTxs = transactionRepository.getAll().firstOrNull() ?: emptyList()
                         val detected = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                            com.cashbuddy.core.analytics.RecurrenceDetector.detect(allTxs, now)
+                            com.cashbuddy.core.analytics.RecurrenceDetector
+                                .detect(allTxs, now)
                         }
                         if (detected.isNotEmpty()) {
                             recurringPatternRepository.upsertAll(detected)

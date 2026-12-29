@@ -18,7 +18,6 @@ import java.io.File
 import java.io.FileOutputStream
 
 class CashBuddyApplication : Application() {
-
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
@@ -59,13 +58,16 @@ class CashBuddyApplication : Application() {
         }
 
         // Setup notification channels for Assistant features
-        com.cashbuddy.notification.NotificationHelper.createChannels(this)
+        com.cashbuddy.notification.NotificationHelper
+            .createChannels(this)
 
         // Audit fix 1.4: the learned-token GC is core data maintenance — schedule it
         // unconditionally so it can never be cancelled by the notifications toggle
         // (previously disabling smart notifications left learned_token growing unbounded).
-        com.cashbuddy.worker.AssistantWorkManager.scheduleTokenPurge(this)
-        com.cashbuddy.worker.AssistantWorkManager.scheduleRecurrenceWorker(this)
+        com.cashbuddy.worker.AssistantWorkManager
+            .scheduleTokenPurge(this)
+        com.cashbuddy.worker.AssistantWorkManager
+            .scheduleRecurrenceWorker(this)
 
         // Observe smart notifications setting to schedule or cancel workers & persistent notification
         applicationScope.launch {
@@ -73,11 +75,15 @@ class CashBuddyApplication : Application() {
                 val settingsRepository: com.cashbuddy.domain.repository.SettingsRepository = get()
                 settingsRepository.getSmartNotificationsEnabled().collect { enabled ->
                     if (enabled) {
-                        com.cashbuddy.worker.AssistantWorkManager.scheduleAll(this@CashBuddyApplication)
-                        com.cashbuddy.notification.QuickGlanceNotification.update(this@CashBuddyApplication)
+                        com.cashbuddy.worker.AssistantWorkManager
+                            .scheduleAll(this@CashBuddyApplication)
+                        com.cashbuddy.notification.QuickGlanceNotification
+                            .update(this@CashBuddyApplication)
                     } else {
-                        com.cashbuddy.worker.AssistantWorkManager.cancelAll(this@CashBuddyApplication)
-                        com.cashbuddy.notification.QuickGlanceNotification.dismiss(this@CashBuddyApplication)
+                        com.cashbuddy.worker.AssistantWorkManager
+                            .cancelAll(this@CashBuddyApplication)
+                        com.cashbuddy.notification.QuickGlanceNotification
+                            .dismiss(this@CashBuddyApplication)
                     }
                 }
             } catch (e: Throwable) {
@@ -90,7 +96,8 @@ class CashBuddyApplication : Application() {
             try {
                 val settingsRepository: com.cashbuddy.domain.repository.SettingsRepository = get()
                 settingsRepository.getDailyWrapUpTime().collect { (hour, minute) ->
-                    com.cashbuddy.worker.AssistantWorkManager.scheduleDailyWrapUp(this@CashBuddyApplication, hour, minute)
+                    com.cashbuddy.worker.AssistantWorkManager
+                        .scheduleDailyWrapUp(this@CashBuddyApplication, hour, minute)
                 }
             } catch (e: Throwable) {
                 Log.e("CashBuddyApplication", "Failed to schedule daily wrap-up", e)
@@ -102,11 +109,17 @@ class CashBuddyApplication : Application() {
         androidx.core.content.ContextCompat.registerReceiver(
             this,
             object : android.content.BroadcastReceiver() {
-                override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
+                override fun onReceive(
+                    context: android.content.Context?,
+                    intent: android.content.Intent?
+                ) {
                     applicationScope.launch {
-                        com.cashbuddy.notification.QuickGlanceNotification.update(this@CashBuddyApplication)
+                        com.cashbuddy.notification.QuickGlanceNotification
+                            .update(this@CashBuddyApplication)
                         try {
-                            com.cashbuddy.widget.CashBuddyWidget().updateAll(this@CashBuddyApplication)
+                            com.cashbuddy.widget
+                                .CashBuddyWidget()
+                                .updateAll(this@CashBuddyApplication)
                         } catch (e: Throwable) {
                             Log.w("CashBuddyApplication", "Widget update failed", e)
                         }

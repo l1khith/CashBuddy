@@ -78,7 +78,10 @@ fun ReorderableNavOrderList(
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
-    fun handleDragDelta(key: String, deltaY: Float) {
+    fun handleDragDelta(
+        key: String,
+        deltaY: Float
+    ) {
         if (draggedKey != key || itemPitchPx <= 0f) return
         draggingOffsetY += deltaY
 
@@ -139,14 +142,12 @@ fun ReorderableNavOrderList(
                             if (size.height > 0) {
                                 itemPitchPx = size.height + spacingPx
                             }
-                        }
-                        .zIndex(if (isDragging) 1f else 0f)
+                        }.zIndex(if (isDragging) 1f else 0f)
                         .graphicsLayer {
                             translationY = if (isDragging) draggingOffsetY else 0f
                             scaleX = scale
                             scaleY = scale
-                        }
-                        .pointerInput(key) {
+                        }.pointerInput(key) {
                             detectDragGesturesAfterLongPress(
                                 onDragStart = { handleDragStart(key) },
                                 onDragEnd = { handleDragEnd() },
@@ -163,7 +164,9 @@ fun ReorderableNavOrderList(
                     tonalElevation = if (isDragging) 4.dp else 0.dp,
                     border = if (isDragging) {
                         BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
-                    } else null
+                    } else {
+                        null
+                    }
                 ) {
                     Row(
                         modifier = Modifier

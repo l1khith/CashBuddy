@@ -7,5 +7,6 @@ package com.cashbuddy.platform
  */
 interface AppReviewLauncher {
     fun requestInAppReview()
+
     fun openStoreListing()
 }

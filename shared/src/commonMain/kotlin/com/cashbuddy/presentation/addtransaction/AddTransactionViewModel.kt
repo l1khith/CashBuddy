@@ -1,5 +1,6 @@
 package com.cashbuddy.presentation.addtransaction
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cashbuddy.domain.model.Account
@@ -21,9 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
-import androidx.compose.runtime.Immutable
 import kotlinx.datetime.toLocalDateTime
 
 @Immutable
@@ -38,7 +37,6 @@ data class AddTransactionUiState(
     val isLoading: Boolean = true
 )
 
-
 class AddTransactionViewModel(
     private val manualAddTransactionUseCase: ManualAddTransactionUseCase,
     private val categoryRepository: CategoryRepository,
@@ -47,7 +45,6 @@ class AddTransactionViewModel(
     private val merchantRuleRepository: MerchantRuleRepository,
     private val categoryEngine: com.cashbuddy.core.CategoryEngine? = null
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(AddTransactionUiState())
     val uiState: StateFlow<AddTransactionUiState> = _uiState.asStateFlow()
 
@@ -67,7 +64,7 @@ class AddTransactionViewModel(
         viewModelScope.launch {
             val nowMillis = com.cashbuddy.platform.currentTimeMillis()
             val thirtyDaysAgo = nowMillis - (30L * 24 * 60 * 60 * 1000)
-            
+
             combine(
                 categoryRepository.getAll(),
                 accountRepository.getAll(),
@@ -96,7 +93,8 @@ class AddTransactionViewModel(
 
                 // Anticipatory prediction:
                 // 1. Current time of day & day of week
-                val currentDateTime = kotlinx.datetime.Instant.fromEpochMilliseconds(nowMillis)
+                val currentDateTime = kotlinx.datetime.Instant
+                    .fromEpochMilliseconds(nowMillis)
                     .toLocalDateTime(TimeZone.currentSystemDefault())
                 val currentHour = currentDateTime.hour
 
@@ -104,7 +102,8 @@ class AddTransactionViewModel(
                 val timeWindowTxs = monthTxs.filter { tx ->
                     val txClean = tx.merchant.trim()
                     if (txClean.isBlank() || txClean.equals("Manual Entry", ignoreCase = true)) return@filter false
-                    val txDateTime = kotlinx.datetime.Instant.fromEpochMilliseconds(tx.timestamp)
+                    val txDateTime = kotlinx.datetime.Instant
+                        .fromEpochMilliseconds(tx.timestamp)
                         .toLocalDateTime(TimeZone.currentSystemDefault())
                     val diff = kotlin.math.abs(txDateTime.hour - currentHour)
                     diff <= 2 || diff >= 22 // Wrap around 24 hours
@@ -280,7 +279,8 @@ class AddTransactionViewModel(
             )
 
             // T8: Optimistically insert into Home before DB round-trip
-            com.cashbuddy.presentation.home.OptimisticTransactionStore.addPending(tx)
+            com.cashbuddy.presentation.home.OptimisticTransactionStore
+                .addPending(tx)
             _savedEffect.emit(Unit)
             isSaving = false
             _uiState.value = _uiState.value.copy(isSaving = false)
@@ -293,9 +293,11 @@ class AddTransactionViewModel(
                     manualAddTransactionUseCase(tx.copy(id = 0L))
                     com.cashbuddy.platform.notifyTransactionsUpdated()
                 } catch (_: Throwable) {
-                    com.cashbuddy.presentation.home.OptimisticTransactionStore.emitRollbackError()
+                    com.cashbuddy.presentation.home.OptimisticTransactionStore
+                        .emitRollbackError()
                 } finally {
-                    com.cashbuddy.presentation.home.OptimisticTransactionStore.removePending(tempId)
+                    com.cashbuddy.presentation.home.OptimisticTransactionStore
+                        .removePending(tempId)
                 }
             }
         }

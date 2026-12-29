@@ -47,7 +47,6 @@ class AccountsViewModel(
     private val setPrimaryAccountUseCase: SetPrimaryAccountUseCase,
     private val mergeAccountsUseCase: MergeAccountsUseCase
 ) : ViewModel() {
-
     private val _effects = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val effects: SharedFlow<String> = _effects.asSharedFlow()
 
@@ -72,10 +71,11 @@ class AccountsViewModel(
             .filter { it.type == AccountType.CREDIT_CARD && it.balance < 0.0 }
             .sumOf { -it.balance }
         val legacyAutoCreated = active.count { acc ->
-            !acc.isPrimary && (
-                acc.name.startsWith("Account ••") ||
-                    acc.name.startsWith("Bank ••") ||
-                    acc.name.equals(MerchantLabels.UNLINKED_ACCOUNT, ignoreCase = true)
+            !acc.isPrimary &&
+                (
+                    acc.name.startsWith("Account ••") ||
+                        acc.name.startsWith("Bank ••") ||
+                        acc.name.equals(MerchantLabels.UNLINKED_ACCOUNT, ignoreCase = true)
                 )
         }
 
@@ -138,7 +138,10 @@ class AccountsViewModel(
         }
     }
 
-    fun mergeAccount(sourceId: Long, targetId: Long) {
+    fun mergeAccount(
+        sourceId: Long,
+        targetId: Long
+    ) {
         viewModelScope.launch {
             runCatching { mergeAccountsUseCase(sourceId, targetId) }
                 .onSuccess { _effects.emit("Accounts merged") }
@@ -151,10 +154,11 @@ class AccountsViewModel(
             val active = uiState.value.accounts
             val primary = active.firstOrNull { it.isPrimary } ?: active.firstOrNull() ?: return@launch
             val autoCreated = active.filter { acc ->
-                acc.id != primary.id && (
-                    acc.name.startsWith("Account ••") ||
-                        acc.name.startsWith("Bank ••") ||
-                        acc.name.equals(MerchantLabels.UNLINKED_ACCOUNT, ignoreCase = true)
+                acc.id != primary.id &&
+                    (
+                        acc.name.startsWith("Account ••") ||
+                            acc.name.startsWith("Bank ••") ||
+                            acc.name.equals(MerchantLabels.UNLINKED_ACCOUNT, ignoreCase = true)
                     )
             }
             if (autoCreated.isEmpty()) return@launch
@@ -187,7 +191,10 @@ class AccountsViewModel(
         }
     }
 
-    fun destroyAccount(account: Account, deleteTransactions: Boolean) {
+    fun destroyAccount(
+        account: Account,
+        deleteTransactions: Boolean
+    ) {
         viewModelScope.launch {
             val active = uiState.value.accounts
             if (active.size <= 1) {
@@ -206,8 +213,11 @@ class AccountsViewModel(
             )
             notifyTransactionsUpdated()
             _effects.emit(
-                if (deleteTransactions) "Destroyed ${account.name} and its transactions"
-                else "Destroyed ${account.name} (moved transactions to ${fallbackPrimary?.name ?: "Primary"})"
+                if (deleteTransactions) {
+                    "Destroyed ${account.name} and its transactions"
+                } else {
+                    "Destroyed ${account.name} (moved transactions to ${fallbackPrimary?.name ?: "Primary"})"
+                }
             )
         }
     }

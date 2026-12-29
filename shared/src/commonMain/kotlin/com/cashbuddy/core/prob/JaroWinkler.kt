@@ -14,7 +14,6 @@ import kotlin.math.min
  * and 0.0 indicates zero character overlap within the allowable search window.
  */
 object JaroWinkler {
-
     /**
      * Calculates the Jaro-Winkler similarity score between strings [a] and [b].
      *
@@ -22,7 +21,10 @@ object JaroWinkler {
      * @param b Second string to compare.
      * @return Similarity score between 0.0 (no similarity) and 1.0 (identical).
      */
-    fun similarity(a: String, b: String): Double {
+    fun similarity(
+        a: String,
+        b: String
+    ): Double {
         if (a.isEmpty() || b.isEmpty()) return 0.0
         if (a == b) return 1.0
 

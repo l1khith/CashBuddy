@@ -6,7 +6,6 @@ enum class TransactionType {
     CREDIT
 }
 
-
 data class ScreenshotTransaction(
     val amount: Double,
     val transactionType: TransactionType,

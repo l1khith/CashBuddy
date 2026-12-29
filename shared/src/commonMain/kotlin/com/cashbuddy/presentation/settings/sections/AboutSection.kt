@@ -25,15 +25,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.ic_cashbuddy_logo
-import cashbuddy.shared.generated.resources.settings_section_legal
+import cashbuddy.shared.generated.resources.settings_about_website_btn
+import cashbuddy.shared.generated.resources.settings_debug_active_badge
+import cashbuddy.shared.generated.resources.settings_github_repo_btn
 import cashbuddy.shared.generated.resources.settings_legal_desc
 import cashbuddy.shared.generated.resources.settings_privacy_policy_btn
-import cashbuddy.shared.generated.resources.settings_terms_btn
-import cashbuddy.shared.generated.resources.settings_about_website_btn
 import cashbuddy.shared.generated.resources.settings_rate_app_btn
 import cashbuddy.shared.generated.resources.settings_replay_tour_btn
-import cashbuddy.shared.generated.resources.settings_github_repo_btn
-import cashbuddy.shared.generated.resources.settings_debug_active_badge
+import cashbuddy.shared.generated.resources.settings_section_legal
+import cashbuddy.shared.generated.resources.settings_terms_btn
 import com.cashbuddy.platform.getAppVersionDisplay
 import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.PrimaryIndigo
@@ -82,7 +82,7 @@ fun AboutSection(
                 )
 
                 OutlinedButton(
-                    onClick = { uriHandler.openUri("https://l1khith.github.io/CashBuddy/#privacy") },
+                    onClick = { uriHandler.openUri("https://l1khith.github.io/CashBuddy/privacy.html") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp)
                 ) {
@@ -90,7 +90,7 @@ fun AboutSection(
                 }
 
                 OutlinedButton(
-                    onClick = { uriHandler.openUri("https://l1khith.github.io/CashBuddy/#terms") },
+                    onClick = { uriHandler.openUri("https://l1khith.github.io/CashBuddy/terms.html") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp)
                 ) {

@@ -103,14 +103,24 @@ class ImportDataUseCase(
                 if (tokens[0].toLongOrNull() != null && tokens.size >= 11) {
                     // ID present
                     amount = tokens[1].toDoubleOrNull() ?: throw IllegalArgumentException("Invalid amount")
-                    type = try { com.cashbuddy.domain.model.TransactionType.valueOf(tokens[2].uppercase()) } catch (_: Exception) { com.cashbuddy.domain.model.TransactionType.DEBIT }
+                    type = try {
+                        com.cashbuddy.domain.model.TransactionType
+                            .valueOf(tokens[2].uppercase())
+                    } catch (_: Exception) {
+                        com.cashbuddy.domain.model.TransactionType.DEBIT
+                    }
                     currency = tokens[3].ifBlank { "INR" }
                     merchant = tokens[4].ifBlank { "Manual Entry" }
                     timestamp = tokens[10].toLongOrNull() ?: com.cashbuddy.platform.currentTimeMillis()
                     notes = tokens.getOrNull(11)?.takeIf { it.isNotBlank() }
                 } else {
                     amount = tokens[0].toDoubleOrNull() ?: throw IllegalArgumentException("Invalid amount")
-                    type = try { com.cashbuddy.domain.model.TransactionType.valueOf(tokens[1].uppercase()) } catch (_: Exception) { com.cashbuddy.domain.model.TransactionType.DEBIT }
+                    type = try {
+                        com.cashbuddy.domain.model.TransactionType
+                            .valueOf(tokens[1].uppercase())
+                    } catch (_: Exception) {
+                        com.cashbuddy.domain.model.TransactionType.DEBIT
+                    }
                     currency = tokens.getOrNull(2)?.ifBlank { "INR" } ?: "INR"
                     merchant = tokens.getOrNull(3)?.ifBlank { "Manual Entry" } ?: "Manual Entry"
                     timestamp = com.cashbuddy.platform.currentTimeMillis()
@@ -176,5 +186,3 @@ class ImportDataUseCase(
         return result
     }
 }
-
-
