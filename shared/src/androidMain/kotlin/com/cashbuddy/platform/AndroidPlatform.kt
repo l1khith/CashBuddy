@@ -5,6 +5,7 @@ import android.content.Intent
 
 private var androidVersionName: String = "1.0"
 private var androidVersionCode: Int = 1
+private var androidBuildFlavor: String = "unknown"
 private var appContext: Context? = null
 
 fun setAppContext(context: Context) {
@@ -15,11 +16,19 @@ fun getAppContext(): Context? = appContext
 
 fun setAppVersionInfo(
     versionName: String,
-    versionCode: Int
+    versionCode: Int,
+    buildFlavor: String = "unknown"
 ) {
     androidVersionName = versionName
     androidVersionCode = versionCode
+    androidBuildFlavor = buildFlavor
 }
+
+fun getAppVersionName(): String = androidVersionName
+
+fun getAppVersionCode(): Int = androidVersionCode
+
+fun getAppBuildFlavor(): String = androidBuildFlavor
 
 actual fun currentTimeMillis(): Long = System.currentTimeMillis()
 

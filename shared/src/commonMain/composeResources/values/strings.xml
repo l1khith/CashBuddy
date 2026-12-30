@@ -303,6 +303,11 @@
     <string name="settings_about_website_btn">About CashBuddy (Official Website)</string>
     <string name="settings_rate_app_btn">Rate CashBuddy</string>
     <string name="settings_github_repo_btn">GitHub Repository</string>
+    <string name="settings_support_section_label">Support &amp; Issues</string>
+    <string name="settings_support_github_title">Report a Bug / Feature</string>
+    <string name="settings_support_github_subtitle">Opens GitHub Issues in browser</string>
+    <string name="settings_support_email_title">Email Support</string>
+    <string name="settings_support_email_subtitle">For general or private questions</string>
     <string name="settings_debug_active_badge">Debug Logging Active</string>
     <string name="settings_clear_all_dialog_title">Delete All Transactions?</string>
     <string name="settings_clear_all_dialog_msg">This will permanently remove all stored transactions from the local encrypted database. This action cannot be undone.</string>

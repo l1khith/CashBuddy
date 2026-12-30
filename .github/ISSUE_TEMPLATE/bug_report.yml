@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug or crash in CashBuddy
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! CashBuddy is 100% offline — please do **not** attach screenshots containing sensitive banking balances, account numbers, or UPI IDs.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      description: How can we reproduce the problem?
+      placeholder: |
+        1. Go to ...
+        2. Tap ...
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Automatically pre-filled when opened from Settings → Support & Issues.
+      placeholder: |
+        - App version: 1.0.10 (11)
+        - Build flavor: play / fdroid
+        - Android version: 15 (API 35)
+        - Device: Manufacturer Model
+    validations:
+      required: true

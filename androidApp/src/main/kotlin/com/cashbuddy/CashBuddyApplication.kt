@@ -135,7 +135,8 @@ class CashBuddyApplication : Application() {
         com.cashbuddy.platform.setAppContext(this)
         com.cashbuddy.platform.setAppVersionInfo(
             versionName = BuildConfig.VERSION_NAME,
-            versionCode = BuildConfig.VERSION_CODE
+            versionCode = BuildConfig.VERSION_CODE,
+            buildFlavor = BuildConfig.FLAVOR
         )
 
         // First-run warmup for F-Droid flavor: pre-copy bundled tessdata from assets
