@@ -53,8 +53,8 @@ import cashbuddy.shared.generated.resources.tx_type_income
 import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.Category
 import com.cashbuddy.domain.model.TransactionType
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusMedium
@@ -95,13 +95,14 @@ fun EditTransactionDialog(
     val parsedAmount = amountText.toDoubleOrNull()
     val isAmountValid = parsedAmount != null && parsedAmount > 0.0
 
+    TrackUxOverlay("EditTxDialog")
     AlertDialog(
         modifier = Modifier.imePadding(),
         onDismissRequest = onDismiss,
         title = {
             Text(
                 text = displayTitle,
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -115,7 +116,7 @@ fun EditTransactionDialog(
                 // Type Toggle (Expense vs Income)
                 Text(
                     text = stringResource(Res.string.dialog_edit_tx_type),
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
@@ -196,7 +197,7 @@ fun EditTransactionDialog(
                 // Category Selector
                 Text(
                     text = stringResource(Res.string.dialog_edit_tx_category_label),
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
@@ -234,7 +235,7 @@ fun EditTransactionDialog(
                                 }
                                 Text(
                                     text = cat.name,
-                                    style = CashBuddyTypography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium,
                                     color = if (isSelected) catColor else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 )
@@ -247,7 +248,7 @@ fun EditTransactionDialog(
                 if (accounts.size > 1) {
                     Text(
                         text = "Bank / Account",
-                        style = CashBuddyTypography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Row(
@@ -272,7 +273,7 @@ fun EditTransactionDialog(
                             ) {
                                 Text(
                                     text = acc.name,
-                                    style = CashBuddyTypography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium,
                                     color = if (isSelected) PrimaryIndigo else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 )

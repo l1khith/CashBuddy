@@ -26,7 +26,10 @@ fun formatEnvironmentBlock(info: SupportDiagnosticInfo): String =
         append("- Device: ${info.deviceManufacturer} ${info.deviceModel}".trimEnd())
     }
 
-fun buildGitHubIssueBody(info: SupportDiagnosticInfo): String =
+fun buildGitHubIssueBody(
+    info: SupportDiagnosticInfo,
+    uxLog: String? = null
+): String =
     buildString {
         appendLine("### What happened?")
         appendLine()
@@ -38,22 +41,43 @@ fun buildGitHubIssueBody(info: SupportDiagnosticInfo): String =
         appendLine()
         appendLine("### Environment")
         append(formatEnvironmentBlock(info))
+        if (!uxLog.isNullOrBlank()) {
+            appendLine()
+            appendLine()
+            appendLine("### UX Friction Log")
+            appendLine("```text")
+            appendLine(uxLog.trimEnd())
+            append("```")
+        }
     }
 
-fun buildGitHubIssueUrl(info: SupportDiagnosticInfo): String {
-    val encodedBody = encodeUriComponent(buildGitHubIssueBody(info))
+fun buildGitHubIssueUrl(
+    info: SupportDiagnosticInfo,
+    uxLog: String? = null
+): String {
+    val encodedBody = encodeUriComponent(buildGitHubIssueBody(info, uxLog))
     return "$GITHUB_NEW_ISSUE_URL?body=$encodedBody"
 }
 
 fun buildEmailSubject(info: SupportDiagnosticInfo): String = "CashBuddy Support (${info.appVersionName})"
 
-fun buildEmailBody(info: SupportDiagnosticInfo): String = buildGitHubIssueBody(info)
+fun buildEmailBody(
+    info: SupportDiagnosticInfo,
+    uxLog: String? = null
+): String = buildGitHubIssueBody(info, uxLog)
 
-fun buildMailtoUri(info: SupportDiagnosticInfo): String {
+fun buildMailtoUri(
+    info: SupportDiagnosticInfo,
+    uxLog: String? = null
+): String {
     val encodedSubject = encodeUriComponent(buildEmailSubject(info))
-    val encodedBody = encodeUriComponent(buildEmailBody(info))
+    val encodedBody = encodeUriComponent(buildEmailBody(info, uxLog))
     return "mailto:$SUPPORT_EMAIL?subject=$encodedSubject&body=$encodedBody"
 }
+
+fun buildDebugLogCsvHeaderComment(info: SupportDiagnosticInfo): String =
+    "# CashBuddy Debug Logs | v${info.appVersionName}(${info.appVersionCode}) ${info.buildFlavor} | " +
+        "Android ${info.osVersion} (API ${info.apiLevel}) | ${info.deviceManufacturer} ${info.deviceModel}\n"
 
 /**
  * Minimal RFC-3986 percent-encoder for query parameter values in pure Kotlin.
@@ -84,6 +108,39 @@ internal fun encodeUriComponent(value: String): String {
     return sb.toString()
 }
 
-expect fun openGitHubIssue()
+fun formatCompactFileSize(bytes: Long): String =
+    when {
+        bytes <= 0L -> ""
+        bytes < 1024L -> "<1 KB"
+        bytes < 1024L * 1024L -> "~${(bytes + 1023L) / 1024L} KB"
+        else -> {
+            val tenths = ((bytes * 10L) / (1024L * 1024L)).coerceAtLeast(10L)
+            "~${tenths / 10}.${tenths % 10} MB"
+        }
+    }
 
-expect fun openEmailSupport()
+expect fun getUxLogHeaderMeta(): String
+
+expect fun getSupportDiagnosticHeaderComment(): String
+
+expect fun openGitHubIssue(includeUxLog: Boolean = false)
+
+expect fun openEmailSupport(includeUxLog: Boolean = false)
+
+expect fun persistUxLogLine(line: String)
+
+expect fun clearPersistedUxLog()
+
+expect fun getUxLogFileSizeBytes(): Long
+
+expect fun exportUxLogViaEmail(): Result<Unit>
+
+expect fun shareDebugLogsViaEmail(
+    csvContent: String,
+    includeUxLog: Boolean = true
+): Result<Unit>
+
+expect fun shareDiagnosticLogsViaEmail(
+    debugCsvContent: String?,
+    includeUxLogFile: Boolean
+): Result<Unit>

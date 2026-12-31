@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -88,18 +89,19 @@ import cashbuddy.shared.generated.resources.stats_tx_count_avg
 import cashbuddy.shared.generated.resources.stats_tx_count_total_committed
 import com.cashbuddy.domain.model.DateRangeHelper
 import com.cashbuddy.domain.model.TimePeriod
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.components.CategoryPieChart
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.StatsSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.stats.components.TransactionDetailSheet
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.ExpenseCrimson
 import com.cashbuddy.presentation.theme.IncomeEmerald
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.RadiusSmall
 import com.cashbuddy.presentation.theme.getCategoryColor
+import com.cashbuddy.presentation.theme.tabularNums
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -217,7 +219,7 @@ fun StatsContent(
                 item {
                     Text(
                         text = stringResource(Res.string.stats_title),
-                        style = CashBuddyTypography.headlineMedium,
+                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -241,7 +243,7 @@ fun StatsContent(
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surface
                             ),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Box(
                                 modifier = Modifier
@@ -271,7 +273,7 @@ fun StatsContent(
                     item(key = "stats_on_device_provenance") {
                         Text(
                             text = stringResource(Res.string.stats_on_device_provenance, localTxCount),
-                            style = CashBuddyTypography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
@@ -282,7 +284,7 @@ fun StatsContent(
                 item {
                     Text(
                         text = stringResource(Res.string.stats_spending_by_category),
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -347,12 +349,12 @@ private fun AccountCashflowSection(
         ) {
             Text(
                 text = "Banks & Accounts",
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
             )
             TextButton(onClick = onManageAccountsClick) {
-                Text("Manage", style = CashBuddyTypography.labelLarge)
+                Text("Manage", style = MaterialTheme.typography.labelLarge)
             }
         }
 
@@ -382,7 +384,7 @@ private fun AccountCashflowSection(
                         val last4Suffix = acc.accountNumber?.takeLast(4)?.let { " ••$it" } ?: ""
                         Text(
                             text = "${acc.accountName}$last4Suffix",
-                            style = CashBuddyTypography.titleSmall,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -391,9 +393,12 @@ private fun AccountCashflowSection(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Bal ₹${formatCurrency(acc.currentBalance)}",
-                            style = CashBuddyTypography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge.tabularNums(),
                             fontWeight = FontWeight.Bold,
-                            color = if (acc.currentBalance < 0.0) ExpenseCrimson else IncomeEmerald
+                            color = if (acc.currentBalance < 0.0) ExpenseCrimson else IncomeEmerald,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     Row(
@@ -402,13 +407,19 @@ private fun AccountCashflowSection(
                     ) {
                         Text(
                             text = "Out ₹${formatCurrency(acc.periodDebit)}",
-                            style = CashBuddyTypography.bodySmall,
-                            color = ExpenseCrimson
+                            style = MaterialTheme.typography.bodySmall.tabularNums(),
+                            color = ExpenseCrimson,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "In ₹${formatCurrency(acc.periodCredit)}",
-                            style = CashBuddyTypography.bodySmall,
-                            color = IncomeEmerald
+                            style = MaterialTheme.typography.bodySmall.tabularNums(),
+                            color = IncomeEmerald,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     LinearProgressIndicator(
@@ -455,7 +466,7 @@ private fun TimeFilterSection(
                     label = {
                         Text(
                             text = period.displayName,
-                            style = CashBuddyTypography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         )
                     },
@@ -471,7 +482,7 @@ private fun TimeFilterSection(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = dateRangeLabel,
-                style = CashBuddyTypography.bodySmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp)
             )
@@ -511,20 +522,28 @@ private fun SummaryCardsSection(
                 ) {
                     Text(
                         text = stringResource(Res.string.stats_total_spent),
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "₹${formatCurrency(state.totalSpent)}",
-                        style = CashBuddyTypography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = ExpenseCrimson
+                        style = MaterialTheme.typography.titleLarge.tabularNums(),
+                        fontWeight = FontWeight.SemiBold,
+                        color = ExpenseCrimson,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 12.sp,
+                            maxFontSize = 16.sp,
+                            stepSize = 0.5.sp
+                        )
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = stringResource(Res.string.stats_see_more),
-                        style = CashBuddyTypography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -546,20 +565,28 @@ private fun SummaryCardsSection(
                 ) {
                     Text(
                         text = stringResource(Res.string.stats_total_income),
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "₹${formatCurrency(state.totalIncome)}",
-                        style = CashBuddyTypography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = IncomeEmerald
+                        style = MaterialTheme.typography.titleLarge.tabularNums(),
+                        fontWeight = FontWeight.SemiBold,
+                        color = IncomeEmerald,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 12.sp,
+                            maxFontSize = 16.sp,
+                            stepSize = 0.5.sp
+                        )
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = stringResource(Res.string.stats_see_more),
-                        style = CashBuddyTypography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -585,13 +612,13 @@ private fun SummaryCardsSection(
                 ) {
                     Text(
                         text = stringResource(Res.string.stats_budget_status),
-                        style = CashBuddyTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     state.budgetStatus?.let { b ->
                         Text(
                             text = "${b.percentageInt}%",
-                            style = CashBuddyTypography.titleSmall,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (b.isExceeded) ExpenseCrimson else MaterialTheme.colorScheme.primary
                         )
@@ -609,7 +636,7 @@ private fun SummaryCardsSection(
                     ) {
                         Text(
                             text = stringResource(Res.string.stats_no_budget_set),
-                            style = CashBuddyTypography.bodyMedium,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         OutlinedButton(
@@ -618,7 +645,7 @@ private fun SummaryCardsSection(
                         ) {
                             Text(
                                 text = stringResource(Res.string.stats_set_budget),
-                                style = CashBuddyTypography.labelMedium
+                                style = MaterialTheme.typography.labelMedium
                             )
                         }
                     }
@@ -644,7 +671,7 @@ private fun SummaryCardsSection(
                                 "₹${formatCurrency(budgetStatus.budget.amount)}",
                                 budgetStatus.percentageInt
                             ),
-                            style = CashBuddyTypography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         val remainingText = if (budgetStatus.isExceeded) {
@@ -654,7 +681,7 @@ private fun SummaryCardsSection(
                         }
                         Text(
                             text = remainingText,
-                            style = CashBuddyTypography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium,
                             color = if (budgetStatus.isExceeded) ExpenseCrimson else IncomeEmerald
                         )
@@ -683,13 +710,16 @@ private fun SummaryCardsSection(
                         ) {
                             Text(
                                 text = stringResource(Res.string.stats_outstanding_cards),
-                                style = CashBuddyTypography.bodySmall,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "₹${formatCurrency(state.cardOutstanding)}",
-                                style = CashBuddyTypography.bodySmall,
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.bodySmall.tabularNums(),
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -700,13 +730,16 @@ private fun SummaryCardsSection(
                         ) {
                             Text(
                                 text = stringResource(Res.string.stats_lent_out),
-                                style = CashBuddyTypography.bodySmall,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "₹${formatCurrency(state.lentOut)}",
-                                style = CashBuddyTypography.bodySmall,
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.bodySmall.tabularNums(),
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -759,7 +792,7 @@ private fun CategorySpendingRow(
                 ) {
                     Text(
                         text = cat.categoryName,
-                        style = CashBuddyTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -772,9 +805,12 @@ private fun CategorySpendingRow(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "₹${formatCurrency(cat.totalAmount)} ($percentage%)",
-                    style = CashBuddyTypography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = categoryColor
+                    style = MaterialTheme.typography.titleMedium.tabularNums(),
+                    fontWeight = FontWeight.SemiBold,
+                    color = categoryColor,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -815,12 +851,12 @@ private fun CategorySpendingRow(
                 }
                 Text(
                     text = subtitleText,
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = stringResource(Res.string.stats_see_more),
-                    style = CashBuddyTypography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
@@ -857,7 +893,7 @@ private fun ComparisonBadge(
     ) {
         Text(
             text = text,
-            style = CashBuddyTypography.labelSmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
             fontWeight = FontWeight.SemiBold,
             color = color,
             maxLines = 1,
@@ -874,7 +910,7 @@ private fun InsightsSection(state: StatsUiState) {
     ) {
         Text(
             text = stringResource(Res.string.stats_insights_title),
-            style = CashBuddyTypography.titleLarge,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
         )
@@ -890,7 +926,7 @@ private fun InsightsSection(state: StatsUiState) {
             ) {
                 Text(
                     text = stringResource(Res.string.stats_no_insights),
-                    style = CashBuddyTypography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp)
                 )
@@ -920,7 +956,7 @@ private fun InsightsSection(state: StatsUiState) {
                                     tm.merchant,
                                     "₹${formatCurrency(tm.totalAmount)}"
                                 ),
-                                style = CashBuddyTypography.bodyMedium,
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -939,7 +975,7 @@ private fun InsightsSection(state: StatsUiState) {
                                     hd.dateLabel,
                                     "₹${formatCurrency(hd.totalAmount)}"
                                 ),
-                                style = CashBuddyTypography.bodyMedium,
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -964,6 +1000,7 @@ private fun StatsCustomDateRangeDialog(
     var isPickingStartDate by remember { mutableStateOf(false) }
     var isPickingEndDate by remember { mutableStateOf(false) }
 
+    TrackUxOverlay("StatsDateRangeDialog")
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.date_range_title)) },
@@ -983,12 +1020,12 @@ private fun StatsCustomDateRangeDialog(
                         Column(horizontalAlignment = Alignment.Start) {
                             Text(
                                 text = stringResource(Res.string.date_range_from),
-                                style = CashBuddyTypography.labelSmall,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = formatEpochToDate(startDateMillis),
-                                style = CashBuddyTypography.bodySmall,
+                                style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -1000,12 +1037,12 @@ private fun StatsCustomDateRangeDialog(
                         Column(horizontalAlignment = Alignment.Start) {
                             Text(
                                 text = stringResource(Res.string.date_range_to),
-                                style = CashBuddyTypography.labelSmall,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = formatEpochToDate(endDateMillis),
-                                style = CashBuddyTypography.bodySmall,
+                                style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold
                             )
                         }

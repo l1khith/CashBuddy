@@ -58,8 +58,8 @@ import cashbuddy.shared.generated.resources.ic_edit
 import cashbuddy.shared.generated.resources.ic_file_download
 import cashbuddy.shared.generated.resources.ic_info
 import cashbuddy.shared.generated.resources.ic_refresh
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
@@ -95,7 +95,7 @@ fun PersonalizationDashboardScreen(
                 title = {
                     Text(
                         text = stringResource(Res.string.personalization_title),
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -148,12 +148,12 @@ fun PersonalizationDashboardScreen(
                                 Column {
                                     Text(
                                         text = stringResource(Res.string.personalization_accuracy_title),
-                                        style = CashBuddyTypography.labelMedium,
+                                        style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
                                         text = state.accuracyRate?.let { "$it%" } ?: "—",
-                                        style = CashBuddyTypography.displayLarge,
+                                        style = MaterialTheme.typography.displayLarge,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = if (state.accuracyRate != null) AccentEmerald else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -179,7 +179,7 @@ fun PersonalizationDashboardScreen(
                                             } else {
                                                 stringResource(Res.string.personalization_accuracy_baseline)
                                             },
-                                            style = CashBuddyTypography.labelSmall,
+                                            style = MaterialTheme.typography.labelSmall,
                                             color = if (state.accuracyRate != null) AccentEmerald else PrimaryIndigo,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -233,7 +233,7 @@ fun PersonalizationDashboardScreen(
                         ) {
                             Text(
                                 text = stringResource(Res.string.personalization_actions_title),
-                                style = CashBuddyTypography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
 
@@ -353,7 +353,7 @@ fun PersonalizationDashboardScreen(
                 item {
                     Text(
                         text = stringResource(Res.string.personalization_recent_corrections_title),
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -382,12 +382,12 @@ fun PersonalizationDashboardScreen(
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = stringResource(Res.string.personalization_empty_corrections_title),
-                                    style = CashBuddyTypography.titleSmall,
+                                    style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
                                     text = stringResource(Res.string.personalization_empty_corrections_desc),
-                                    style = CashBuddyTypography.bodySmall,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -403,6 +403,7 @@ fun PersonalizationDashboardScreen(
     }
 
     if (showResetDialog) {
+        TrackUxOverlay("ResetRulesDialog")
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = { Text(stringResource(Res.string.personalization_reset_dialog_title)) },
@@ -445,7 +446,7 @@ private fun MetricBadge(
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 text = value,
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = color
             )
@@ -490,14 +491,14 @@ private fun CorrectionItemCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = correction.merchant,
-                    style = CashBuddyTypography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = correction.oldCategory ?: "Unassigned",
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.width(4.dp))
@@ -510,7 +511,7 @@ private fun CorrectionItemCard(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = correction.newCategory,
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         color = AccentEmerald
                     )

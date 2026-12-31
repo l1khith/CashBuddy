@@ -116,6 +116,7 @@ import cashbuddy.shared.generated.resources.tx_unknown_merchant
 import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.components.ConfidenceIndicator
 import com.cashbuddy.presentation.components.EditTransactionDialog
 import com.cashbuddy.presentation.components.EmptyStateView
@@ -123,7 +124,6 @@ import com.cashbuddy.presentation.components.ReviewSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.testing.TestTags
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.ExpenseCrimson
 import com.cashbuddy.presentation.theme.IncomeEmerald
@@ -479,7 +479,7 @@ fun ReviewScreen(
                                 ) {
                                     Text(
                                         text = stringResource(Res.string.review_session_summary_title),
-                                        style = CashBuddyTypography.titleMedium,
+                                        style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = AccentEmerald
                                     )
@@ -489,7 +489,7 @@ fun ReviewScreen(
                                             state.sessionConfirmedCount,
                                             formatCurrency(state.sessionConfirmedAmount, includeSymbol = true)
                                         ),
-                                        style = CashBuddyTypography.bodyMedium,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
@@ -530,6 +530,7 @@ fun ReviewScreen(
 
         if (packageToIgnorePrompt != null) {
             val pkg = packageToIgnorePrompt!!
+            TrackUxOverlay("IgnoreAppDialog")
             AlertDialog(
                 onDismissRequest = { packageToIgnorePrompt = null },
                 title = { Text(stringResource(Res.string.review_ignore_prompt_title)) },
@@ -648,7 +649,7 @@ private fun PendingReviewCard(
             ) {
                 Text(
                     text = "$prefix${formatCurrency(transaction.amount)}",
-                    style = CashBuddyTypography.headlineLarge,
+                    style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = amountColor
                 )
@@ -660,12 +661,12 @@ private fun PendingReviewCard(
             // Merchant & Source
             Text(
                 text = transaction.merchant.ifBlank { stringResource(Res.string.tx_unknown_merchant) },
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(Res.string.review_detected_via, com.cashbuddy.platform.getApplicationLabel(transaction.sourceApp)),
-                style = CashBuddyTypography.bodySmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
@@ -681,7 +682,7 @@ private fun PendingReviewCard(
                 ) {
                     Text(
                         text = transaction.rawText,
-                        style = CashBuddyTypography.bodySmall.copy(fontSize = 11.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2
                     )
@@ -710,7 +711,7 @@ private fun PendingReviewCard(
             ) {
                 Text(
                     text = stringResource(Res.string.review_details_summary, "$catSummary$accSummary$methodSummary"),
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -732,7 +733,7 @@ private fun PendingReviewCard(
                 // Category Quick-Chip Selector (T48: cap at 5 + More)
                 Text(
                     text = stringResource(Res.string.review_assigned_category_label),
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -766,7 +767,7 @@ private fun PendingReviewCard(
                         ) {
                             Text(
                                 text = category.name,
-                                style = CashBuddyTypography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = if (isSelected) catColor else MaterialTheme.colorScheme.onSurface,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                             )
@@ -782,7 +783,7 @@ private fun PendingReviewCard(
                         ) {
                             Text(
                                 text = stringResource(Res.string.review_more_count, allCategories.size - 5),
-                                style = CashBuddyTypography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -795,7 +796,7 @@ private fun PendingReviewCard(
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = "Bank / Account",
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -833,7 +834,7 @@ private fun PendingReviewCard(
                         ) {
                             Text(
                                 text = acc.name,
-                                style = CashBuddyTypography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = if (isSelected) chipColor else MaterialTheme.colorScheme.onSurface,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 maxLines = 1
@@ -850,7 +851,7 @@ private fun PendingReviewCard(
                         ) {
                             Text(
                                 text = stringResource(Res.string.review_more_count, accounts.size - 3),
-                                style = CashBuddyTypography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -865,7 +866,7 @@ private fun PendingReviewCard(
 
                 Text(
                     text = "${stringResource(Res.string.add_tx_payment_method)} · ${stringResource(Res.string.review_optional_tag)}",
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -885,7 +886,7 @@ private fun PendingReviewCard(
                             label = {
                                 Text(
                                     text = stringResource(labelRes),
-                                    style = CashBuddyTypography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 )
                             }
@@ -909,7 +910,7 @@ private fun PendingReviewCard(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(Res.string.add_tx_loan_checkbox),
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -931,9 +932,9 @@ private fun PendingReviewCard(
                 )
                 val iconSize = if (isCompact) 14.dp else 16.dp
                 val labelStyle = if (isCompact) {
-                    CashBuddyTypography.labelLarge.copy(fontSize = 12.sp)
+                    MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp)
                 } else {
-                    CashBuddyTypography.labelLarge
+                    MaterialTheme.typography.labelLarge
                 }
 
                 Row(

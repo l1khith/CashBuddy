@@ -25,15 +25,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.stats_sheet_empty
 import cashbuddy.shared.generated.resources.stats_sheet_view_in_history
 import cashbuddy.shared.generated.resources.tx_general_category
 import com.cashbuddy.domain.model.Transaction
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.components.TransactionCard
 import com.cashbuddy.presentation.components.formatCurrency
-import com.cashbuddy.presentation.theme.CashBuddyTypography
+import com.cashbuddy.presentation.theme.tabularNums
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,6 +52,7 @@ fun TransactionDetailSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val generalCategory = stringResource(Res.string.tx_general_category)
 
+    TrackUxOverlay("StatsTxDetailSheet")
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -71,21 +74,24 @@ fun TransactionDetailSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "${transactions.size} transactions",
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Text(
                     text = "₹${formatCurrency(totalAmount)}",
-                    style = CashBuddyTypography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = accentColor
+                    style = MaterialTheme.typography.titleLarge.tabularNums(),
+                    fontWeight = FontWeight.SemiBold,
+                    color = accentColor,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -104,7 +110,7 @@ fun TransactionDetailSheet(
                 ) {
                     Text(
                         text = stringResource(Res.string.stats_sheet_empty),
-                        style = CashBuddyTypography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -138,7 +144,7 @@ fun TransactionDetailSheet(
             ) {
                 Text(
                     text = stringResource(Res.string.stats_sheet_view_in_history),
-                    style = CashBuddyTypography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold
                 )
             }

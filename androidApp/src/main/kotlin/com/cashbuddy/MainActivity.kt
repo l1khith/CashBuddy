@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.cashbuddy.core.prob.MessagePipeline
@@ -561,7 +562,7 @@ class MainActivity : FragmentActivity() {
         if (!isListenerGranted) {
             val prefs = getSharedPreferences("cashbuddy_prefs", MODE_PRIVATE)
             if (!prefs.getBoolean("has_prompted_notification_access", false)) {
-                prefs.edit().putBoolean("has_prompted_notification_access", true).apply()
+                prefs.edit { putBoolean("has_prompted_notification_access", true) }
                 showNotificationAccessDialog = true
             }
         }

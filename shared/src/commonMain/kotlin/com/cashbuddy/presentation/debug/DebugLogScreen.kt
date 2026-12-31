@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,7 +70,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -88,10 +88,15 @@ import com.cashbuddy.core.prob.Contribution
 import com.cashbuddy.core.prob.Evidence
 import com.cashbuddy.core.prob.FieldConfidences
 import com.cashbuddy.domain.model.DebugLogEntry
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.theme.AccentEmerald
+import com.cashbuddy.presentation.theme.AlertAmber
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.ExpenseCrimson
 import com.cashbuddy.presentation.theme.PrimaryIndigo
+import com.cashbuddy.presentation.theme.TextPlaceholderDark
+import com.cashbuddy.presentation.theme.TextSecondaryDark
+import com.cashbuddy.presentation.theme.cashBuddySwitchColors
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -179,11 +184,12 @@ fun DebugLogScreen(
         bottomBar = {
             DebugLogBottomBar(
                 onExportCsv = { viewModel.exportCsv() },
+                onSendEmail = { viewModel.sendAllLogsViaEmail(includeUxLog = true) },
                 onClearLogs = { showClearDialog = true },
                 onCopyAll = {
-                    val text = viewModel.getCopyAllText()
-                    clipboardManager.setText(AnnotatedString(text))
-                    // Let user know
+                    viewModel.copyAllAsync { text ->
+                        clipboardManager.setText(AnnotatedString(text))
+                    }
                 }
             )
         }
@@ -333,6 +339,7 @@ fun DebugLogScreen(
     }
 
     if (showClearDialog) {
+        TrackUxOverlay("ClearDebugLogsDialog")
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
             title = { Text("Clear All Debug Logs?") },
@@ -415,7 +422,8 @@ private fun RecordingModeBanner(
             }
             Switch(
                 checked = isActive,
-                onCheckedChange = { onToggle() }
+                onCheckedChange = { onToggle() },
+                colors = cashBuddySwitchColors()
             )
         }
     }
@@ -432,16 +440,16 @@ private fun DebugLogRowCard(
     val pColor = when {
         pVal >= 0.90 -> AccentEmerald
         pVal >= 0.65 -> PrimaryIndigo
-        pVal >= 0.30 -> Color(0xFFF59E0B)
+        pVal >= 0.30 -> AlertAmber
         else -> ExpenseCrimson
     }
 
     val actionBadgeColor = when (entry.policyAction?.uppercase()) {
         "AUTO_LOG" -> AccentEmerald
         "LOG_AND_FLAG" -> PrimaryIndigo
-        "ASK_USER" -> Color(0xFFF59E0B)
-        "IGNORE" -> Color(0xFF6B7280)
-        else -> Color(0xFF9CA3AF)
+        "ASK_USER" -> AlertAmber
+        "IGNORE" -> TextPlaceholderDark
+        else -> TextSecondaryDark
     }
 
     Card(
@@ -804,6 +812,7 @@ private fun ConfidenceBar(
 @Composable
 private fun DebugLogBottomBar(
     onExportCsv: () -> Unit,
+    onSendEmail: () -> Unit,
     onClearLogs: () -> Unit,
     onCopyAll: () -> Unit
 ) {
@@ -811,48 +820,66 @@ private fun DebugLogBottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         OutlinedButton(
             onClick = onExportCsv,
             modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
             shape = RoundedCornerShape(10.dp)
         ) {
             Icon(
                 painter = painterResource(Res.drawable.ic_file_download),
                 contentDescription = "Export CSV",
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(15.dp)
             )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text("Export CSV", fontSize = 12.sp)
+            Spacer(modifier = Modifier.width(3.dp))
+            Text("Export", fontSize = 11.sp, maxLines = 1)
+        }
+
+        OutlinedButton(
+            onClick = onSendEmail,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Email,
+                contentDescription = "Send Logs",
+                modifier = Modifier.size(15.dp)
+            )
+            Spacer(modifier = Modifier.width(3.dp))
+            Text("Send", fontSize = 11.sp, maxLines = 1)
         }
 
         OutlinedButton(
             onClick = onCopyAll,
             modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
             shape = RoundedCornerShape(10.dp)
         ) {
-            Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text("Copy All", fontSize = 12.sp)
+            Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
+            Spacer(modifier = Modifier.width(3.dp))
+            Text("Copy", fontSize = 11.sp, maxLines = 1)
         }
 
         Button(
             onClick = onClearLogs,
             colors = ButtonDefaults.buttonColors(containerColor = DangerRed),
             modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
             shape = RoundedCornerShape(10.dp)
         ) {
             Icon(
                 painter = painterResource(Res.drawable.ic_delete_forever),
                 contentDescription = "Clear",
                 tint = MaterialTheme.colorScheme.onError,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(15.dp)
             )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text("Clear", fontSize = 12.sp)
+            Spacer(modifier = Modifier.width(3.dp))
+            Text("Clear", fontSize = 11.sp, maxLines = 1)
         }
     }
 }

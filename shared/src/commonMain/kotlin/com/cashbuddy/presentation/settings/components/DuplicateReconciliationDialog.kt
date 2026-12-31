@@ -65,8 +65,8 @@ import cashbuddy.shared.generated.resources.ic_remove_circle_outline
 import com.cashbuddy.core.DuplicateReconciler
 import com.cashbuddy.domain.model.CurrencyRegistry
 import com.cashbuddy.domain.model.Transaction
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
@@ -90,6 +90,7 @@ fun DuplicateReconciliationDialog(
 
     val expandedState = remember { mutableStateMapOf<Int, Boolean>() }
 
+    TrackUxOverlay("DuplicateCleanupDialog")
     AlertDialog(
         onDismissRequest = { if (!isMerging) onDismiss() },
         modifier = modifier.fillMaxWidth(),
@@ -116,7 +117,7 @@ fun DuplicateReconciliationDialog(
                     }
                     Text(
                         text = stringResource(Res.string.dup_title),
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -152,7 +153,7 @@ fun DuplicateReconciliationDialog(
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(Res.string.dup_zero_found_title),
-                        style = CashBuddyTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -263,7 +264,7 @@ private fun DuplicateGroupCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = amountStr,
-                            style = CashBuddyTypography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )

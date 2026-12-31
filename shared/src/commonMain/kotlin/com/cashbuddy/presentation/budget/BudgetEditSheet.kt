@@ -69,7 +69,7 @@ import com.cashbuddy.domain.model.BudgetCategories
 import com.cashbuddy.domain.model.BudgetPeriod
 import com.cashbuddy.domain.model.BudgetStatus
 import com.cashbuddy.domain.model.Category
-import com.cashbuddy.presentation.theme.CashBuddyTypography
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
@@ -117,6 +117,7 @@ fun BudgetEditSheet(
     var inlineError by remember { mutableStateOf<String?>(null) }
     val coroutineScope = rememberCoroutineScope()
 
+    TrackUxOverlay("BudgetEditSheet")
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -134,7 +135,7 @@ fun BudgetEditSheet(
         ) {
             Text(
                 text = if (initialBudget != null) stringResource(Res.string.budget_edit_edit_title) else stringResource(Res.string.budget_edit_new_title),
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -143,7 +144,7 @@ fun BudgetEditSheet(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = stringResource(Res.string.dialog_edit_tx_category_label),
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Box(modifier = Modifier.fillMaxWidth()) {
@@ -237,7 +238,7 @@ fun BudgetEditSheet(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = stringResource(Res.string.budget_limit_amount_label),
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
@@ -260,7 +261,7 @@ fun BudgetEditSheet(
                             com.cashbuddy.presentation.components
                                 .formatCurrency(suggestedDefaultAmount, includeSymbol = true)
                         ),
-                        style = CashBuddyTypography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -270,7 +271,7 @@ fun BudgetEditSheet(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = stringResource(Res.string.budget_period_label),
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
@@ -301,7 +302,7 @@ fun BudgetEditSheet(
                 Text(
                     text = err,
                     color = DangerRed,
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -358,6 +359,7 @@ fun BudgetEditSheet(
     }
 
     if (showDeleteConfirm && initialBudget != null && onDelete != null) {
+        TrackUxOverlay("BudgetDeleteDialog")
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(Res.string.budget_delete_confirm_title)) },

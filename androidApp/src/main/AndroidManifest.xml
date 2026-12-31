@@ -79,6 +79,17 @@
                 android:resource="@xml/cashbuddy_widget_info" />
         </receiver>
 
+        <!-- Scoped FileProvider strictly for sharing user-exported debug log CSV attachments -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- ProfileInstaller receiver for benchmarks and ART profiles -->
         <receiver
             android:name="androidx.profileinstaller.ProfileInstallReceiver"

@@ -37,8 +37,8 @@ import cashbuddy.shared.generated.resources.ic_schedule
 import cashbuddy.shared.generated.resources.wrapup_desc
 import cashbuddy.shared.generated.resources.wrapup_time_picker_title
 import cashbuddy.shared.generated.resources.wrapup_title
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusMedium
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -132,12 +132,13 @@ fun TimePickerSelectionDialog(
         is24Hour = false
     )
 
+    TrackUxOverlay("WrapUpTimeDialog")
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
                 text = stringResource(Res.string.wrapup_time_picker_title),
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },

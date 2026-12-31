@@ -42,7 +42,7 @@ import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.Category
 import com.cashbuddy.domain.model.TimePeriod
 import com.cashbuddy.domain.model.TransactionType
-import com.cashbuddy.presentation.theme.CashBuddyTypography
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.theme.RadiusMedium
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -71,6 +71,7 @@ fun TransactionAdvancedFilterSheet(
     var minAmtText by rememberSaveable { mutableStateOf(initialMinAmount?.toString() ?: "") }
     var maxAmtText by rememberSaveable { mutableStateOf(initialMaxAmount?.toString() ?: "") }
 
+    TrackUxOverlay("TxFilterSheet")
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState
@@ -89,7 +90,7 @@ fun TransactionAdvancedFilterSheet(
             ) {
                 Text(
                     text = stringResource(Res.string.tx_filter_title),
-                    style = CashBuddyTypography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 TextButton(
@@ -112,7 +113,7 @@ fun TransactionAdvancedFilterSheet(
 
             Text(
                 text = stringResource(Res.string.tx_filter_amount_range),
-                style = CashBuddyTypography.labelMedium,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -143,7 +144,7 @@ fun TransactionAdvancedFilterSheet(
 
             Text(
                 text = stringResource(Res.string.dialog_edit_tx_category_label),
-                style = CashBuddyTypography.labelMedium,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -173,7 +174,7 @@ fun TransactionAdvancedFilterSheet(
             if (accounts.isNotEmpty()) {
                 Text(
                     text = "Bank / Account",
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

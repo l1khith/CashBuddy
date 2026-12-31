@@ -56,8 +56,12 @@ import cashbuddy.shared.generated.resources.nav_home
 import cashbuddy.shared.generated.resources.nav_stats
 import com.cashbuddy.domain.model.UserSettings
 import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.platform.LocalUxFrictionRecorder
+import com.cashbuddy.platform.trackUxBounds
 import com.cashbuddy.presentation.testing.TestTags
 import com.cashbuddy.presentation.theme.AlertAmber
+import com.cashbuddy.presentation.theme.BackgroundDark
+import com.cashbuddy.presentation.theme.PendingContainerDark
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -108,8 +112,8 @@ fun CashBuddyBottomBar(
                 .weight(1f, fill = false)
                 .height(64.dp),
             shape = RoundedCornerShape(50),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 12.dp
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 0.dp
         ) {
             Row(
                 modifier = Modifier
@@ -149,16 +153,19 @@ fun CashBuddyBottomBar(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        // Right Side: Detached Circular FAB
+        // Right Side: Detached Circular FAB (solid white anchor, no border)
         FloatingActionButton(
             onClick = onAddClick,
-            modifier = Modifier.size(64.dp).testTag(TestTags.FAB_ADD_TX),
+            modifier = Modifier
+                .size(64.dp)
+                .testTag(TestTags.FAB_ADD_TX)
+                .trackUxBounds(LocalUxFrictionRecorder.current, "fab_add"),
             shape = CircleShape,
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = Color.White,
+            contentColor = BackgroundDark,
             elevation = FloatingActionButtonDefaults.elevation(
-                defaultElevation = 6.dp,
-                pressedElevation = 10.dp
+                defaultElevation = 0.dp,
+                pressedElevation = 0.dp
             )
         ) {
             Icon(
@@ -179,9 +186,16 @@ private fun FloatingNavPillItem(
     onClick: () -> Unit
 ) {
     val feedback = LocalFeedbackController.current
+    val uxRecorder = LocalUxFrictionRecorder.current
+    val uxTag = when (testTag) {
+        TestTags.NAV_HOME -> "nav_home"
+        TestTags.NAV_STATS -> "nav_stats"
+        TestTags.NAV_HISTORY -> "nav_history"
+        else -> null
+    }
     val backgroundColor by animateColorAsState(
         targetValue = if (selected) {
-            MaterialTheme.colorScheme.surfaceVariant
+            Color.White
         } else {
             Color.Transparent
         },
@@ -190,7 +204,7 @@ private fun FloatingNavPillItem(
     )
     val tint by animateColorAsState(
         targetValue = if (selected) {
-            MaterialTheme.colorScheme.onSurface
+            BackgroundDark
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
@@ -201,6 +215,7 @@ private fun FloatingNavPillItem(
     Row(
         modifier = Modifier
             .let { if (testTag != null) it.testTag(testTag) else it }
+            .let { if (uxTag != null) it.trackUxBounds(uxRecorder, uxTag) else it }
             .height(48.dp)
             .animateContentSize(animationSpec = tween(durationMillis = 200))
             .clip(RoundedCornerShape(50))
@@ -216,8 +231,8 @@ private fun FloatingNavPillItem(
             badge = {
                 if (badgeCount > 0) {
                     Badge(
-                        containerColor = AlertAmber,
-                        contentColor = Color.Black
+                        containerColor = PendingContainerDark,
+                        contentColor = AlertAmber
                     ) {
                         Text(
                             text = if (badgeCount > 99) "99+" else badgeCount.toString(),

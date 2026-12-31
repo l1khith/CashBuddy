@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -68,18 +69,19 @@ import cashbuddy.shared.generated.resources.tx_detail_title
 import cashbuddy.shared.generated.resources.tx_recurring_habit
 import cashbuddy.shared.generated.resources.tx_unknown_merchant
 import com.cashbuddy.domain.model.TransactionType
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.components.ConfidenceIndicator
 import com.cashbuddy.presentation.components.EditTransactionDialog
 import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.StatusBadge
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.getCategoryColor
+import com.cashbuddy.presentation.theme.tabularNums
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -133,7 +135,7 @@ fun TransactionDetailScreen(
                     }
                     Text(
                         text = stringResource(Res.string.tx_detail_title),
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     IconButton(onClick = { showEditDialog = true }) {
@@ -162,14 +164,23 @@ fun TransactionDetailScreen(
                     ) {
                         Text(
                             text = "$sign$formattedAmount",
-                            style = CashBuddyTypography.displayLarge.copy(fontSize = 38.sp),
-                            fontWeight = FontWeight.Bold,
-                            color = amountColor
+                            style = MaterialTheme.typography.displayLarge
+                                .copy(fontSize = 38.sp)
+                                .tabularNums(),
+                            fontWeight = FontWeight.SemiBold,
+                            color = amountColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 20.sp,
+                                maxFontSize = 38.sp,
+                                stepSize = 1.sp
+                            )
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = if (isDebit) stringResource(Res.string.tx_detail_debit_label) else stringResource(Res.string.tx_detail_credit_label),
-                            style = CashBuddyTypography.bodyMedium,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -214,7 +225,7 @@ fun TransactionDetailScreen(
                                 )
                                 Text(
                                     text = stringResource(Res.string.tx_recurring_habit),
-                                    style = CashBuddyTypography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = PrimaryIndigo
                                 )
@@ -233,7 +244,7 @@ fun TransactionDetailScreen(
                 if (state.accounts.size > 1) {
                     Text(
                         text = "Bank / Account",
-                        style = CashBuddyTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     Row(
@@ -259,7 +270,7 @@ fun TransactionDetailScreen(
                                 Text(
                                     text = acc.name,
                                     color = if (isSelected) PrimaryIndigo else MaterialTheme.colorScheme.onSurface,
-                                    style = CashBuddyTypography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 )
                             }
@@ -270,7 +281,7 @@ fun TransactionDetailScreen(
                 // Category Selector
                 Text(
                     text = stringResource(Res.string.tx_detail_change_category),
-                    style = CashBuddyTypography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 Row(
@@ -293,7 +304,7 @@ fun TransactionDetailScreen(
                             Text(
                                 text = cat.name,
                                 color = if (isSelected) catColor else MaterialTheme.colorScheme.onSurface,
-                                style = CashBuddyTypography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                             )
                         }
@@ -304,7 +315,7 @@ fun TransactionDetailScreen(
                 if (tx.rawText.isNotBlank()) {
                     Text(
                         text = stringResource(Res.string.tx_detail_original_notification),
-                        style = CashBuddyTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     Box(
@@ -316,7 +327,7 @@ fun TransactionDetailScreen(
                     ) {
                         Text(
                             text = tx.rawText,
-                            style = CashBuddyTypography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -343,7 +354,7 @@ fun TransactionDetailScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = editLabel, style = CashBuddyTypography.labelLarge, color = Color.White)
+                        Text(text = editLabel, style = MaterialTheme.typography.labelLarge, color = Color.White)
                     }
                 }
 
@@ -364,7 +375,7 @@ fun TransactionDetailScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = deleteLabel, style = CashBuddyTypography.labelLarge, color = DangerRed)
+                        Text(text = deleteLabel, style = MaterialTheme.typography.labelLarge, color = DangerRed)
                     }
                 }
 
@@ -373,10 +384,11 @@ fun TransactionDetailScreen(
         }
 
         if (showDeleteConfirmDialog) {
+            TrackUxOverlay("DeleteTxDialog")
             AlertDialog(
                 onDismissRequest = { showDeleteConfirmDialog = false },
-                title = { Text(stringResource(Res.string.dialog_delete_tx_title), style = CashBuddyTypography.titleMedium, fontWeight = FontWeight.Bold) },
-                text = { Text(stringResource(Res.string.dialog_delete_tx_message), style = CashBuddyTypography.bodyMedium) },
+                title = { Text(stringResource(Res.string.dialog_delete_tx_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
+                text = { Text(stringResource(Res.string.dialog_delete_tx_message), style = MaterialTheme.typography.bodyMedium) },
                 confirmButton = {
                     Button(
                         onClick = {
@@ -429,12 +441,12 @@ private fun DetailRow(
     ) {
         Text(
             text = label,
-            style = CashBuddyTypography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
             text = value,
-            style = CashBuddyTypography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )

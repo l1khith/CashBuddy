@@ -53,9 +53,9 @@ import cashbuddy.shared.generated.resources.time_hours_ago
 import cashbuddy.shared.generated.resources.time_just_now
 import cashbuddy.shared.generated.resources.time_minutes_ago
 import com.cashbuddy.domain.model.SystemDiagnostics
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.platform.currentTimeMillis
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
@@ -73,6 +73,7 @@ fun DiagnosticBottomSheet(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    TrackUxOverlay("DiagnosticSheet")
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -124,7 +125,7 @@ fun DiagnosticBottomSheet(
                     }
                     Text(
                         text = stringResource(Res.string.diagnostics_sheet_title),
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -273,7 +274,7 @@ private fun DiagnosticMetricCard(
                     ) {
                         Text(
                             text = title,
-                            style = CashBuddyTypography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )

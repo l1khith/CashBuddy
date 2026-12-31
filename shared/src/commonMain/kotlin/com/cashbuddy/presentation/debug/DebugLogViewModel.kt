@@ -10,7 +10,9 @@ import com.cashbuddy.domain.repository.DebugLogPager
 import com.cashbuddy.domain.repository.DebugLogRepository
 import com.cashbuddy.platform.FileExporter
 import com.cashbuddy.platform.currentTimeMillis
+import com.cashbuddy.platform.getSupportDiagnosticHeaderComment
 import com.cashbuddy.platform.ioDispatcher
+import com.cashbuddy.platform.shareDebugLogsViaEmail
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -259,24 +261,73 @@ class DebugLogViewModel(
         }
     }
 
+    private suspend fun loadAllMatchingLogs(
+        filter: DebugLogFilter,
+        pageSize: Long = 200L
+    ): List<DebugLogEntry> {
+        val allPager = DebugLogPager(repository, pageSize = pageSize)
+        val allEntries = ArrayList<DebugLogEntry>()
+        while (!allPager.isEndReached) {
+            val page = allPager.loadNextPage(filter = filter, limit = pageSize)
+            if (page.isEmpty()) break
+            allEntries.addAll(page)
+        }
+        return allEntries
+    }
+
     fun exportCsv(onCsvReady: (String) -> Unit = {}) {
         viewModelScope.launch(ioDispatcher) {
-            val csv = generateCsv(_uiState.value.filteredEntries)
+            val state = _uiState.value
+            val filter = buildFilter(state.actionFilter, state.packageQuery, state.timeRange)
+            val allEntries = loadAllMatchingLogs(filter)
+            val csv = getSupportDiagnosticHeaderComment() + generateCsv(allEntries)
             onCsvReady(csv)
             if (fileExporter != null) {
                 val fileName = "cashbuddy_debug_logs_${currentTimeMillis()}.csv"
                 val result = fileExporter.exportCsvFile(fileName, csv)
                 result.fold(
                     onSuccess = { path ->
-                        _messageEffect.emit(path)
+                        _messageEffect.emit("Exported ${allEntries.size} log(s) to $path")
                     },
                     onFailure = { err ->
                         _messageEffect.emit("Export failed: ${err.message}")
                     }
                 )
             } else {
-                _messageEffect.emit("CSV exported (${_uiState.value.filteredEntries.size} rows)")
+                _messageEffect.emit("CSV exported (${allEntries.size} rows)")
             }
+        }
+    }
+
+    fun copyAllAsync(onTextReady: (String) -> Unit) {
+        viewModelScope.launch(ioDispatcher) {
+            val state = _uiState.value
+            val filter = buildFilter(state.actionFilter, state.packageQuery, state.timeRange)
+            val allEntries = loadAllMatchingLogs(filter)
+            val csv = getSupportDiagnosticHeaderComment() + generateCsv(allEntries)
+            onTextReady(csv)
+            _messageEffect.emit("Copied ${allEntries.size} log(s) to clipboard")
+        }
+    }
+
+    fun sendAllLogsViaEmail(includeUxLog: Boolean = true) {
+        viewModelScope.launch(ioDispatcher) {
+            val state = _uiState.value
+            val filter = buildFilter(state.actionFilter, state.packageQuery, state.timeRange)
+            val allEntries = loadAllMatchingLogs(filter)
+            if (allEntries.isEmpty()) {
+                _messageEffect.emit("No debug logs to send")
+                return@launch
+            }
+            val csv = generateCsv(allEntries)
+            shareDebugLogsViaEmail(csv, includeUxLog = includeUxLog).fold(
+                onSuccess = {
+                    _messageEffect.emit("Prepared ${allEntries.size} log(s) for email")
+                },
+                onFailure = { err ->
+                    _messageEffect.emit("Could not open email app: ${err.message}")
+                }
+            )
         }
     }
 

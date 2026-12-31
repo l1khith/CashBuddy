@@ -69,12 +69,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cashbuddy.domain.model.Account
 import com.cashbuddy.domain.model.AccountType
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.testing.TestTags
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
+import com.cashbuddy.presentation.theme.cashBuddySwitchColors
 import kotlinx.coroutines.flow.collectLatest
 
 private val BALANCE_INPUT_REGEX = Regex("""^-?\d*\.?\d{0,2}$""")
@@ -109,7 +110,7 @@ fun AccountsScreen(
                 title = {
                     Text(
                         text = "Banks & Accounts",
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -185,6 +186,7 @@ fun AccountsScreen(
     if (isCreatingNew || editingAccount != null) {
         val target = editingAccount
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        TrackUxOverlay("AccountEditSheet")
         ModalBottomSheet(
             onDismissRequest = {
                 isCreatingNew = false
@@ -235,12 +237,13 @@ fun AccountsScreen(
     // Non-stacked AlertDialog for destroying an account
     val destroyTarget = destroyTargetAccount
     if (destroyTarget != null) {
+        TrackUxOverlay("DeleteAccountDialog")
         AlertDialog(
             onDismissRequest = { destroyTargetAccount = null },
             title = {
                 Text(
                     text = "Destroy \"${destroyTarget.name}\"?",
-                    style = CashBuddyTypography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
             },
@@ -248,7 +251,7 @@ fun AccountsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = "Choose what to do with transactions linked to ${destroyTarget.name}:",
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Button(
@@ -283,12 +286,13 @@ fun AccountsScreen(
     val mergeSource = mergeSourceAccount
     if (mergeSource != null) {
         val mergeTargets = state.accounts.filter { it.id != mergeSource.id }
+        TrackUxOverlay("MergeAccountDialog")
         AlertDialog(
             onDismissRequest = { mergeSourceAccount = null },
             title = {
                 Text(
                     text = "Merge \"${mergeSource.name}\" into",
-                    style = CashBuddyTypography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
             },
@@ -296,7 +300,7 @@ fun AccountsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "All transactions and balance adjustments from ${mergeSource.name} will move into the selected bank.",
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     mergeTargets.forEach { dest ->
@@ -321,7 +325,7 @@ fun AccountsScreen(
                             ) {
                                 Text(
                                     text = dest.name,
-                                    style = CashBuddyTypography.titleSmall,
+                                    style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.weight(1f),
                                     maxLines = 1,
@@ -329,7 +333,7 @@ fun AccountsScreen(
                                 )
                                 Text(
                                     text = formatCurrency(dest.balance, dest.currency, includeSymbol = true),
-                                    style = CashBuddyTypography.labelLarge,
+                                    style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -378,25 +382,25 @@ private fun AccountsSummaryCard(
             ) {
                 Text(
                     text = "Total Active Balance",
-                    style = CashBuddyTypography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = "$accountCount active",
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
             Text(
                 text = formatCurrency(totalLiquid, "INR", includeSymbol = true),
-                style = CashBuddyTypography.headlineMedium,
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = if (totalLiquid < 0.0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
             )
             if (creditCardDue > 0.0) {
                 Text(
                     text = "Credit Card Due: ${formatCurrency(creditCardDue, "INR", includeSymbol = true)} (tracked separately)",
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary
                 )
             }
@@ -458,7 +462,7 @@ private fun AccountRowCard(
                 ) {
                     Text(
                         text = account.name,
-                        style = CashBuddyTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -479,7 +483,7 @@ private fun AccountRowCard(
                 }
                 Text(
                     text = metaParts.joinToString(" · "),
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -496,7 +500,7 @@ private fun AccountRowCard(
                 }
                 Text(
                     text = formatted,
-                    style = CashBuddyTypography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = when {
                         isCreditDue -> MaterialTheme.colorScheme.tertiary
@@ -570,7 +574,7 @@ private fun AccountEditorSheetContent(
             }
             Text(
                 text = if (existing == null) "Add Bank / Account" else "Edit Account",
-                style = CashBuddyTypography.titleMedium,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
             TextButton(
@@ -600,7 +604,7 @@ private fun AccountEditorSheetContent(
 
         Text(
             text = "Account Type",
-            style = CashBuddyTypography.labelMedium,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(
@@ -658,14 +662,18 @@ private fun AccountEditorSheetContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Primary Account", style = CashBuddyTypography.titleSmall, fontWeight = FontWeight.Medium)
+                Text("Primary Account", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
                 Text(
                     "Default bank for manual entry and primary routing",
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(checked = isPrimary, onCheckedChange = { isPrimary = it })
+            Switch(
+                checked = isPrimary,
+                onCheckedChange = { isPrimary = it },
+                colors = cashBuddySwitchColors()
+            )
         }
 
         Row(
@@ -674,14 +682,18 @@ private fun AccountEditorSheetContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Include in Total Balance", style = CashBuddyTypography.titleSmall, fontWeight = FontWeight.Medium)
+                Text("Include in Total Balance", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
                 Text(
                     "Show inside Home's Total Active Balance",
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(checked = includeInTotal, onCheckedChange = { includeInTotal = it })
+            Switch(
+                checked = includeInTotal,
+                onCheckedChange = { includeInTotal = it },
+                colors = cashBuddySwitchColors()
+            )
         }
 
         if (existing != null) {

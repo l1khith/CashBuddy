@@ -60,10 +60,10 @@ import cashbuddy.shared.generated.resources.settings_import_csv_title
 import cashbuddy.shared.generated.resources.settings_loaded_csv_rows
 import cashbuddy.shared.generated.resources.settings_select_csv_file
 import com.cashbuddy.core.DuplicateReconciler.DuplicateGroup
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.platform.rememberFilePicker
 import com.cashbuddy.presentation.settings.components.DuplicateReconciliationDialog
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.ExpenseCrimson
 import com.cashbuddy.presentation.theme.RadiusMedium
@@ -161,6 +161,7 @@ fun ClearDataDialog(
     var confirmText by rememberSaveable { mutableStateOf("") }
     val isConfirmed = confirmText.trim().equals("DELETE", ignoreCase = true)
 
+    TrackUxOverlay("ClearAllDialog")
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.settings_clear_all_dialog_title)) },
@@ -204,6 +205,7 @@ fun ClearTrainingDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    TrackUxOverlay("ClearTrainingDialog")
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.settings_clear_training_dialog_title)) },
@@ -230,12 +232,13 @@ fun IgnoredAppsDialog(
     onDismiss: () -> Unit
 ) {
     var newPkgText by rememberSaveable { mutableStateOf("") }
+    TrackUxOverlay("IgnoredAppsDialog")
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
                 text = stringResource(Res.string.settings_ignored_apps_title),
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -258,7 +261,7 @@ fun IgnoredAppsDialog(
                     OutlinedTextField(
                         value = newPkgText,
                         onValueChange = { newPkgText = it },
-                        placeholder = { Text("com.example.app", style = CashBuddyTypography.bodySmall) },
+                        placeholder = { Text("com.example.app", style = MaterialTheme.typography.bodySmall) },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
                         shape = RadiusSmall
@@ -305,13 +308,13 @@ fun IgnoredAppsDialog(
                             ) {
                                 Text(
                                     text = pkg,
-                                    style = CashBuddyTypography.bodySmall,
+                                    style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(
                                     onClick = { onRemovePackage(pkg) }
                                 ) {
-                                    Text(stringResource(Res.string.settings_action_remove), color = DangerRed, style = CashBuddyTypography.labelSmall)
+                                    Text(stringResource(Res.string.settings_action_remove), color = DangerRed, style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
@@ -347,12 +350,13 @@ fun ImportCsvDialog(
         if (csvText.isBlank()) 0 else csvText.lineSequence().count { it.isNotBlank() }
     }
 
+    TrackUxOverlay("ImportCsvDialog")
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
                 text = stringResource(Res.string.settings_import_csv_title),
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -419,7 +423,7 @@ fun ImportCsvDialog(
                         csvText = it
                         selectedFileName = null
                     },
-                    placeholder = { Text("Amount,Type,Currency,Merchant,Notes...\n150,DEBIT,INR,Swiggy,Lunch", style = CashBuddyTypography.bodySmall) },
+                    placeholder = { Text("Amount,Type,Currency,Merchant,Notes...\n150,DEBIT,INR,Swiggy,Lunch", style = MaterialTheme.typography.bodySmall) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(160.dp),

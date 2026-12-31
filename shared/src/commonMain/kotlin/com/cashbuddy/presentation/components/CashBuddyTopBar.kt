@@ -41,6 +41,8 @@ import cashbuddy.shared.generated.resources.ic_settings
 import cashbuddy.shared.generated.resources.ic_shield
 import cashbuddy.shared.generated.resources.ic_warning
 import com.cashbuddy.domain.model.UserSettings
+import com.cashbuddy.platform.LocalUxFrictionRecorder
+import com.cashbuddy.platform.trackUxBounds
 import com.cashbuddy.presentation.testing.TestTags
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.DangerRed
@@ -128,7 +130,9 @@ fun CashBuddyTopBar(
                 }
                 IconButton(
                     onClick = onSettingsClick,
-                    modifier = Modifier.testTag(TestTags.NAV_SETTINGS)
+                    modifier = Modifier
+                        .testTag(TestTags.NAV_SETTINGS)
+                        .trackUxBounds(LocalUxFrictionRecorder.current, "nav_settings")
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_settings),

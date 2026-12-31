@@ -78,4 +78,21 @@ class SupportLauncherTest {
         assertFalse(lower.contains("imei"))
         assertFalse(lower.contains("serial"))
     }
+
+    @Test
+    fun uxLogBlock_isIncludedOnlyWhenNonBlank() {
+        val withoutLog = buildGitHubIssueBody(sampleInfo, uxLog = null)
+        assertFalse(withoutLog.contains("### UX Friction Log"))
+
+        val sampleUx = "UX Log | v1.0.10(11) play | Android 15 | 360x800dp 1.00x\nDEAD_TAP | Home | none | 0.50,0.34 | 4.2s"
+        val withLog = buildGitHubIssueBody(sampleInfo, uxLog = sampleUx)
+        assertTrue(withLog.contains("### UX Friction Log"))
+        assertTrue(withLog.contains("DEAD_TAP | Home | none | 0.50,0.34 | 4.2s"))
+
+        val emailWithLog = buildEmailBody(sampleInfo, uxLog = sampleUx)
+        assertTrue(emailWithLog == withLog)
+
+        val csvHeader = buildDebugLogCsvHeaderComment(sampleInfo)
+        assertTrue(csvHeader.startsWith("# CashBuddy Debug Logs | v1.0.10(11) play"))
+    }
 }

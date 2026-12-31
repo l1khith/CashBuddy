@@ -88,7 +88,7 @@ import cashbuddy.shared.generated.resources.manage_categories_type_label
 import com.cashbuddy.domain.model.Category
 import com.cashbuddy.domain.model.CategoryRegistry
 import com.cashbuddy.domain.model.CategoryType
-import com.cashbuddy.presentation.theme.CashBuddyTypography
+import com.cashbuddy.platform.TrackUxOverlay
 import com.cashbuddy.presentation.theme.CategoryVisuals
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.PrimaryIndigo
@@ -123,7 +123,7 @@ fun ManageCategoriesScreen(
                 title = {
                     Text(
                         text = stringResource(Res.string.manage_categories_title),
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -160,7 +160,7 @@ fun ManageCategoriesScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(Res.string.manage_categories_add_action),
-                        style = CashBuddyTypography.labelLarge,
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -234,12 +234,13 @@ fun ManageCategoriesScreen(
 
     if (state.categoryToDelete != null) {
         val target = state.categoryToDelete!!
+        TrackUxOverlay("DeleteCategoryDialog")
         AlertDialog(
             onDismissRequest = { viewModel.dismissDeletePrompt() },
             title = {
                 Text(
                     text = stringResource(Res.string.manage_categories_delete_confirm_title),
-                    style = CashBuddyTypography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
             },
@@ -311,7 +312,7 @@ private fun CategoryItemRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = category.name,
-                    style = CashBuddyTypography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -438,6 +439,7 @@ private fun CategoryEditDialog(
     var selectedColor by remember { mutableStateOf(category?.color ?: CategoryVisuals.PRESET_COLORS.first()) }
     var selectedIcon by remember { mutableStateOf(category?.icon ?: CategoryVisuals.PRESET_ICONS.first().first) }
 
+    TrackUxOverlay("EditCategoryDialog")
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -447,7 +449,7 @@ private fun CategoryEditDialog(
                 } else {
                     stringResource(Res.string.manage_categories_new_title)
                 },
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },

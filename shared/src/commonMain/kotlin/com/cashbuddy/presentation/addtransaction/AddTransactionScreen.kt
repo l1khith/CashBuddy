@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -90,17 +91,23 @@ import cashbuddy.shared.generated.resources.tx_type_income
 import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.platform.BackHandler
 import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.platform.LocalUxFrictionRecorder
+import com.cashbuddy.platform.TrackUxOverlay
+import com.cashbuddy.platform.trackUxBounds
 import com.cashbuddy.presentation.components.CustomNumpad
 import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.testing.TestTags
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
+import com.cashbuddy.presentation.theme.ExpenseContainerDark
+import com.cashbuddy.presentation.theme.IncomeContainerDark
+import com.cashbuddy.presentation.theme.PrimaryCtaFg
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
 import com.cashbuddy.presentation.theme.getCategoryColor
+import com.cashbuddy.presentation.theme.tabularNums
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
@@ -222,53 +229,53 @@ fun AddTransactionScreen(
                     }
                     Text(
                         text = stringResource(Res.string.add_tx_title),
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.width(48.dp))
                 }
 
-                // Type Toggle (Expense / Income)
+                // Type Toggle (Expense / Income — borderless tonal pills)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            RadiusMedium
-                        ).padding(4.dp),
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RadiusMedium)
+                        .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    val isExpense = selectedType == TransactionType.DEBIT
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RadiusMedium)
-                            .background(if (selectedType == TransactionType.DEBIT) DangerRed else Color.Transparent)
+                            .background(if (isExpense) ExpenseContainerDark else Color.Transparent)
                             .clickable { selectedType = TransactionType.DEBIT }
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = stringResource(Res.string.tx_type_expense),
-                            style = CashBuddyTypography.labelLarge,
-                            color = if (selectedType == TransactionType.DEBIT) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (isExpense) DangerRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (isExpense) FontWeight.SemiBold else FontWeight.Medium
                         )
                     }
 
+                    val isIncome = selectedType == TransactionType.CREDIT
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RadiusMedium)
-                            .background(if (selectedType == TransactionType.CREDIT) AccentEmerald else Color.Transparent)
+                            .background(if (isIncome) IncomeContainerDark else Color.Transparent)
                             .clickable { selectedType = TransactionType.CREDIT }
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = stringResource(Res.string.tx_type_income),
-                            style = CashBuddyTypography.labelLarge,
-                            color = if (selectedType == TransactionType.CREDIT) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (isIncome) AccentEmerald else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (isIncome) FontWeight.SemiBold else FontWeight.Medium
                         )
                     }
                 }
@@ -280,7 +287,7 @@ fun AddTransactionScreen(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
                     ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -290,7 +297,7 @@ fun AddTransactionScreen(
                     ) {
                         Text(
                             text = stringResource(Res.string.add_tx_amount_header),
-                            style = CashBuddyTypography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -300,9 +307,18 @@ fun AddTransactionScreen(
 
                         Text(
                             text = "$prefix$displayAmount",
-                            style = CashBuddyTypography.displayLarge.copy(fontSize = 42.sp),
-                            fontWeight = FontWeight.Bold,
-                            color = amountColor
+                            style = MaterialTheme.typography.displayLarge
+                                .copy(fontSize = 42.sp)
+                                .tabularNums(),
+                            fontWeight = FontWeight.SemiBold,
+                            color = amountColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 20.sp,
+                                maxFontSize = 42.sp,
+                                stepSize = 1.sp
+                            )
                         )
                     }
                 }
@@ -326,9 +342,11 @@ fun AddTransactionScreen(
                             ) {
                                 Text(
                                     text = "₹$amtStr",
-                                    style = CashBuddyTypography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium.tabularNums(),
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -398,7 +416,7 @@ fun AddTransactionScreen(
                             ) {
                                 Text(
                                     text = m,
-                                    style = CashBuddyTypography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -439,12 +457,12 @@ fun AddTransactionScreen(
                                 Column {
                                     Text(
                                         text = stringResource(Res.string.dialog_edit_tx_category_label),
-                                        style = CashBuddyTypography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
                                         text = selectedCat?.name ?: stringResource(Res.string.add_tx_choose_category),
-                                        style = CashBuddyTypography.bodyMedium,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -463,7 +481,7 @@ fun AddTransactionScreen(
                     // Payment Method FilterChips
                     Text(
                         text = stringResource(Res.string.add_tx_payment_method),
-                        style = CashBuddyTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     Row(
@@ -482,7 +500,7 @@ fun AddTransactionScreen(
                                 label = {
                                     Text(
                                         text = stringResource(labelRes),
-                                        style = CashBuddyTypography.labelMedium,
+                                        style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                     )
                                 }
@@ -506,7 +524,7 @@ fun AddTransactionScreen(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = stringResource(Res.string.add_tx_loan_checkbox),
-                            style = CashBuddyTypography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -534,19 +552,19 @@ fun AddTransactionScreen(
                             Column {
                                 Text(
                                     text = stringResource(Res.string.add_tx_account),
-                                    style = CashBuddyTypography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = selectedAcc?.name ?: stringResource(Res.string.add_tx_choose_account),
-                                    style = CashBuddyTypography.bodyMedium,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 if (selectedAcc != null) {
                                     Text(
                                         text = formatCurrency(selectedAcc.balance, selectedAcc.currency, includeSymbol = true),
-                                        style = CashBuddyTypography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -613,12 +631,15 @@ fun AddTransactionScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp)
-                        .testTag(TestTags.ADD_TX_SAVE_BUTTON),
+                        .testTag(TestTags.ADD_TX_SAVE_BUTTON)
+                        .trackUxBounds(LocalUxFrictionRecorder.current, "add_save_btn"),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (showSavedCheck) AccentEmerald else PrimaryIndigo,
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                        containerColor = if (showSavedCheck) IncomeContainerDark else Color.White,
+                        contentColor = if (showSavedCheck) AccentEmerald else PrimaryCtaFg,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ),
-                    shape = RadiusMedium
+                    shape = CircleShape
                 ) {
                     if (showSavedCheck) {
                         val catLabel = if (selectedType == TransactionType.CREDIT) {
@@ -635,28 +656,28 @@ fun AddTransactionScreen(
                         Icon(
                             imageVector = Icons.Default.Check,
                             contentDescription = successText,
-                            tint = Color.White,
+                            tint = AccentEmerald,
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = successText,
-                            style = CashBuddyTypography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            style = MaterialTheme.typography.labelLarge.tabularNums(),
+                            fontWeight = FontWeight.SemiBold,
+                            color = AccentEmerald
                         )
                     } else if (state.isSaving) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = Color.White,
+                            color = PrimaryCtaFg,
                             strokeWidth = 2.dp
                         )
                     } else {
                         Text(
                             text = stringResource(Res.string.add_tx_save_button),
-                            style = CashBuddyTypography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isSaveEnabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isSaveEnabled) PrimaryCtaFg else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -667,7 +688,7 @@ fun AddTransactionScreen(
                         text = stringResource(
                             if (parsedAmount <= 0.0) Res.string.add_tx_helper_enter_amount else Res.string.add_tx_helper_add_account
                         ),
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -677,10 +698,11 @@ fun AddTransactionScreen(
         }
 
         if (showDiscardDialog) {
+            TrackUxOverlay("DiscardTxDialog")
             AlertDialog(
                 onDismissRequest = { showDiscardDialog = false },
-                title = { Text(stringResource(Res.string.dialog_discard_title), style = CashBuddyTypography.titleMedium, fontWeight = FontWeight.Bold) },
-                text = { Text(stringResource(Res.string.dialog_discard_message), style = CashBuddyTypography.bodyMedium) },
+                title = { Text(stringResource(Res.string.dialog_discard_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
+                text = { Text(stringResource(Res.string.dialog_discard_message), style = MaterialTheme.typography.bodyMedium) },
                 confirmButton = {
                     Button(
                         onClick = {
@@ -700,6 +722,7 @@ fun AddTransactionScreen(
             )
         }
         if (showCategorySheet) {
+            TrackUxOverlay("CategoryPickerSheet")
             ModalBottomSheet(
                 onDismissRequest = { showCategorySheet = false },
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -713,7 +736,7 @@ fun AddTransactionScreen(
                 ) {
                     Text(
                         text = stringResource(Res.string.add_tx_choose_category),
-                        style = CashBuddyTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     state.categories.forEach { cat ->
@@ -748,7 +771,7 @@ fun AddTransactionScreen(
                                 )
                                 Text(
                                     text = cat.name,
-                                    style = CashBuddyTypography.bodyMedium,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isSelected) catColor else MaterialTheme.colorScheme.onSurface
                                 )
@@ -769,6 +792,7 @@ fun AddTransactionScreen(
         }
 
         if (showAccountSheet) {
+            TrackUxOverlay("AccountPickerSheet")
             ModalBottomSheet(
                 onDismissRequest = { showAccountSheet = false },
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -782,7 +806,7 @@ fun AddTransactionScreen(
                 ) {
                     Text(
                         text = stringResource(Res.string.add_tx_choose_account),
-                        style = CashBuddyTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     state.accounts.forEach { acc ->
@@ -807,13 +831,13 @@ fun AddTransactionScreen(
                             Column {
                                 Text(
                                     text = acc.name,
-                                    style = CashBuddyTypography.bodyMedium,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isSelected) PrimaryIndigo else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = formatCurrency(acc.balance, acc.currency, includeSymbol = true),
-                                    style = CashBuddyTypography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }

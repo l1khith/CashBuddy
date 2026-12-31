@@ -5,8 +5,8 @@ import android.app.Activity
 import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
+import androidx.core.net.toUri
 import com.cashbuddy.platform.AppReviewLauncher
 import com.google.android.play.core.review.ReviewManagerFactory
 import java.lang.ref.WeakReference
@@ -70,7 +70,7 @@ class PlayAppReviewLauncher(
 
     override fun openStoreListing() {
         val pkg = application.packageName
-        val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).apply {
+        val marketIntent = Intent(Intent.ACTION_VIEW, "market://details?id=$pkg".toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         try {
@@ -78,7 +78,7 @@ class PlayAppReviewLauncher(
         } catch (_: ActivityNotFoundException) {
             val webIntent = Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse("https://play.google.com/store/apps/details?id=$pkg")
+                "https://play.google.com/store/apps/details?id=$pkg".toUri()
             ).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }

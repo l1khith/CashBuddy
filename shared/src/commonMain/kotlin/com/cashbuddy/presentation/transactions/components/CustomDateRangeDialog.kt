@@ -49,7 +49,6 @@ import cashbuddy.shared.generated.resources.dialog_ok
 import cashbuddy.shared.generated.resources.ic_calendar_today
 import com.cashbuddy.domain.model.DateRangeHelper
 import com.cashbuddy.platform.currentTimeMillis
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -71,12 +70,13 @@ fun CustomDateRangeDialog(
     var isPickingStartDate by rememberSaveable { mutableStateOf(false) }
     var isPickingEndDate by rememberSaveable { mutableStateOf(false) }
 
+    com.cashbuddy.platform.TrackUxOverlay("CustomDateRangeDialog")
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
                 text = stringResource(Res.string.date_range_title),
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -88,7 +88,7 @@ fun CustomDateRangeDialog(
                 // Quick Presets
                 Text(
                     text = stringResource(Res.string.date_range_presets),
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -134,7 +134,7 @@ fun CustomDateRangeDialog(
                 // Specific Date Range Picker Section
                 Text(
                     text = stringResource(Res.string.date_range_or_specific),
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -152,7 +152,7 @@ fun CustomDateRangeDialog(
                         Column(modifier = Modifier.padding(10.dp)) {
                             Text(
                                 text = fromDateLabel,
-                                style = CashBuddyTypography.labelSmall,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -166,7 +166,7 @@ fun CustomDateRangeDialog(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = formatEpochToDate(startDateMillis),
-                                    style = CashBuddyTypography.bodySmall,
+                                    style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -182,7 +182,7 @@ fun CustomDateRangeDialog(
                         Column(modifier = Modifier.padding(10.dp)) {
                             Text(
                                 text = toDateLabel,
-                                style = CashBuddyTypography.labelSmall,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -196,7 +196,7 @@ fun CustomDateRangeDialog(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = formatEpochToDate(endDateMillis),
-                                    style = CashBuddyTypography.bodySmall,
+                                    style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
