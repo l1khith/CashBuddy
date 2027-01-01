@@ -65,10 +65,10 @@ import com.cashbuddy.presentation.settings.sections.DeveloperSection
 import com.cashbuddy.presentation.settings.sections.DiagnosticsSection
 import com.cashbuddy.presentation.settings.sections.LearningSection
 import com.cashbuddy.presentation.settings.sections.SecuritySection
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.ExpenseCrimson
 import com.cashbuddy.presentation.theme.RadiusLarge
+import com.cashbuddy.presentation.theme.TextTertiaryDark
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -147,7 +147,7 @@ fun SettingsScreen(
                         }
                         Text(
                             text = "Settings",
-                            style = CashBuddyTypography.headlineMedium,
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground
                         )
@@ -159,8 +159,8 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(Res.string.settings_group_essentials).uppercase(),
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Medium,
+                        color = TextTertiaryDark
                     )
                 }
 
@@ -192,8 +192,8 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(Res.string.settings_group_personalisation).uppercase(),
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Medium,
+                        color = TextTertiaryDark
                     )
                 }
 
@@ -229,8 +229,8 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(Res.string.settings_group_data_about).uppercase(),
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Medium,
+                        color = TextTertiaryDark
                     )
                 }
 
@@ -253,7 +253,8 @@ fun SettingsScreen(
                                 .fillMaxWidth()
                                 .clickable { isAdvancedExpanded = !isAdvancedExpanded },
                             shape = RadiusLarge,
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -265,7 +266,7 @@ fun SettingsScreen(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(Res.string.settings_advanced_title),
-                                        style = CashBuddyTypography.titleMedium,
+                                        style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -321,7 +322,7 @@ fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             text = stringResource(Res.string.settings_danger_zone_title),
-                            style = CashBuddyTypography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

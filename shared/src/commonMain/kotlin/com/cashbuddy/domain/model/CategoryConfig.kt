@@ -22,7 +22,7 @@ object CategoryRegistry {
         "id": 1,
         "name": "Food & Dining",
         "type": "EXPENSE",
-        "colorHex": "#F97066",
+        "colorHex": "#D96B62",
         "icon": "restaurant",
         "keywords": ["food", "dining", "restaurant", "cafe", "swiggy", "zomato", "uber eats", "starbucks", "mcdonalds", "burger", "pizza", "tea", "coffee", "chai"]
       },
@@ -30,7 +30,7 @@ object CategoryRegistry {
         "id": 2,
         "name": "Transportation",
         "type": "EXPENSE",
-        "colorHex": "#2DD4BF",
+        "colorHex": "#5E6AD2",
         "icon": "directions_car",
         "keywords": ["transport", "transportation", "travel", "cab", "uber", "ola", "lyft", "fuel", "gas", "petrol", "diesel", "metro", "transit", "train", "flight", "auto"]
       },
@@ -38,7 +38,7 @@ object CategoryRegistry {
         "id": 3,
         "name": "Shopping",
         "type": "EXPENSE",
-        "colorHex": "#38BDF8",
+        "colorHex": "#4C9AFF",
         "icon": "shopping_bag",
         "keywords": ["shopping", "groceries", "retail", "store", "amazon", "flipkart", "walmart", "target", "myntra", "supermarket", "mart"]
       },
@@ -46,7 +46,7 @@ object CategoryRegistry {
         "id": 4,
         "name": "Bills & Utilities",
         "type": "EXPENSE",
-        "colorHex": "#86EFAC",
+        "colorHex": "#3FB98C",
         "icon": "receipt",
         "keywords": ["bills", "bill", "utilities", "electric", "electricity", "water", "gas bill", "wifi", "broadband", "recharge", "airtel", "jio", "vi", "dth"]
       },
@@ -54,7 +54,7 @@ object CategoryRegistry {
         "id": 5,
         "name": "Entertainment",
         "type": "EXPENSE",
-        "colorHex": "#C4B5FD",
+        "colorHex": "#9B87F5",
         "icon": "movie",
         "keywords": ["entertainment", "movie", "cinema", "theatre", "ott", "netflix", "prime", "hotstar", "spotify", "youtube", "game", "gaming"]
       },
@@ -126,7 +126,7 @@ object CategoryRegistry {
         "id": 14,
         "name": "Uncategorized",
         "type": "EXPENSE",
-        "colorHex": "#9CA3AF",
+        "colorHex": "#23262B",
         "icon": "help_outline",
         "keywords": []
       }

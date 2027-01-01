@@ -52,10 +52,10 @@ import cashbuddy.shared.generated.resources.settings_show_app_logo
 import cashbuddy.shared.generated.resources.settings_show_app_logo_desc
 import com.cashbuddy.domain.model.UserSettings
 import com.cashbuddy.presentation.settings.components.ReorderableNavOrderList
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
+import com.cashbuddy.presentation.theme.cashBuddySwitchColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -93,7 +93,7 @@ fun AppCustomizationSection(
         ) {
             Text(
                 text = stringResource(Res.string.settings_section_app_customization),
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
             TextButton(
@@ -200,7 +200,8 @@ fun AppCustomizationSection(
                     }
                     Switch(
                         checked = showAppLogo,
-                        onCheckedChange = onShowLogoChange
+                        onCheckedChange = onShowLogoChange,
+                        colors = cashBuddySwitchColors()
                     )
                 }
 

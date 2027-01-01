@@ -49,7 +49,6 @@ import com.cashbuddy.domain.model.RawTrainingData
 import com.cashbuddy.domain.model.UserCorrection
 import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusMedium
 
@@ -108,7 +107,7 @@ fun DataViewScreen(
                 title = {
                     Text(
                         text = "My Stored Learning Data",
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -226,7 +225,7 @@ fun DataViewScreen(
                             ) {
                                 Text(
                                     text = "No training logs or corrections captured yet",
-                                    style = CashBuddyTypography.bodyMedium,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -275,7 +274,7 @@ private fun CorrectionCard(correction: UserCorrection) {
             ) {
                 Text(
                     text = correction.merchant,
-                    style = CashBuddyTypography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
@@ -289,7 +288,7 @@ private fun CorrectionCard(correction: UserCorrection) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = correction.oldCategory ?: "Unassigned",
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -302,7 +301,7 @@ private fun CorrectionCard(correction: UserCorrection) {
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = correction.newCategory,
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                     color = AccentEmerald
                 )
@@ -334,13 +333,13 @@ private fun RawSampleCard(sample: RawTrainingData) {
             ) {
                 Text(
                     text = sample.extractedMerchant ?: sample.sourceApp ?: "Bank Notification",
-                    style = CashBuddyTypography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
                 if (sample.extractedAmount != null) {
                     Text(
                         text = "₹${sample.extractedAmount}",
-                        style = CashBuddyTypography.titleSmall,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = AccentEmerald
                     )
@@ -349,7 +348,7 @@ private fun RawSampleCard(sample: RawTrainingData) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "\"${sample.rawText}\"",
-                style = CashBuddyTypography.bodySmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(6.dp))

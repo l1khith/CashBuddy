@@ -50,7 +50,6 @@ import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.TransactionItemCard
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.components.getCategoryDrawable
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.getCategoryColor
 import org.jetbrains.compose.resources.painterResource
@@ -93,7 +92,7 @@ fun BudgetDrilldownContent(
                 title = {
                     Text(
                         text = state.category.ifBlank { stringResource(Res.string.budget_screen_title) },
-                        style = CashBuddyTypography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -155,13 +154,13 @@ fun BudgetDrilldownContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(Res.string.budget_drilldown_spending, periodLabel),
-                            style = CashBuddyTypography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = formatCurrency(state.totalSpent, includeSymbol = true),
-                            style = CashBuddyTypography.headlineSmall,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -169,7 +168,7 @@ fun BudgetDrilldownContent(
 
                     Text(
                         text = stringResource(Res.string.budget_drilldown_tx_count, state.transactions.size),
-                        style = CashBuddyTypography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

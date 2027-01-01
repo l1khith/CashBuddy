@@ -37,9 +37,9 @@ import cashbuddy.shared.generated.resources.settings_debug_viewer_title
 import cashbuddy.shared.generated.resources.settings_open_log_viewer_btn
 import cashbuddy.shared.generated.resources.settings_section_dev
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
+import com.cashbuddy.presentation.theme.cashBuddySwitchColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,7 +56,7 @@ fun DeveloperSection(
     ) {
         Text(
             text = stringResource(Res.string.settings_section_dev),
-            style = CashBuddyTypography.titleLarge,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
 
@@ -106,7 +106,7 @@ fun DeveloperSection(
                         Column {
                             Text(
                                 text = stringResource(Res.string.settings_debug_viewer_title),
-                                style = CashBuddyTypography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
@@ -128,7 +128,8 @@ fun DeveloperSection(
 
                     Switch(
                         checked = isDebugLogEnabled,
-                        onCheckedChange = onDebugLogEnabledChange
+                        onCheckedChange = onDebugLogEnabledChange,
+                        colors = cashBuddySwitchColors()
                     )
                 }
 

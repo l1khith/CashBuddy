@@ -26,18 +26,18 @@ import org.jetbrains.compose.resources.DrawableResource
  */
 object CategoryVisuals {
     val PRESET_COLORS = listOf(
-        "#10B981", // Emerald
-        "#14B8A6", // Teal
-        "#06B6D4", // Cyan
-        "#0EA5E9", // Sky
-        "#6366F1", // Indigo
-        "#8B5CF6", // Violet
-        "#F43F5E", // Rose
-        "#EF4444", // Crimson
-        "#F97316", // Coral
-        "#F59E0B", // Amber
-        "#84CC16", // Lime
-        "#64748B" // Slate
+        "#3FB950", // Income Emerald
+        "#3FB98C", // Bills Teal
+        "#4C9AFF", // Shopping Blue
+        "#5E6AD2", // Linear Indigo
+        "#8C96EA", // Soft Indigo
+        "#9B87F5", // Entertainment Violet
+        "#D96B62", // Muted Coral
+        "#F85149", // Expense Red
+        "#D29922", // Alert Amber
+        "#B8861B", // Due Amber
+        "#8A8F98", // Secondary Slate
+        "#555A64" // Muted Graphite
     )
 
     val PRESET_ICONS = listOf(

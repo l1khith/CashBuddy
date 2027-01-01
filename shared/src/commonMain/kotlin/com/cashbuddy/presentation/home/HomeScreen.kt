@@ -77,8 +77,9 @@ import com.cashbuddy.presentation.components.PaisaPalSectionHeader
 import com.cashbuddy.presentation.components.TransactionItemCard
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
+import com.cashbuddy.presentation.theme.ActivePillBg
+import com.cashbuddy.presentation.theme.ActivePillText
 import com.cashbuddy.presentation.theme.AlertAmber
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.DueAmber
 import com.cashbuddy.presentation.theme.MaterialSpacing
@@ -225,8 +226,9 @@ fun HomeContent(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = TrustBluePrimary.copy(alpha = 0.10f)
-                            )
+                                containerColor = ActivePillBg
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -244,8 +246,8 @@ fun HomeContent(
                                 Text(
                                     text = stringResource(Res.string.home_nav_reorder_action),
                                     style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TrustBluePrimary,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = ActivePillText,
                                     modifier = Modifier
                                         .clickable {
                                             showNavReorderTip = false
@@ -570,7 +572,7 @@ private fun HomeBankStrip(
                             }
                             Text(
                                 text = AccountUiUtils.shortTag(acc),
-                                style = CashBuddyTypography.labelSmall,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -588,7 +590,7 @@ private fun HomeBankStrip(
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = acc.name,
-                                style = CashBuddyTypography.titleSmall,
+                                style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
@@ -603,7 +605,7 @@ private fun HomeBankStrip(
                             }
                             Text(
                                 text = balText,
-                                style = CashBuddyTypography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = when {
                                     !isBalanceVisible -> MaterialTheme.colorScheme.onSurface

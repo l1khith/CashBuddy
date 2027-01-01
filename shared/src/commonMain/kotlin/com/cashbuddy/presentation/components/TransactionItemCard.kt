@@ -51,10 +51,10 @@ import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionStatus
 import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.WarningAmber
 import com.cashbuddy.presentation.theme.getCategoryColor
+import com.cashbuddy.presentation.theme.tabularNums
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -136,7 +136,7 @@ fun TransactionCard(
             ) {
                 Text(
                     text = transaction.merchant.ifBlank { stringResource(Res.string.tx_unknown_merchant) },
-                    style = CashBuddyTypography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -159,7 +159,7 @@ fun TransactionCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "$categoryName • $timeAgo$extraTag",
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -180,9 +180,12 @@ fun TransactionCard(
             ) {
                 Text(
                     text = "$sign$formattedAmount",
-                    style = CashBuddyTypography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge.tabularNums(),
                     color = amountColor,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (isPending) {
                     Spacer(modifier = Modifier.height(4.dp))

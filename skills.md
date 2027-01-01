@@ -16,6 +16,7 @@ This directory documents all specialized skills established for the **PaisaPal K
 | **`offline-privacy-policy`** | [SKILL.md](file:///c:/Users/ailik/AndroidStudioProjects/CashBuddy/.skills/offline-privacy-policy/SKILL.md) | Offline boundary enforcement (0 network, 0 SMS), Scoped Storage data export (CSV/Excel via MediaStore), encrypted local backups, and Google Play compliance. |
 | **`macrobenchmark-baseline-profiles`** | [SKILL.md](file:///c:/Users/ailik/AndroidStudioProjects/CashBuddy/.skills/macrobenchmark-baseline-profiles/SKILL.md) | Jetpack Macrobenchmark (Cold/Warm/Hot starts, TTID, TTFD, jank metrics), Baseline Profile generation (`baseline-prof.txt`), memory tracking (`RSS + Swap`), and Perfetto startup tracing. |
 | **`play-policy-insights`** | [SKILL.md](file:///c:/Users/ailik/AndroidStudioProjects/CashBuddy/.skills/play-policy-insights/SKILL.md) | Automated pre-submission audit for Google Play Policy: Data Safety declarations, permission hygiene (0 SMS, 0 Network), account deletion, Scoped Storage, and prominent disclosures. |
+| **`prosby-design`** | [SKILL.md](file:///c:/Users/ailik/AndroidStudioProjects/CashBuddy/.skills/prosby-design/SKILL.md) | Prosby-inspired editorial design language adapted to CashBuddy's dark palette: display typography, pill CTAs, 28px sheets/cards, dot grids, split narratives, marquee bands, and the ASCII money motif for the public website (`docs/`). Canonical tokens live in root `DESIGN.md`. |
 
 ---
 
@@ -31,3 +32,5 @@ This directory documents all specialized skills established for the **PaisaPal K
   - Must consult: `android-security-keystore`, `offline-privacy-policy`, `play-policy-insights`.
 - **Phase 5 (Performance, Startup & Profiling)**:
   - Must consult: `macrobenchmark-baseline-profiles`, `android-profiler`, `r8-analyzer`, `testing-setup`.
+- **Public Website & Landing Pages (`docs/`)**:
+  - Must consult: `prosby-design` (plus root `DESIGN.md`); keep `offline-privacy-policy` claims accurate and `play-policy-insights` disclosures intact.

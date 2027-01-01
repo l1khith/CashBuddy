@@ -26,7 +26,7 @@ class BatchCategorizeUseCase(
         val pendingTxs = transactionRepository.getPending().firstOrNull() ?: emptyList()
         val allTxs = transactionRepository.getAll().firstOrNull() ?: emptyList()
         val allCategories = categoryRepository.getAll().firstOrNull() ?: emptyList()
-        val autoConfirmThreshold = settingsRepository.getAutoConfirmThreshold().firstOrNull() ?: 10000.0
+        val autoConfirmThreshold = settingsRepository.getAutoConfirmThreshold().firstOrNull() ?: 0.0
         val minConfidence = settingsRepository.getMinConfidenceThreshold().firstOrNull() ?: 0.85f
 
         // 1. Sanitize rules: purge generic/invalid merchant rules

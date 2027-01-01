@@ -9,12 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,8 +41,8 @@ import cashbuddy.shared.generated.resources.settings_ocr_title
 import cashbuddy.shared.generated.resources.settings_smart_notifications_desc
 import cashbuddy.shared.generated.resources.settings_smart_notifications_title
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
+import com.cashbuddy.presentation.theme.cashBuddySwitchColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -65,7 +66,7 @@ fun AutomationSection(
     ) {
         Text(
             text = "Automation & Review Policy",
-            style = CashBuddyTypography.titleLarge,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
 
@@ -98,7 +99,8 @@ fun AutomationSection(
                     }
                     Switch(
                         checked = notificationEnabled,
-                        onCheckedChange = onNotificationEnabledChange
+                        onCheckedChange = onNotificationEnabledChange,
+                        colors = cashBuddySwitchColors()
                     )
                 }
 
@@ -122,7 +124,8 @@ fun AutomationSection(
                     }
                     Switch(
                         checked = smartNotificationsEnabled,
-                        onCheckedChange = onSmartNotificationsEnabledChange
+                        onCheckedChange = onSmartNotificationsEnabledChange,
+                        colors = cashBuddySwitchColors()
                     )
                 }
 
@@ -153,7 +156,8 @@ fun AutomationSection(
                         checked = isAutoLogEnabled,
                         onCheckedChange = { checked ->
                             onAutoConfirmThresholdChange(if (checked) 10000.0 else 0.0)
-                        }
+                        },
+                        colors = cashBuddySwitchColors()
                     )
                 }
 
@@ -189,30 +193,38 @@ fun AutomationSection(
                     }
                 }
 
-                OutlinedButton(
+                Button(
                     onClick = onOpenNotificationSettings,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_tune),
                         contentDescription = stringResource(Res.string.settings_android_notification_settings_btn),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(Res.string.settings_android_notification_settings_btn))
                 }
 
-                OutlinedButton(
+                Button(
                     onClick = onOpenIgnoreList,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_warning),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))

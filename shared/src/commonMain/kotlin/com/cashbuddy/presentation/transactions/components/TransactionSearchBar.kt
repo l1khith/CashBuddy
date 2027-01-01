@@ -23,7 +23,6 @@ import cashbuddy.shared.generated.resources.ic_filter_list
 import cashbuddy.shared.generated.resources.ic_search
 import cashbuddy.shared.generated.resources.tx_filter_title
 import cashbuddy.shared.generated.resources.tx_list_search_placeholder
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusMedium
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -48,7 +47,7 @@ fun TransactionSearchBar(
             placeholder = {
                 Text(
                     text = stringResource(Res.string.tx_list_search_placeholder),
-                    style = CashBuddyTypography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium
                 )
             },
             leadingIcon = {

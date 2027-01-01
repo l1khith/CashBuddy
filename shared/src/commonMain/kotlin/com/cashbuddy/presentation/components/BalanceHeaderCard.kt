@@ -3,7 +3,6 @@ package com.cashbuddy.presentation.components
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -31,9 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cashbuddy.shared.generated.resources.Res
@@ -49,10 +49,12 @@ import cashbuddy.shared.generated.resources.ic_visibility_off
 import com.cashbuddy.domain.model.TimePeriod
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.CashBuddyEasing
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
+import com.cashbuddy.presentation.theme.ExpenseContainerDark
+import com.cashbuddy.presentation.theme.IncomeContainerDark
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusXLarge
+import com.cashbuddy.presentation.theme.tabularNums
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -74,27 +76,15 @@ fun BalanceHeader(
     val effectiveVisible = if (onToggleBalanceVisibility != null) isBalanceVisible else internalVisible
 
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                shape = RadiusXLarge
-            ),
+        modifier = modifier.fillMaxWidth(),
         shape = RadiusXLarge,
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.surface,
-                            MaterialTheme.colorScheme.surfaceVariant
-                        )
-                    )
-                ).padding(horizontal = 22.dp, vertical = 24.dp)
+                .padding(horizontal = 22.dp, vertical = 24.dp)
         ) {
             Column {
                 Row(
@@ -105,14 +95,14 @@ fun BalanceHeader(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(Res.string.balance_total_active),
-                            style = CashBuddyTypography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (!accountsSummaryLabel.isNullOrBlank() && onManageAccountsClick != null) {
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = accountsSummaryLabel,
-                                style = CashBuddyTypography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(6.dp))
@@ -144,7 +134,7 @@ fun BalanceHeader(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = visibilityDesc,
-                            style = CashBuddyTypography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -170,6 +160,7 @@ fun BalanceHeader(
                         amount = monthlyIncome,
                         icon = Res.drawable.ic_trending_up,
                         accentColor = AccentEmerald,
+                        badgeBgColor = IncomeContainerDark,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -179,6 +170,7 @@ fun BalanceHeader(
                         amount = monthlyExpense,
                         icon = Res.drawable.ic_trending_down,
                         accentColor = DangerRed,
+                        badgeBgColor = ExpenseContainerDark,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -193,16 +185,13 @@ private fun BalanceMetricCard(
     amount: Double,
     icon: DrawableResource,
     accentColor: Color,
+    badgeBgColor: Color,
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
             .background(
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-                shape = RadiusLarge
-            ).border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RadiusLarge
             ).padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
@@ -212,7 +201,7 @@ private fun BalanceMetricCard(
             Box(
                 modifier = Modifier
                     .size(34.dp)
-                    .background(accentColor.copy(alpha = 0.15f), CircleShape),
+                    .background(badgeBgColor, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -225,18 +214,28 @@ private fun BalanceMetricCard(
 
             Spacer(modifier = Modifier.width(10.dp))
 
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = label,
-                    style = CashBuddyTypography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "₹${formatCurrency(amount)}",
-                    style = CashBuddyTypography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = MaterialTheme.typography.titleMedium.tabularNums(),
+                    fontWeight = FontWeight.SemiBold,
+                    color = accentColor,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 11.sp,
+                        maxFontSize = 15.sp,
+                        stepSize = 0.5.sp
+                    )
                 )
             }
         }
@@ -295,9 +294,19 @@ private fun AnimatedBalanceText(
 
     Text(
         text = formattedBalance,
-        style = CashBuddyTypography.displayLarge.copy(fontSize = 38.sp),
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.displayLarge
+            .copy(fontSize = 38.sp)
+            .tabularNums(),
+        fontWeight = FontWeight.SemiBold,
         color = if (isNegative) DangerRed else MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 18.sp,
+            maxFontSize = 38.sp,
+            stepSize = 1.sp
+        ),
         modifier = modifier
     )
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -22,6 +23,7 @@ import cashbuddy.shared.generated.resources.settings_biometric_lock_title
 import cashbuddy.shared.generated.resources.settings_privacy_pipeline_body
 import cashbuddy.shared.generated.resources.settings_privacy_pipeline_title
 import cashbuddy.shared.generated.resources.settings_section_security
+import com.cashbuddy.presentation.theme.cashBuddySwitchColors
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -42,7 +44,9 @@ fun SecuritySection(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -66,13 +70,14 @@ fun SecuritySection(
                     }
                     Switch(
                         checked = biometricLockEnabled,
-                        onCheckedChange = onBiometricLockChange
+                        onCheckedChange = onBiometricLockChange,
+                        colors = cashBuddySwitchColors()
                     )
                 }
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outline
                 )
                 Column(
                     modifier = Modifier

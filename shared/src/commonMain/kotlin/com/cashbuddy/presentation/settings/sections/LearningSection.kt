@@ -14,11 +14,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cashbuddy.shared.generated.resources.Res
@@ -33,11 +31,15 @@ import cashbuddy.shared.generated.resources.settings_reset_dataset_btn
 import cashbuddy.shared.generated.resources.settings_section_learning
 import cashbuddy.shared.generated.resources.settings_user_corrections
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
+import com.cashbuddy.presentation.theme.ActivePillBg
+import com.cashbuddy.presentation.theme.ActivePillText
 import com.cashbuddy.presentation.theme.DangerRed
+import com.cashbuddy.presentation.theme.ExpenseContainerDark
+import com.cashbuddy.presentation.theme.IncomeContainerDark
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
+import com.cashbuddy.presentation.theme.tabularNums
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,14 +58,15 @@ fun LearningSection(
     ) {
         Text(
             text = stringResource(Res.string.settings_section_learning),
-            style = CashBuddyTypography.titleLarge,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
 
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RadiusLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
@@ -84,15 +87,16 @@ fun LearningSection(
                         modifier = Modifier.weight(1f),
                         shape = RadiusMedium,
                         colors = CardDefaults.cardColors(
-                            containerColor = PrimaryIndigo.copy(alpha = 0.08f)
-                        )
+                            containerColor = ActivePillBg
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
                                 text = "$rawTrainingSamplesCount",
-                                style = CashBuddyTypography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryIndigo
+                                style = MaterialTheme.typography.titleLarge.tabularNums(),
+                                fontWeight = FontWeight.SemiBold,
+                                color = ActivePillText
                             )
                             Text(
                                 text = stringResource(Res.string.settings_raw_samples),
@@ -106,14 +110,15 @@ fun LearningSection(
                         modifier = Modifier.weight(1f),
                         shape = RadiusMedium,
                         colors = CardDefaults.cardColors(
-                            containerColor = AccentEmerald.copy(alpha = 0.08f)
-                        )
+                            containerColor = IncomeContainerDark
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
                                 text = "$userCorrectionsCount",
-                                style = CashBuddyTypography.titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleLarge.tabularNums(),
+                                fontWeight = FontWeight.SemiBold,
                                 color = AccentEmerald
                             )
                             Text(
@@ -135,22 +140,26 @@ fun LearningSection(
                     Icon(
                         painter = painterResource(Res.drawable.ic_tune),
                         contentDescription = stringResource(Res.string.settings_personalization_dashboard_btn),
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(Res.string.settings_personalization_dashboard_btn))
                 }
 
-                OutlinedButton(
+                Button(
                     onClick = onExportTrainingDataset,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RadiusMedium
+                    shape = RadiusMedium,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_file_download),
                         contentDescription = stringResource(Res.string.settings_export_dataset_btn),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -158,11 +167,14 @@ fun LearningSection(
                 }
 
                 if (onResetTrainingData != null) {
-                    OutlinedButton(
+                    Button(
                         onClick = onResetTrainingData,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RadiusMedium,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ExpenseContainerDark,
+                            contentColor = DangerRed
+                        )
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_delete_forever),

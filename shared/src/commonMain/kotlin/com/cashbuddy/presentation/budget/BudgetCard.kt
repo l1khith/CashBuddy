@@ -50,7 +50,6 @@ import com.cashbuddy.domain.model.BudgetPeriod
 import com.cashbuddy.domain.model.BudgetStatus
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusSmall
@@ -210,7 +209,7 @@ fun BudgetCard(
                     }
                     Text(
                         text = title,
-                        style = if (isGlobal) CashBuddyTypography.titleLarge else CashBuddyTypography.titleMedium,
+                        style = if (isGlobal) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -219,7 +218,7 @@ fun BudgetCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "${formatCurrency(status.spent, includeSymbol = true)} / ${formatCurrency(budget.amount, includeSymbol = true)}",
-                        style = if (isGlobal) CashBuddyTypography.titleLarge else CashBuddyTypography.titleMedium,
+                        style = if (isGlobal) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                         fontWeight = if (isGlobal) FontWeight.Bold else FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -266,7 +265,7 @@ fun BudgetCard(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = statusText,
-                        style = CashBuddyTypography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = barColor,
                         fontWeight = FontWeight.Medium
                     )
@@ -274,7 +273,7 @@ fun BudgetCard(
 
                 Text(
                     text = paceText,
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = paceColor,
                     fontWeight = FontWeight.Medium
                 )
@@ -283,7 +282,7 @@ fun BudgetCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "$gradientCaption · $daysRemaining days left",
-                style = CashBuddyTypography.labelSmall,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

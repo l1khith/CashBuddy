@@ -57,7 +57,6 @@ import com.cashbuddy.presentation.components.TransactionCard
 import com.cashbuddy.presentation.components.TransactionListSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.transactions.components.CustomDateRangeDialog
 import com.cashbuddy.presentation.transactions.components.TransactionAdvancedFilterSheet
@@ -125,7 +124,7 @@ fun TransactionListScreen(
                 ) {
                     Text(
                         text = stringResource(Res.string.tx_list_title),
-                        style = CashBuddyTypography.headlineMedium,
+                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -193,14 +192,14 @@ fun TransactionListScreen(
                     ) {
                         Text(
                             text = stringResource(Res.string.tx_list_total_count, state.totalCount),
-                            style = CashBuddyTypography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (state.totalDebit > 0) {
                                 Text(
                                     text = "-${formatCurrency(state.totalDebit, includeSymbol = true)}",
-                                    style = CashBuddyTypography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = DangerRed
                                 )
@@ -208,7 +207,7 @@ fun TransactionListScreen(
                             if (state.totalCredit > 0) {
                                 Text(
                                     text = "+${formatCurrency(state.totalCredit, includeSymbol = true)}",
-                                    style = CashBuddyTypography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = AccentEmerald
                                 )

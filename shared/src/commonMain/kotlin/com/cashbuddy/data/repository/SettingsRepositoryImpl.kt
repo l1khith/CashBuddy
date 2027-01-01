@@ -22,7 +22,7 @@ class SettingsRepositoryImpl(
         queries.getAll().asFlow().mapToList(dispatcher).map { list ->
             val map = list.associate { it.key to it.value_ }
             UserSettings(
-                autoConfirmThreshold = map["autoConfirmThreshold"]?.toDoubleOrNull() ?: 10000.0,
+                autoConfirmThreshold = map["autoConfirmThreshold"]?.toDoubleOrNull() ?: 0.0,
                 minConfidenceThreshold = map["minConfidenceThreshold"]?.toFloatOrNull() ?: 0.85f,
                 notificationsEnabled = map["notificationsEnabled"]?.toBooleanStrictOrNull() ?: true,
                 biometricEnabled = map["biometricEnabled"]?.toBooleanStrictOrNull() ?: false,
@@ -74,7 +74,7 @@ class SettingsRepositoryImpl(
 
     override fun getAutoConfirmThreshold(): Flow<Double> =
         queries.get("autoConfirmThreshold").asFlow().mapToOneOrNull(dispatcher).map { record ->
-            record?.value_?.toDoubleOrNull() ?: 10000.0
+            record?.value_?.toDoubleOrNull() ?: 0.0
         }
 
     override suspend fun setAutoConfirmThreshold(threshold: Double): Unit =

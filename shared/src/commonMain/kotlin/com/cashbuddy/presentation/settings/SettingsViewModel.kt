@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 @Immutable
 data class SettingsUiState(
     val notificationEnabled: Boolean = true,
-    val autoConfirmThreshold: Double = 10000.0,
+    val autoConfirmThreshold: Double = 0.0,
     val biometricLockEnabled: Boolean = false,
     val totalTransactionsCount: Int = 0,
     val totalAccountsCount: Int = 0,

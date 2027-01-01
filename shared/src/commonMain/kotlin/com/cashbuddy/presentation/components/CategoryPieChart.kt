@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,11 +24,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.cashbuddy.domain.repository.CategoryBreakdown
 import com.cashbuddy.presentation.theme.CashBuddyEasing
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.getCategoryColor
+import com.cashbuddy.presentation.theme.tabularNums
 import kotlin.math.PI
 import kotlin.math.atan2
 
@@ -53,7 +56,7 @@ fun CategoryPieChart(
         animationPlayed = true
     }
 
-    val backgroundColor = MaterialTheme.colorScheme.background
+    val backgroundColor = MaterialTheme.colorScheme.surface
 
     Box(
         modifier = modifier.size(220.dp),
@@ -152,33 +155,49 @@ fun CategoryPieChart(
                 val selectedItem = breakdowns[selectedSliceIndex]
                 Text(
                     text = selectedItem.categoryName,
-                    style = CashBuddyTypography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium,
                     color = getCategoryColor(selectedItem.categoryName),
                     textAlign = TextAlign.Center,
                     maxLines = 1
                 )
                 Text(
                     text = "₹${formatCurrency(selectedItem.totalAmount)}",
-                    style = CashBuddyTypography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    style = MaterialTheme.typography.titleMedium.tabularNums(),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 11.sp,
+                        maxFontSize = 15.sp,
+                        stepSize = 0.5.sp
+                    )
                 )
                 Text(
                     text = "${((selectedItem.totalAmount / total) * 100).toInt()}%",
-                    style = CashBuddyTypography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 Text(
                     text = centerTitle,
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = "₹${formatCurrency(total)}",
-                    style = CashBuddyTypography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    style = MaterialTheme.typography.titleLarge.tabularNums(),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 11.sp,
+                        maxFontSize = 16.sp,
+                        stepSize = 0.5.sp
+                    )
                 )
             }
         }

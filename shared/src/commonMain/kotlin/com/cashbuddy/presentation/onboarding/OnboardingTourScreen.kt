@@ -67,7 +67,6 @@ import cashbuddy.shared.generated.resources.onboarding_welcome_title
 import cashbuddy.shared.generated.resources.onboarding_workspace_label
 import com.cashbuddy.platform.LocalFeedbackController
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.RadiusMedium
@@ -106,7 +105,7 @@ fun OnboardingTourScreen(
                 ) {
                     Text(
                         text = stringResource(Res.string.onboarding_step_progress, step, totalSteps),
-                        style = CashBuddyTypography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     TextButton(onClick = onFinishToHome) {
@@ -137,7 +136,7 @@ fun OnboardingTourScreen(
                         // O1 Welcome + O2 Privacy Proof
                         Text(
                             text = stringResource(Res.string.onboarding_welcome_title),
-                            style = CashBuddyTypography.headlineMedium,
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground
                         )
@@ -147,7 +146,7 @@ fun OnboardingTourScreen(
                         ) {
                             Text(
                                 text = stringResource(Res.string.onboarding_welcome_subtitle),
-                                style = CashBuddyTypography.bodyMedium,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(18.dp)
                             )
@@ -158,7 +157,7 @@ fun OnboardingTourScreen(
                         // O3 Feature Map Hub
                         Text(
                             text = stringResource(Res.string.onboarding_features_title),
-                            style = CashBuddyTypography.headlineSmall,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold
                         )
                         val features = listOf(
@@ -179,12 +178,12 @@ fun OnboardingTourScreen(
                                 Column(modifier = Modifier.padding(14.dp)) {
                                     Text(
                                         text = title,
-                                        style = CashBuddyTypography.titleSmall,
+                                        style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
                                         text = desc,
-                                        style = CashBuddyTypography.bodySmall,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -196,7 +195,7 @@ fun OnboardingTourScreen(
                         // O4 Auto-capture demo
                         Text(
                             text = stringResource(Res.string.onboarding_demo_title),
-                            style = CashBuddyTypography.headlineSmall,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold
                         )
                         Card(
@@ -210,7 +209,7 @@ fun OnboardingTourScreen(
                             ) {
                                 Text(
                                     text = stringResource(Res.string.onboarding_demo_sample),
-                                    style = CashBuddyTypography.titleMedium,
+                                    style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = if (demoCaptured) AccentEmerald else MaterialTheme.colorScheme.onSurface
                                 )
@@ -243,7 +242,7 @@ fun OnboardingTourScreen(
                         // O5 Review Inbox + O6 Manual Add + O7 Budgets & Stats preview
                         Text(
                             text = stringResource(Res.string.onboarding_previews_title),
-                            style = CashBuddyTypography.headlineSmall,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold
                         )
                         listOf(
@@ -257,9 +256,9 @@ fun OnboardingTourScreen(
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(title, style = CashBuddyTypography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     Spacer(modifier = Modifier.height(4.dp))
-                                    Text(desc, style = CashBuddyTypography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -269,7 +268,7 @@ fun OnboardingTourScreen(
                         // O8 Personalise (co-creation + endowed progress)
                         Text(
                             text = stringResource(Res.string.onboarding_personalise_title),
-                            style = CashBuddyTypography.headlineSmall,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold
                         )
                         OutlinedTextField(
@@ -287,7 +286,7 @@ fun OnboardingTourScreen(
                         ) {
                             Text(
                                 text = stringResource(Res.string.onboarding_endowed_ready),
-                                style = CashBuddyTypography.bodyMedium,
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                                 color = AccentEmerald,
                                 modifier = Modifier.padding(16.dp)
@@ -299,12 +298,12 @@ fun OnboardingTourScreen(
                         // O9 Notification permission (contextual loss framing)
                         Text(
                             text = stringResource(Res.string.onboarding_perm_title),
-                            style = CashBuddyTypography.headlineSmall,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = stringResource(Res.string.onboarding_perm_body),
-                            style = CashBuddyTypography.bodyMedium,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Button(
@@ -342,12 +341,12 @@ fun OnboardingTourScreen(
                         }
                         Text(
                             text = stringResource(Res.string.onboarding_done_title),
-                            style = CashBuddyTypography.headlineMedium,
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = stringResource(Res.string.onboarding_done_subtitle),
-                            style = CashBuddyTypography.bodyMedium,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

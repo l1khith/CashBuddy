@@ -48,7 +48,6 @@ import com.cashbuddy.domain.model.BudgetStatus
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.TrustBluePrimary
 import org.jetbrains.compose.resources.painterResource
@@ -120,7 +119,7 @@ fun SectionHeader(
 ) {
     Text(
         text = title,
-        style = CashBuddyTypography.labelLarge,
+        style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
@@ -157,19 +156,19 @@ fun UnbudgetedCard(
             Column {
                 Text(
                     text = stringResource(Res.string.budget_unbudgeted_title),
-                    style = CashBuddyTypography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = stringResource(Res.string.budget_unbudgeted_desc),
-                    style = CashBuddyTypography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
                 text = formatCurrency(unbudgetedSpent, includeSymbol = true),
-                style = CashBuddyTypography.titleLarge,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )

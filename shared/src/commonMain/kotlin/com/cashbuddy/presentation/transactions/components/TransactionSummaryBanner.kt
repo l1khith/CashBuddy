@@ -22,7 +22,6 @@ import cashbuddy.shared.generated.resources.tx_list_total_received
 import cashbuddy.shared.generated.resources.tx_list_total_spent
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import org.jetbrains.compose.resources.stringResource
 
@@ -51,7 +50,7 @@ fun TransactionSummaryBanner(
         ) {
             Text(
                 text = stringResource(Res.string.tx_list_total_count, totalCount),
-                style = CashBuddyTypography.labelMedium,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
@@ -59,7 +58,7 @@ fun TransactionSummaryBanner(
                 if (totalDebit > 0) {
                     Text(
                         text = stringResource(Res.string.tx_list_total_spent, formatCurrency(totalDebit)),
-                        style = CashBuddyTypography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = DangerRed
                     )
@@ -67,7 +66,7 @@ fun TransactionSummaryBanner(
                 if (totalCredit > 0) {
                     Text(
                         text = stringResource(Res.string.tx_list_total_received, formatCurrency(totalCredit)),
-                        style = CashBuddyTypography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = AccentEmerald
                     )

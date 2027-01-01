@@ -39,8 +39,8 @@ import com.cashbuddy.presentation.settings.components.DailyWrapUpTimePickerRow
 import com.cashbuddy.presentation.settings.components.DiagnosticStatusRow
 import com.cashbuddy.presentation.settings.components.DiagnosticSyncRow
 import com.cashbuddy.presentation.testing.TestTags
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.RadiusLarge
+import com.cashbuddy.presentation.theme.cashBuddySwitchColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -64,7 +64,7 @@ fun DiagnosticsSection(
     ) {
         Text(
             text = stringResource(Res.string.diagnostics_section_title),
-            style = CashBuddyTypography.titleLarge,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
 
@@ -98,7 +98,8 @@ fun DiagnosticsSection(
                     Switch(
                         checked = showHealthInTopBar,
                         onCheckedChange = onShowHealthInTopBarChange,
-                        modifier = Modifier.testTag(TestTags.SETTINGS_HEALTH_ICON_TOGGLE)
+                        modifier = Modifier.testTag(TestTags.SETTINGS_HEALTH_ICON_TOGGLE),
+                        colors = cashBuddySwitchColors()
                     )
                 }
 

@@ -25,7 +25,6 @@ import cashbuddy.shared.generated.resources.status_rejected
 import cashbuddy.shared.generated.resources.status_review
 import com.cashbuddy.domain.model.TransactionStatus
 import com.cashbuddy.presentation.theme.AccentEmerald
-import com.cashbuddy.presentation.theme.CashBuddyTypography
 import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.WarningAmber
@@ -50,7 +49,7 @@ fun StatusBadge(
     ) {
         Text(
             text = stringResource(textRes),
-            style = CashBuddyTypography.labelMedium,
+            style = MaterialTheme.typography.labelMedium,
             color = textColor
         )
     }
@@ -95,7 +94,7 @@ fun ConfidenceIndicator(
 
         Text(
             text = stringResource(Res.string.confidence_label_format, stringResource(labelRes), (confidence * 100).toInt()),
-            style = CashBuddyTypography.labelSmall,
+            style = MaterialTheme.typography.labelSmall,
             color = color
         )
     }

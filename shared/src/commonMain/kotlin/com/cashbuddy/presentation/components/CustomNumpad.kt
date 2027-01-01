@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cashbuddy.platform.LocalFeedbackController
 import com.cashbuddy.presentation.testing.TestTags
-import com.cashbuddy.presentation.theme.CashBuddyTypography
+import com.cashbuddy.presentation.theme.tabularNums
 
 @Composable
 fun CustomNumpad(
@@ -57,7 +57,7 @@ fun CustomNumpad(
                             .size(72.dp)
                             .testTag(TestTags.addTxNumpadKey(key))
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable {
                                 feedback.confirm()
                                 when (key) {
@@ -78,7 +78,9 @@ fun CustomNumpad(
                         } else {
                             Text(
                                 text = key,
-                                style = CashBuddyTypography.titleLarge.copy(fontSize = 24.sp),
+                                style = MaterialTheme.typography.titleLarge
+                                    .copy(fontSize = 24.sp)
+                                    .tabularNums(),
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
