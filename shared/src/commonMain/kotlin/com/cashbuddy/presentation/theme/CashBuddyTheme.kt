@@ -70,11 +70,11 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun cashBuddySwitchColors(): SwitchColors =
     SwitchDefaults.colors(
-        checkedThumbColor = Color.White,
-        checkedTrackColor = PrimaryIndigo,
+        checkedThumbColor = BackgroundDark,
+        checkedTrackColor = TextPrimaryDark,
         checkedBorderColor = Color.Transparent,
         uncheckedThumbColor = TextSecondaryDark,
-        uncheckedTrackColor = BorderControlDark,
+        uncheckedTrackColor = DividerDark,
         uncheckedBorderColor = Color.Transparent
     )
 
