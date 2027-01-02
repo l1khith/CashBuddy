@@ -55,8 +55,13 @@ class AndroidBudgetNotifier(
 
             val notification = NotificationCompat
                 .Builder(context, NotificationHelper.CHANNEL_BUDGET_ALERTS)
-                .setSmallIcon(android.R.drawable.stat_notify_more)
-                .setContentTitle(title)
+                .setSmallIcon(
+                    com.cashbuddy.platform.GullaNotificationIcon
+                        .smallIcon(com.cashbuddy.presentation.components.OrbMood.DOUBTFUL)
+                ).setLargeIcon(
+                    com.cashbuddy.platform.GullaNotificationIcon
+                        .largeIcon(com.cashbuddy.presentation.components.OrbMood.DOUBTFUL)
+                ).setContentTitle(title)
                 .setContentText(event.message)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(event.message))
                 .setContentIntent(pendingIntent)

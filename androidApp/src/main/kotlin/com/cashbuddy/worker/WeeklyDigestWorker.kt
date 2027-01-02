@@ -95,8 +95,13 @@ class WeeklyDigestWorker(
 
         val notification = NotificationCompat
             .Builder(applicationContext, NotificationHelper.CHANNEL_WEEKLY_DIGEST)
-            .setSmallIcon(android.R.drawable.stat_notify_more)
-            .setContentTitle("Weekly Spending Recap")
+            .setSmallIcon(
+                com.cashbuddy.platform.GullaNotificationIcon
+                    .smallIcon(com.cashbuddy.presentation.components.OrbMood.HAPPY)
+            ).setLargeIcon(
+                com.cashbuddy.platform.GullaNotificationIcon
+                    .largeIcon(com.cashbuddy.presentation.components.OrbMood.HAPPY)
+            ).setContentTitle("Weekly Spending Recap")
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_LOW)

@@ -103,8 +103,13 @@ object QuickGlanceNotification : KoinComponent {
 
             val notification = NotificationCompat
                 .Builder(context, NotificationHelper.CHANNEL_QUICK_GLANCE)
-                .setSmallIcon(android.R.drawable.stat_notify_more)
-                .setContentTitle(title)
+                .setSmallIcon(
+                    com.cashbuddy.platform.GullaNotificationIcon
+                        .smallIcon(com.cashbuddy.presentation.components.OrbMood.NEUTRAL)
+                ).setLargeIcon(
+                    com.cashbuddy.platform.GullaNotificationIcon
+                        .largeIcon(com.cashbuddy.presentation.components.OrbMood.NEUTRAL)
+                ).setContentTitle(title)
                 .setContentText(line2)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setOngoing(true)

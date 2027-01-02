@@ -179,6 +179,8 @@ open class TransactionNotificationListener :
         val postTime = if (activeSbn.postTime > 0) activeSbn.postTime else System.currentTimeMillis()
 
         serviceScope.launch {
+            com.cashbuddy.presentation.components.OrbStatusStore
+                .setParsingActive(true)
             try {
                 // Check if package is in user ignore list
                 if (settingsRepository.isPackageIgnored(packageName)) return@launch
@@ -250,6 +252,9 @@ open class TransactionNotificationListener :
                 }
             } catch (e: Throwable) {
                 Log.e(TAG, "Failed to process notification from ${activeSbn.packageName}", e)
+            } finally {
+                com.cashbuddy.presentation.components.OrbStatusStore
+                    .setParsingActive(false)
             }
         }
     }
@@ -297,8 +302,13 @@ open class TransactionNotificationListener :
 
         val notification = NotificationCompat
             .Builder(this, REVIEW_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_notify_more)
-            .setContentTitle("Transaction Review Required")
+            .setSmallIcon(
+                com.cashbuddy.platform.GullaNotificationIcon
+                    .smallIcon(com.cashbuddy.presentation.components.OrbMood.DOUBTFUL)
+            ).setLargeIcon(
+                com.cashbuddy.platform.GullaNotificationIcon
+                    .largeIcon(com.cashbuddy.presentation.components.OrbMood.DOUBTFUL)
+            ).setContentTitle("Transaction Review Required")
             .setContentText("$formattedAmount at $merchant needs your confirmation")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)

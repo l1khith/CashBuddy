@@ -81,8 +81,13 @@ class AndroidAnomalyNotifier(
 
                 val notification = NotificationCompat
                     .Builder(context, NotificationHelper.CHANNEL_ANOMALY_ALERTS)
-                    .setSmallIcon(android.R.drawable.stat_notify_more)
-                    .setContentTitle("Unusual Transaction")
+                    .setSmallIcon(
+                        com.cashbuddy.platform.GullaNotificationIcon
+                            .smallIcon(com.cashbuddy.presentation.components.OrbMood.DOUBTFUL)
+                    ).setLargeIcon(
+                        com.cashbuddy.platform.GullaNotificationIcon
+                            .largeIcon(com.cashbuddy.presentation.components.OrbMood.DOUBTFUL)
+                    ).setContentTitle("Unusual Transaction")
                     .setContentText("₹$formattedAmount at $merchant is higher than usual.")
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setVibrate(longArrayOf(0, 250, 150, 250))

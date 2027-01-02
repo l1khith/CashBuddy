@@ -96,8 +96,13 @@ class DailyWrapUpWorker(
 
         val notification = NotificationCompat
             .Builder(applicationContext, NotificationHelper.CHANNEL_DAILY_WRAP_UP)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(applicationContext.getString(R.string.notification_daily_wrap_up_title))
+            .setSmallIcon(
+                com.cashbuddy.platform.GullaNotificationIcon
+                    .smallIcon(com.cashbuddy.presentation.components.OrbMood.DOUBTFUL)
+            ).setLargeIcon(
+                com.cashbuddy.platform.GullaNotificationIcon
+                    .largeIcon(com.cashbuddy.presentation.components.OrbMood.DOUBTFUL)
+            ).setContentTitle(applicationContext.getString(R.string.notification_daily_wrap_up_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
