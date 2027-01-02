@@ -20,15 +20,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -43,6 +41,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.cashbuddy.core.prob.MessagePipeline
 import com.cashbuddy.core.prob.PipelineOutcome
@@ -50,8 +49,13 @@ import com.cashbuddy.core.prob.RawMessage
 import com.cashbuddy.core.prob.SourceType
 import com.cashbuddy.domain.repository.SettingsRepository
 import com.cashbuddy.ocr.OcrEngine
+import com.cashbuddy.platform.MotionPolicy
 import com.cashbuddy.presentation.CashBuddyApp
+import com.cashbuddy.presentation.components.CashBuddyOrb
+import com.cashbuddy.presentation.components.LocalOrbMotionAllowed
+import com.cashbuddy.presentation.components.OrbBehavior
 import com.cashbuddy.presentation.theme.CashBuddyTheme
+import com.cashbuddy.presentation.theme.PrimaryIndigo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
@@ -70,6 +74,7 @@ class MainActivity : FragmentActivity() {
     private var currentNavigationRoute by mutableStateOf<String?>(null)
     private var pendingClipboardUtr by mutableStateOf<String?>(null)
     private var isBiometricRequired = false
+    private lateinit var motionPolicy: MotionPolicy
     private var lastBackgroundTimestamp: Long = 0L
 
     private val requestNotificationPermissionLauncher =
@@ -84,6 +89,7 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        motionPolicy = MotionPolicy(this).also { it.attach(lifecycle) }
 
         if (BuildConfig.DEBUG) {
             // Disabled in debug builds to allow device mirroring/scrcpy on laptop
@@ -156,147 +162,156 @@ class MainActivity : FragmentActivity() {
         }
 
         setContent {
+            val allowMotion by motionPolicy.allowMotion.collectAsStateWithLifecycle()
             CashBuddyTheme {
-                ReportDrawnWhen { authState == AuthState.AUTHENTICATED }
-                when (authState) {
-                    AuthState.LOADING -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.background),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                CompositionLocalProvider(LocalOrbMotionAllowed provides allowMotion) {
+                    ReportDrawnWhen { authState == AuthState.AUTHENTICATED }
+                    when (authState) {
+                        AuthState.LOADING -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.background),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Lock,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(44.dp)
-                                )
-                                Text(
-                                    text = getString(R.string.app_name),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onBackground
-                                )
-                                Text(
-                                    text = getString(R.string.unlocking_locally),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(22.dp),
-                                    strokeWidth = 2.dp
-                                )
-                            }
-                        }
-                    }
-                    AuthState.AUTHENTICATED -> {
-                        @OptIn(ExperimentalComposeUiApi::class)
-                        CashBuddyApp(
-                            modifier = Modifier.semantics { testTagsAsResourceId = true },
-                            initialRoute = currentNavigationRoute,
-                            onRouteConsumed = { currentNavigationRoute = null },
-                            clipboardUtr = pendingClipboardUtr,
-                            onConsumeClipboardUtr = {
-                                pendingClipboardUtr = null
-                                com.cashbuddy.clipboard.ClipboardMonitor
-                                    .setLastProcessedUtr(null)
-                            },
-                            onOpenNotificationSettings = {
-                                try {
-                                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                                } catch (e: Throwable) {
-                                    android.util.Log.e("MainActivity", "Failed to open notification settings", e)
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    CashBuddyOrb(
+                                        size = 52.dp,
+                                        behavior = OrbBehavior.VAULT_WAIT
+                                    )
+                                    Text(
+                                        text = getString(R.string.app_name),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onBackground
+                                    )
+                                    Text(
+                                        text = getString(R.string.unlocking_locally),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(22.dp),
+                                        strokeWidth = 2.dp
+                                    )
                                 }
                             }
-                        )
-                        // Debug-only E2E harness (docs/E2E_NOTIFICATION_TEST_PLAN.md).
-                        // Variant source sets provide: debug = full harness, release = no-op stub.
-                        com.cashbuddy.debug.E2eDebugHarness()
-
-                        if (showNotificationAccessDialog) {
-                            AlertDialog(
-                                onDismissRequest = { showNotificationAccessDialog = false },
-                                title = { Text(getString(R.string.notif_prompt_title)) },
-                                text = { Text(getString(R.string.notif_prompt_message)) },
-                                confirmButton = {
-                                    Button(onClick = {
-                                        showNotificationAccessDialog = false
-                                        try {
-                                            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                                        } catch (e: Throwable) {
-                                            android.util.Log.e("MainActivity", "Could not open notification settings", e)
-                                        }
-                                    }) {
-                                        Text(getString(R.string.notif_prompt_enable))
-                                    }
+                        }
+                        AuthState.AUTHENTICATED -> {
+                            @OptIn(ExperimentalComposeUiApi::class)
+                            CashBuddyApp(
+                                modifier = Modifier.semantics { testTagsAsResourceId = true },
+                                initialRoute = currentNavigationRoute,
+                                onRouteConsumed = { currentNavigationRoute = null },
+                                clipboardUtr = pendingClipboardUtr,
+                                onConsumeClipboardUtr = {
+                                    pendingClipboardUtr = null
+                                    com.cashbuddy.clipboard.ClipboardMonitor
+                                        .setLastProcessedUtr(null)
                                 },
-                                dismissButton = {
-                                    TextButton(onClick = { showNotificationAccessDialog = false }) {
-                                        Text(getString(R.string.notif_prompt_later))
+                                onOpenNotificationSettings = {
+                                    try {
+                                        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                    } catch (e: Throwable) {
+                                        android.util.Log.e("MainActivity", "Failed to open notification settings", e)
                                     }
                                 }
                             )
+                            // Debug-only E2E harness (docs/E2E_NOTIFICATION_TEST_PLAN.md).
+                            // Variant source sets provide: debug = full harness, release = no-op stub.
+                            com.cashbuddy.debug.E2eDebugHarness()
+
+                            if (showNotificationAccessDialog) {
+                                AlertDialog(
+                                    onDismissRequest = { showNotificationAccessDialog = false },
+                                    title = { Text(getString(R.string.notif_prompt_title)) },
+                                    text = { Text(getString(R.string.notif_prompt_message)) },
+                                    confirmButton = {
+                                        Button(onClick = {
+                                            showNotificationAccessDialog = false
+                                            try {
+                                                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                            } catch (e: Throwable) {
+                                                android.util.Log.e("MainActivity", "Could not open notification settings", e)
+                                            }
+                                        }) {
+                                            Text(getString(R.string.notif_prompt_enable))
+                                        }
+                                    },
+                                    dismissButton = {
+                                        TextButton(onClick = { showNotificationAccessDialog = false }) {
+                                            Text(getString(R.string.notif_prompt_later))
+                                        }
+                                    }
+                                )
+                            }
                         }
-                    }
-                    AuthState.LOCKED -> {
-                        var showWhyBiometrics by androidx.compose.runtime.remember { mutableStateOf(false) }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.background),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                                modifier = Modifier.padding(24.dp)
+                        AuthState.LOCKED -> {
+                            var showWhyBiometrics by androidx.compose.runtime.remember { mutableStateOf(false) }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.background),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Lock,
-                                    contentDescription = getString(R.string.lock_screen_cd_locked),
-                                    modifier = Modifier.size(56.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text(
-                                    text = getString(R.string.lock_screen_title),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = getString(R.string.lock_screen_reassurance),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                )
-                                Spacer(modifier = Modifier.height(24.dp))
-                                Button(onClick = { promptBiometricUnlock() }) {
-                                    Text(getString(R.string.lock_screen_unlock))
-                                }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                androidx.compose.material3.TextButton(onClick = { showWhyBiometrics = !showWhyBiometrics }) {
-                                    Text(getString(R.string.lock_screen_why_biometrics))
-                                }
-                                if (showWhyBiometrics) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                    modifier = Modifier.padding(24.dp)
+                                ) {
+                                    CashBuddyOrb(
+                                        size = 64.dp,
+                                        ringColor = PrimaryIndigo.copy(alpha = 0.18f),
+                                        behavior = OrbBehavior.VAULT_WAIT,
+                                        animateWarmCompletion = true,
+                                        contentDescription = getString(R.string.lock_screen_cd_locked)
+                                    )
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Text(
+                                        text = getString(R.string.lock_screen_title),
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
-                                        text = getString(R.string.lock_screen_why_explanation),
-                                        style = MaterialTheme.typography.bodySmall,
+                                        text = getString(R.string.lock_screen_reassurance),
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                     )
+                                    Spacer(modifier = Modifier.height(24.dp))
+                                    Button(onClick = { promptBiometricUnlock() }) {
+                                        Text(getString(R.string.lock_screen_unlock))
+                                    }
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    androidx.compose.material3.TextButton(onClick = { showWhyBiometrics = !showWhyBiometrics }) {
+                                        Text(getString(R.string.lock_screen_why_biometrics))
+                                    }
+                                    if (showWhyBiometrics) {
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(
+                                            text = getString(R.string.lock_screen_why_explanation),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (::motionPolicy.isInitialized) {
+            motionPolicy.onTrimMemory(level)
         }
     }
 
