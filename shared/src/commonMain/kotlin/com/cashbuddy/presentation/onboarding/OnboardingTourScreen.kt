@@ -1,7 +1,6 @@
 // NO-NETWORK
 package com.cashbuddy.presentation.onboarding
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,16 +12,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -66,6 +61,8 @@ import cashbuddy.shared.generated.resources.onboarding_welcome_subtitle
 import cashbuddy.shared.generated.resources.onboarding_welcome_title
 import cashbuddy.shared.generated.resources.onboarding_workspace_label
 import com.cashbuddy.platform.LocalFeedbackController
+import com.cashbuddy.presentation.components.CashBuddyOrb
+import com.cashbuddy.presentation.components.OrbBehavior
 import com.cashbuddy.presentation.theme.AccentEmerald
 import com.cashbuddy.presentation.theme.PrimaryIndigo
 import com.cashbuddy.presentation.theme.RadiusLarge
@@ -134,6 +131,15 @@ fun OnboardingTourScreen(
                 when (step) {
                     1 -> {
                         // O1 Welcome + O2 Privacy Proof
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CashBuddyOrb(
+                                size = 56.dp,
+                                behavior = OrbBehavior.WELCOME
+                            )
+                        }
                         Text(
                             text = stringResource(Res.string.onboarding_welcome_title),
                             style = MaterialTheme.typography.headlineMedium,
@@ -326,17 +332,13 @@ fun OnboardingTourScreen(
                     else -> {
                         // O10 First win / finish
                         Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(CircleShape)
-                                .background(AccentEmerald.copy(alpha = 0.16f)),
+                            modifier = Modifier.fillMaxWidth(),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = AccentEmerald,
-                                modifier = Modifier.size(36.dp)
+                            CashBuddyOrb(
+                                size = 56.dp,
+                                ringColor = AccentEmerald.copy(alpha = 0.16f),
+                                behavior = OrbBehavior.CELEBRATE
                             )
                         }
                         Text(

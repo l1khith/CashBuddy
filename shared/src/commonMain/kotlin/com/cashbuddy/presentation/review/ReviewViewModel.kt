@@ -12,6 +12,7 @@ import com.cashbuddy.domain.repository.TransactionRepository
 import com.cashbuddy.domain.usecase.ConfirmTransactionUseCase
 import com.cashbuddy.domain.usecase.ModifyTransactionUseCase
 import com.cashbuddy.domain.usecase.RejectTransactionUseCase
+import com.cashbuddy.presentation.components.formatCurrency
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -170,8 +171,24 @@ class ReviewViewModel(
 
     private fun confirmTransaction(transactionId: Long) {
         viewModelScope.launch {
+            val hadOneRemaining = _uiState.value.transactions.size == 1
+            val tx = _uiState.value.transactions.find { it.id == transactionId }
             confirmTransactionUseCase(transactionId)
             notifyAndSync(ReviewResult.TransactionConfirmed(transactionId))
+            if (hadOneRemaining) {
+                com.cashbuddy.presentation.components.OrbStatusStore
+                    .emitCompletion(com.cashbuddy.presentation.components.OrbCompletionEvent.REVIEW_QUEUE_CLEARED)
+            } else {
+                com.cashbuddy.presentation.components.OrbStatusStore
+                    .emitCompletion(com.cashbuddy.presentation.components.OrbCompletionEvent.TRANSACTION_SAVED)
+            }
+            val message = if (tx != null) {
+                val formattedAmt = formatCurrency(tx.amount, tx.currency, includeSymbol = true)
+                "Confirmed $formattedAmt · ${tx.merchant.ifBlank { "Transaction" }}"
+            } else {
+                "Transaction confirmed"
+            }
+            _effects.emit(ReviewEffect.ShowSnackbar(message))
             maybeTriggerInAppReviewAfterConfirm(1)
         }
     }
@@ -184,6 +201,8 @@ class ReviewViewModel(
                 .orEmpty()
             rejectTransactionUseCase(transactionId)
             notifyAndSync(ReviewResult.TransactionRejected(transactionId))
+            com.cashbuddy.presentation.components.OrbStatusStore
+                .emitCompletion(com.cashbuddy.presentation.components.OrbCompletionEvent.TRANSACTION_DISCARDED)
             _effects.emit(ReviewEffect.ShowUndoDiscardSnackbar(transactionId, merchant))
         }
     }
@@ -295,7 +314,8 @@ class ReviewViewModel(
             )
             _effects.emit(
                 if (confirmed) {
-                    ReviewEffect.ShowSnackbar("Transaction updated and confirmed")
+                    val formattedAmt = formatCurrency(updatedTx.amount, updatedTx.currency, includeSymbol = true)
+                    ReviewEffect.ShowSnackbar("Confirmed $formattedAmt · ${updatedTx.merchant.ifBlank { "Transaction" }}")
                 } else {
                     ReviewEffect.ShowSnackbar("Pending transaction updated")
                 }

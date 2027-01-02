@@ -292,6 +292,8 @@ class AddTransactionViewModel(
                     }
                     manualAddTransactionUseCase(tx.copy(id = 0L))
                     com.cashbuddy.platform.notifyTransactionsUpdated()
+                    com.cashbuddy.presentation.components.OrbStatusStore
+                        .emitCompletion(com.cashbuddy.presentation.components.OrbCompletionEvent.TRANSACTION_SAVED)
                 } catch (_: Throwable) {
                     com.cashbuddy.presentation.home.OptimisticTransactionStore
                         .emitRollbackError()

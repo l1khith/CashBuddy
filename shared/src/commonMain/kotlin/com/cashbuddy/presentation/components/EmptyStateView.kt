@@ -16,10 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -30,6 +32,11 @@ fun EmptyStateView(
     subtitle: String,
     actionButtonText: String? = null,
     onActionClick: () -> Unit = {},
+    useOrb: Boolean = false,
+    orbSize: Dp = 44.dp,
+    orbRingColor: Color? = null,
+    orbBehavior: OrbBehavior = OrbBehavior.IDLE_WATCH,
+    animateWarmCompletion: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -39,7 +46,14 @@ fun EmptyStateView(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        if (painter != null) {
+        if (useOrb) {
+            CashBuddyOrb(
+                size = orbSize,
+                ringColor = orbRingColor,
+                behavior = orbBehavior,
+                animateWarmCompletion = animateWarmCompletion
+            )
+        } else if (painter != null) {
             Icon(
                 painter = painter,
                 contentDescription = null,

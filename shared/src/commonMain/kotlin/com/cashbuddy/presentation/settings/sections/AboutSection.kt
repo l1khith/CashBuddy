@@ -1,6 +1,5 @@
 package com.cashbuddy.presentation.settings.sections
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -61,7 +59,6 @@ import cashbuddy.shared.generated.resources.export_logs_sheet_body
 import cashbuddy.shared.generated.resources.export_logs_sheet_title
 import cashbuddy.shared.generated.resources.export_logs_ux_subtitle
 import cashbuddy.shared.generated.resources.export_logs_ux_title
-import cashbuddy.shared.generated.resources.ic_cashbuddy_logo
 import cashbuddy.shared.generated.resources.settings_about_website_btn
 import cashbuddy.shared.generated.resources.settings_debug_active_badge
 import cashbuddy.shared.generated.resources.settings_github_repo_btn
@@ -95,6 +92,10 @@ import com.cashbuddy.platform.ioDispatcher
 import com.cashbuddy.platform.openEmailSupport
 import com.cashbuddy.platform.openGitHubIssue
 import com.cashbuddy.platform.shareDiagnosticLogsViaEmail
+import com.cashbuddy.presentation.components.CashBuddyOrb
+import com.cashbuddy.presentation.components.OrbBehavior
+import com.cashbuddy.presentation.components.OrbCompletionEvent
+import com.cashbuddy.presentation.components.OrbStatusStore
 import com.cashbuddy.presentation.debug.DebugLogViewModel
 import com.cashbuddy.presentation.theme.DividerDark
 import com.cashbuddy.presentation.theme.PrimaryIndigo
@@ -102,9 +103,9 @@ import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.TextPrimaryDark
 import com.cashbuddy.presentation.theme.TextSecondaryDark
 import com.cashbuddy.presentation.theme.TextTertiaryDark
+import com.cashbuddy.presentation.theme.cashBuddySwitchColors
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -310,14 +311,7 @@ fun AboutSection(
                         Switch(
                             checked = includeUxLog,
                             onCheckedChange = { uxRecorder.setEnabled(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = SheetPrimaryButtonFg,
-                                checkedTrackColor = TextPrimaryDark,
-                                checkedBorderColor = Color.Transparent,
-                                uncheckedThumbColor = TextSecondaryDark,
-                                uncheckedTrackColor = DividerDark,
-                                uncheckedBorderColor = Color.Transparent
-                            )
+                            colors = cashBuddySwitchColors()
                         )
                     }
                     Row(
@@ -362,12 +356,11 @@ fun AboutSection(
                 .padding(vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(
-                painter = painterResource(Res.drawable.ic_cashbuddy_logo),
-                contentDescription = "CashBuddy Logo",
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+            CashBuddyOrb(
+                size = 44.dp,
+                behavior = OrbBehavior.IDLE_WATCH,
+                enableTapEasterEgg = true,
+                contentDescription = "CashBuddy Logo"
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -406,6 +399,7 @@ fun AboutSection(
                         debugCsvContent = if (attachDebug) debugCsv else null,
                         includeUxLogFile = attachUx
                     )
+                    OrbStatusStore.emitCompletion(OrbCompletionEvent.LOGS_EXPORTED)
                 }
             }
         )
@@ -468,12 +462,22 @@ private fun ExportLogsConfirmationSheet(
                 .padding(horizontal = 20.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                text = stringResource(Res.string.export_logs_sheet_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = TextPrimaryDark
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CashBuddyOrb(
+                    size = 18.dp,
+                    orbColor = TextPrimaryDark,
+                    eyeColor = SupportRowSurface
+                )
+                Text(
+                    text = stringResource(Res.string.export_logs_sheet_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextPrimaryDark
+                )
+            }
             Text(
                 text = stringResource(Res.string.export_logs_sheet_body),
                 style = MaterialTheme.typography.bodySmall,

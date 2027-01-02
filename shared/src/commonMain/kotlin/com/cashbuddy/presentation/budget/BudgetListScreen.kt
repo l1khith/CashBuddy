@@ -42,11 +42,11 @@ import cashbuddy.shared.generated.resources.budget_unbudgeted_desc
 import cashbuddy.shared.generated.resources.budget_unbudgeted_header
 import cashbuddy.shared.generated.resources.budget_unbudgeted_title
 import cashbuddy.shared.generated.resources.ic_add
-import cashbuddy.shared.generated.resources.ic_pie_chart
 import com.cashbuddy.domain.model.Budget
 import com.cashbuddy.domain.model.BudgetStatus
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.GenericListSkeleton
+import com.cashbuddy.presentation.components.OrbBehavior
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.theme.RadiusLarge
 import com.cashbuddy.presentation.theme.TrustBluePrimary
@@ -211,7 +211,9 @@ fun BudgetListContent(
                 contentAlignment = Alignment.Center
             ) {
                 EmptyStateView(
-                    painter = painterResource(Res.drawable.ic_pie_chart),
+                    useOrb = true,
+                    orbSize = 42.dp,
+                    orbBehavior = OrbBehavior.ENCOURAGE,
                     title = stringResource(Res.string.budget_empty_title),
                     subtitle = stringResource(Res.string.budget_empty_subtitle),
                     actionButtonText = stringResource(Res.string.budget_set_first_action),

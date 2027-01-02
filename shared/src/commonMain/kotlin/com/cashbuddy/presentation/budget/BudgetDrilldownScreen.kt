@@ -44,7 +44,6 @@ import cashbuddy.shared.generated.resources.budget_drilldown_spending
 import cashbuddy.shared.generated.resources.budget_drilldown_tx_count
 import cashbuddy.shared.generated.resources.budget_screen_title
 import cashbuddy.shared.generated.resources.cd_back
-import cashbuddy.shared.generated.resources.ic_receipt_long
 import com.cashbuddy.presentation.components.EmptyStateView
 import com.cashbuddy.presentation.components.GenericListSkeleton
 import com.cashbuddy.presentation.components.TransactionItemCard
@@ -181,7 +180,8 @@ fun BudgetDrilldownContent(
                 }
                 state.transactions.isEmpty() -> {
                     EmptyStateView(
-                        painter = painterResource(Res.drawable.ic_receipt_long),
+                        useOrb = true,
+                        orbSize = 42.dp,
                         title = stringResource(Res.string.budget_drilldown_empty_title),
                         subtitle = stringResource(Res.string.budget_drilldown_empty_subtitle, state.category),
                         modifier = Modifier

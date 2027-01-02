@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.ExpandLess
@@ -42,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
@@ -117,9 +115,13 @@ import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.platform.LocalFeedbackController
 import com.cashbuddy.platform.TrackUxOverlay
+import com.cashbuddy.presentation.components.CashBuddySnackbarHost
+import com.cashbuddy.presentation.components.CashBuddySnackbarTone
+import com.cashbuddy.presentation.components.CashBuddySnackbarVisuals
 import com.cashbuddy.presentation.components.ConfidenceIndicator
 import com.cashbuddy.presentation.components.EditTransactionDialog
 import com.cashbuddy.presentation.components.EmptyStateView
+import com.cashbuddy.presentation.components.OrbBehavior
 import com.cashbuddy.presentation.components.ReviewSkeleton
 import com.cashbuddy.presentation.components.formatCurrency
 import com.cashbuddy.presentation.testing.TestTags
@@ -156,14 +158,35 @@ fun ReviewScreen(
     LaunchedEffect(Unit) {
         viewModel.effects.collectLatest { effect ->
             when (effect) {
-                is ReviewEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
+                is ReviewEffect.ShowSnackbar -> {
+                    val lower = effect.message.lowercase()
+                    val isSuccess = lower.contains("confirm") || lower.contains("approved") || lower.contains("logged") || lower.contains("saved")
+                    val isError = lower.contains("fail") || lower.contains("error")
+                    val amountMatch = Regex("""₹[\d,]+(?:\.\d{1,2})?""").find(effect.message)?.value
+                    snackbarHostState.showSnackbar(
+                        CashBuddySnackbarVisuals(
+                            message = effect.message,
+                            tone = when {
+                                isError -> CashBuddySnackbarTone.ERROR
+                                isSuccess -> CashBuddySnackbarTone.SUCCESS
+                                else -> CashBuddySnackbarTone.NEUTRAL
+                            },
+                            highlightText = amountMatch,
+                            withDismissAction = true
+                        )
+                    )
+                }
                 is ReviewEffect.ShowUndoDiscardSnackbar -> {
                     val label = effect.merchant.ifBlank { "transaction" }
                     val msg = discardedFormat.replace("%1\$s", label)
                     val res = snackbarHostState.showSnackbar(
-                        message = msg,
-                        actionLabel = undoLabel,
-                        duration = SnackbarDuration.Short
+                        CashBuddySnackbarVisuals(
+                            message = msg,
+                            actionLabel = undoLabel,
+                            duration = SnackbarDuration.Short,
+                            tone = CashBuddySnackbarTone.NEUTRAL,
+                            withDismissAction = true
+                        )
                     )
                     if (res == SnackbarResult.ActionPerformed) {
                         viewModel.processIntent(ReviewIntent.UndoDiscard(effect.transactionId))
@@ -177,7 +200,7 @@ fun ReviewScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { CashBuddySnackbarHost(snackbarHostState) },
         bottomBar = {
             if (hasBatchConfirmBar) {
                 Surface(
@@ -498,7 +521,10 @@ fun ReviewScreen(
                     }
                     item {
                         EmptyStateView(
-                            imageVector = Icons.Default.CheckCircle,
+                            useOrb = true,
+                            orbSize = 44.dp,
+                            orbRingColor = AccentEmerald.copy(alpha = 0.14f),
+                            orbBehavior = OrbBehavior.CELEBRATE,
                             title = stringResource(Res.string.review_empty_title),
                             subtitle = stringResource(Res.string.review_empty_subtitle)
                         )

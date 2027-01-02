@@ -5,13 +5,11 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -24,7 +22,6 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,7 +33,6 @@ import cashbuddy.shared.generated.resources.cd_app_icon
 import cashbuddy.shared.generated.resources.cd_health_shield_healthy
 import cashbuddy.shared.generated.resources.cd_health_shield_warning
 import cashbuddy.shared.generated.resources.cd_settings
-import cashbuddy.shared.generated.resources.ic_cashbuddy_logo
 import cashbuddy.shared.generated.resources.ic_settings
 import cashbuddy.shared.generated.resources.ic_shield
 import cashbuddy.shared.generated.resources.ic_warning
@@ -57,6 +53,9 @@ fun CashBuddyTopBar(
     showLogo: Boolean = true,
     showHealthShield: Boolean = false,
     isHealthShieldHealthy: Boolean = true,
+    orbBehavior: OrbBehavior = OrbBehavior.STATIC,
+    orbMood: OrbMood = OrbMood.NEUTRAL,
+    orbTriggerId: Int = 0,
     onHealthShieldClick: () -> Unit = {},
     onSettingsClick: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior? = null,
@@ -77,12 +76,13 @@ fun CashBuddyTopBar(
                         exit = fadeOut() + shrinkHorizontally()
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Image(
-                                painter = painterResource(Res.drawable.ic_cashbuddy_logo),
-                                contentDescription = stringResource(Res.string.cd_app_icon),
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(10.dp))
+                            CashBuddyOrb(
+                                size = 20.dp,
+                                behavior = orbBehavior,
+                                mood = orbMood,
+                                triggerId = orbTriggerId,
+                                enableTapEasterEgg = true,
+                                contentDescription = stringResource(Res.string.cd_app_icon)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                         }

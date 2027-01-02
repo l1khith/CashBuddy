@@ -37,7 +37,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cashbuddy.shared.generated.resources.Res
 import cashbuddy.shared.generated.resources.dialog_edit_tx_save_changes
 import cashbuddy.shared.generated.resources.dialog_edit_tx_title
-import cashbuddy.shared.generated.resources.ic_search
 import cashbuddy.shared.generated.resources.tx_general_category
 import cashbuddy.shared.generated.resources.tx_list_empty_subtitle
 import cashbuddy.shared.generated.resources.tx_list_empty_title
@@ -52,6 +51,7 @@ import com.cashbuddy.domain.model.Transaction
 import com.cashbuddy.domain.model.TransactionType
 import com.cashbuddy.presentation.components.EditTransactionDialog
 import com.cashbuddy.presentation.components.EmptyStateView
+import com.cashbuddy.presentation.components.OrbBehavior
 import com.cashbuddy.presentation.components.PaisaPalFilterChip
 import com.cashbuddy.presentation.components.TransactionCard
 import com.cashbuddy.presentation.components.TransactionListSkeleton
@@ -61,7 +61,6 @@ import com.cashbuddy.presentation.theme.DangerRed
 import com.cashbuddy.presentation.transactions.components.CustomDateRangeDialog
 import com.cashbuddy.presentation.transactions.components.TransactionAdvancedFilterSheet
 import com.cashbuddy.presentation.transactions.components.TransactionSearchBar
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -225,7 +224,9 @@ fun TransactionListScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         EmptyStateView(
-                            painter = painterResource(Res.drawable.ic_search),
+                            useOrb = true,
+                            orbSize = 40.dp,
+                            orbBehavior = OrbBehavior.SEARCHING,
                             title = stringResource(Res.string.tx_list_empty_title),
                             subtitle = stringResource(Res.string.tx_list_empty_subtitle)
                         )

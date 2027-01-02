@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,7 +56,6 @@ import cashbuddy.shared.generated.resources.date_range_from
 import cashbuddy.shared.generated.resources.date_range_title
 import cashbuddy.shared.generated.resources.date_range_to
 import cashbuddy.shared.generated.resources.dialog_ok
-import cashbuddy.shared.generated.resources.ic_monitoring
 import cashbuddy.shared.generated.resources.stats_budget_exceeded
 import cashbuddy.shared.generated.resources.stats_budget_progress
 import cashbuddy.shared.generated.resources.stats_budget_remaining
@@ -105,7 +103,6 @@ import com.cashbuddy.presentation.theme.tabularNums
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -293,7 +290,8 @@ fun StatsContent(
                 if (state.categoryBreakdowns.isEmpty()) {
                     item {
                         EmptyStateView(
-                            painter = painterResource(Res.drawable.ic_monitoring),
+                            useOrb = true,
+                            orbSize = 44.dp,
                             title = stringResource(Res.string.stats_empty_title),
                             subtitle = stringResource(Res.string.stats_empty_subtitle)
                         )

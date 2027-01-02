@@ -17,7 +17,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.TopAppBarDefaults
@@ -62,13 +61,19 @@ import com.cashbuddy.presentation.budget.BudgetViewModel
 import com.cashbuddy.presentation.categories.ManageCategoriesScreen
 import com.cashbuddy.presentation.categories.ManageCategoriesViewModel
 import com.cashbuddy.presentation.components.CashBuddyBottomBar
+import com.cashbuddy.presentation.components.CashBuddySnackbarHost
 import com.cashbuddy.presentation.components.CashBuddyTopBar
+import com.cashbuddy.presentation.components.LocalOrbMotionAllowed
+import com.cashbuddy.presentation.components.OrbState
+import com.cashbuddy.presentation.components.OrbStatusStore
 import com.cashbuddy.presentation.home.HomeScreen
 import com.cashbuddy.presentation.home.HomeViewModel
 import com.cashbuddy.presentation.navigation.ScreenRoute
 import com.cashbuddy.presentation.personalization.DataViewScreen
 import com.cashbuddy.presentation.personalization.PersonalizationDashboardScreen
 import com.cashbuddy.presentation.personalization.PersonalizationViewModel
+import com.cashbuddy.presentation.review.OcrImportStatus
+import com.cashbuddy.presentation.review.OcrProgressStore
 import com.cashbuddy.presentation.review.ReviewScreen
 import com.cashbuddy.presentation.review.ReviewViewModel
 import com.cashbuddy.presentation.settings.SettingsScreen
@@ -107,11 +112,40 @@ fun CashBuddyApp(
     val pendingReviewCount by remember(transactionRepository) {
         transactionRepository.getPending().map { it.size }
     }.collectAsStateWithLifecycle(initialValue = 0)
+    val ocrStatus by OcrProgressStore.status.collectAsStateWithLifecycle()
+    val isParsingActive by OrbStatusStore.isParsingActive.collectAsStateWithLifecycle()
+    val isVaultBusy by OrbStatusStore.isVaultBusy.collectAsStateWithLifecycle()
+    val oneShotOrbEvent by OrbStatusStore.oneShotEvent.collectAsStateWithLifecycle()
     val diagnosticsProvider: com.cashbuddy.platform.PlatformDiagnosticsProvider = koinInject()
     var showDiagnosticSheet by remember { mutableStateOf(false) }
     val diagnosticSheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val currentDiagnostics = remember(userSettings.lastSyncTimestamp, showDiagnosticSheet) {
         diagnosticsProvider.checkDiagnostics(userSettings.lastSyncTimestamp)
+    }
+    val motionAllowed = LocalOrbMotionAllowed.current
+    val orbState = remember(
+        currentDiagnostics.isNotificationAccessGranted,
+        ocrStatus,
+        isParsingActive,
+        isVaultBusy,
+        pendingReviewCount,
+        oneShotOrbEvent
+    ) {
+        OrbState(
+            isListenerDisconnected = !currentDiagnostics.isNotificationAccessGranted,
+            isParsingOrOcrActive = isParsingActive || ocrStatus is OcrImportStatus.Reading,
+            isVaultOrDbBusy = isVaultBusy,
+            pendingReviewCount = pendingReviewCount,
+            oneShotEvent = oneShotOrbEvent
+        )
+    }
+    val topBarOrbBehavior = orbState.resolveBehavior(allowMotion = motionAllowed)
+    val topBarOrbMood = orbState.resolveMood(allowMotion = motionAllowed)
+
+    LaunchedEffect(oneShotOrbEvent?.id) {
+        val eventId = oneShotOrbEvent?.id ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(1_200L)
+        OrbStatusStore.consumeOneShot(eventId)
     }
 
     val isTopLevelDestination = currentDestination != null &&
@@ -223,7 +257,7 @@ fun CashBuddyApp(
                     ScaffoldDefaults.contentWindowInsets
                 },
                 snackbarHost = {
-                    SnackbarHost(
+                    CashBuddySnackbarHost(
                         hostState = snackbarHostState,
                         modifier = if (isTopLevelDestination) {
                             Modifier
@@ -246,6 +280,9 @@ fun CashBuddyApp(
                             showLogo = userSettings.showAppLogo,
                             showHealthShield = false,
                             isHealthShieldHealthy = currentDiagnostics.isFullyHealthy,
+                            orbBehavior = topBarOrbBehavior,
+                            orbMood = topBarOrbMood,
+                            orbTriggerId = oneShotOrbEvent?.id?.toInt() ?: 0,
                             onHealthShieldClick = { showDiagnosticSheet = true },
                             onSettingsClick = {
                                 navController.navigate(ScreenRoute.Settings) {
